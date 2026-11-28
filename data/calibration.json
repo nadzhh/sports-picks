@@ -1,41 +1,41 @@
 {
- "genere_le": "2026-11-28T10:21:05",
- "n_resolus": 3152,
+ "genere_le": "2026-11-28T18:19:32",
+ "n_resolus": 3159,
  "parametres": {
   "n_min_jugement": 20,
   "seuil_pct": 50.0,
   "pas_tranche": 10
  },
  "marches": {
+  "foot/Victoire extérieur": {
+   "n": 251,
+   "wins": 120,
+   "wr": 47.8,
+   "borne_basse": 41.7,
+   "borne_haute": 54.0,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 2.43,
+   "n_cotes": 32
+  },
   "foot/Double chance": {
-   "n": 231,
-   "wins": 185,
-   "wr": 80.1,
-   "borne_basse": 74.5,
-   "borne_haute": 84.7,
+   "n": 235,
+   "wins": 189,
+   "wr": 80.4,
+   "borne_basse": 74.9,
+   "borne_haute": 85.0,
    "statut": "RETENU",
    "cote_moyenne": 1.58,
    "n_cotes": 23
   },
-  "foot/Victoire extérieur": {
-   "n": 250,
-   "wins": 119,
-   "wr": 47.6,
-   "borne_basse": 41.5,
-   "borne_haute": 53.8,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 2.44,
-   "n_cotes": 31
-  },
   "foot/Victoire domicile": {
-   "n": 280,
-   "wins": 156,
+   "n": 282,
+   "wins": 157,
    "wr": 55.7,
-   "borne_basse": 49.9,
+   "borne_basse": 49.8,
    "borne_haute": 61.4,
    "statut": "SURVEILLE",
-   "cote_moyenne": 3.0,
-   "n_cotes": 49
+   "cote_moyenne": 2.98,
+   "n_cotes": 50
   },
   "foot/Tirs (Paris FC)": {
    "n": 2,
@@ -1309,28 +1309,14 @@
   }
  },
  "calibration": {
-  "foot/Double chance": {
-   "80-89": {
-    "n": 184,
-    "p": 79.9
-   },
-   "90-99": {
-    "n": 41,
-    "p": 82.9
-   },
-   "70-79": {
-    "n": 6,
-    "p": 72.0
-   }
-  },
   "foot/Victoire extérieur": {
+   "70-79": {
+    "n": 108,
+    "p": 50.0
+   },
    "80-89": {
     "n": 45,
     "p": 60.0
-   },
-   "70-79": {
-    "n": 107,
-    "p": 49.5
    },
    "60-69": {
     "n": 73,
@@ -1341,14 +1327,28 @@
     "p": 36.0
    }
   },
-  "foot/Victoire domicile": {
-   "60-69": {
-    "n": 128,
-    "p": 50.0
+  "foot/Double chance": {
+   "80-89": {
+    "n": 188,
+    "p": 80.3
+   },
+   "90-99": {
+    "n": 41,
+    "p": 82.9
    },
    "70-79": {
-    "n": 91,
-    "p": 62.6
+    "n": 6,
+    "p": 72.2
+   }
+  },
+  "foot/Victoire domicile": {
+   "70-79": {
+    "n": 92,
+    "p": 63.0
+   },
+   "60-69": {
+    "n": 129,
+    "p": 49.6
    },
    "80-89": {
     "n": 38,
@@ -2475,7 +2475,7 @@
   }
  },
  "replis_sport": {
-  "foot": 50.8,
+  "foot": 50.9,
   "nba": 55.3,
   "tennis": 61.7
  }
