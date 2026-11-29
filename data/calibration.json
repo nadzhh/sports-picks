@@ -1,12 +1,22 @@
 {
- "genere_le": "2026-11-29T06:43:24",
- "n_resolus": 3197,
+ "genere_le": "2026-11-29T16:03:28",
+ "n_resolus": 3201,
  "parametres": {
   "n_min_jugement": 20,
   "seuil_pct": 50.0,
   "pas_tranche": 10
  },
  "marches": {
+  "foot/Double chance": {
+   "n": 246,
+   "wins": 196,
+   "wr": 79.7,
+   "borne_basse": 74.2,
+   "borne_haute": 84.2,
+   "statut": "RETENU",
+   "cote_moyenne": 1.58,
+   "n_cotes": 23
+  },
   "foot/Victoire extérieur": {
    "n": 255,
    "wins": 122,
@@ -17,22 +27,12 @@
    "cote_moyenne": 2.42,
    "n_cotes": 33
   },
-  "foot/Double chance": {
-   "n": 244,
-   "wins": 195,
-   "wr": 79.9,
-   "borne_basse": 74.4,
-   "borne_haute": 84.5,
-   "statut": "RETENU",
-   "cote_moyenne": 1.58,
-   "n_cotes": 23
-  },
   "foot/Victoire domicile": {
-   "n": 291,
+   "n": 293,
    "wins": 162,
-   "wr": 55.7,
-   "borne_basse": 49.9,
-   "borne_haute": 61.3,
+   "wr": 55.3,
+   "borne_basse": 49.6,
+   "borne_haute": 60.9,
    "statut": "SURVEILLE",
    "cote_moyenne": 2.98,
    "n_cotes": 50
@@ -1349,6 +1349,20 @@
   }
  },
  "calibration": {
+  "foot/Double chance": {
+   "80-89": {
+    "n": 199,
+    "p": 79.4
+   },
+   "90-99": {
+    "n": 41,
+    "p": 82.9
+   },
+   "70-79": {
+    "n": 6,
+    "p": 71.9
+   }
+  },
   "foot/Victoire extérieur": {
    "70-79": {
     "n": 110,
@@ -1367,32 +1381,18 @@
     "p": 36.0
    }
   },
-  "foot/Double chance": {
-   "80-89": {
-    "n": 197,
-    "p": 79.7
-   },
-   "90-99": {
-    "n": 41,
-    "p": 82.9
-   },
-   "70-79": {
-    "n": 6,
-    "p": 72.0
-   }
-  },
   "foot/Victoire domicile": {
    "70-79": {
-    "n": 95,
-    "p": 63.2
+    "n": 96,
+    "p": 62.5
    },
    "80-89": {
     "n": 40,
     "p": 65.0
    },
    "60-69": {
-    "n": 133,
-    "p": 49.6
+    "n": 134,
+    "p": 49.3
    },
    "50-59": {
     "n": 23,
