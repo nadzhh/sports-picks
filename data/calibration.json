@@ -1,6 +1,6 @@
 {
- "genere_le": "2026-11-29T16:03:28",
- "n_resolus": 3201,
+ "genere_le": "2026-11-29T22:44:37",
+ "n_resolus": 3211,
  "parametres": {
   "n_min_jugement": 20,
   "seuil_pct": 50.0,
@@ -8,34 +8,44 @@
  },
  "marches": {
   "foot/Double chance": {
-   "n": 246,
-   "wins": 196,
-   "wr": 79.7,
-   "borne_basse": 74.2,
-   "borne_haute": 84.2,
+   "n": 249,
+   "wins": 197,
+   "wr": 79.1,
+   "borne_basse": 73.6,
+   "borne_haute": 83.7,
    "statut": "RETENU",
    "cote_moyenne": 1.58,
    "n_cotes": 23
   },
-  "foot/Victoire extérieur": {
-   "n": 255,
-   "wins": 122,
-   "wr": 47.8,
-   "borne_basse": 41.8,
-   "borne_haute": 54.0,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 2.42,
-   "n_cotes": 33
-  },
   "foot/Victoire domicile": {
-   "n": 293,
-   "wins": 162,
-   "wr": 55.3,
-   "borne_basse": 49.6,
-   "borne_haute": 60.9,
+   "n": 296,
+   "wins": 164,
+   "wr": 55.4,
+   "borne_basse": 49.7,
+   "borne_haute": 61.0,
    "statut": "SURVEILLE",
    "cote_moyenne": 2.98,
    "n_cotes": 50
+  },
+  "foot/Victoire extérieur": {
+   "n": 258,
+   "wins": 123,
+   "wr": 47.7,
+   "borne_basse": 41.7,
+   "borne_haute": 53.8,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 2.42,
+   "n_cotes": 35
+  },
+  "foot/Tirs cadrés (total)": {
+   "n": 85,
+   "wins": 57,
+   "wr": 67.1,
+   "borne_basse": 56.5,
+   "borne_haute": 76.1,
+   "statut": "RETENU",
+   "cote_moyenne": null,
+   "n_cotes": 0
   },
   "foot/Tirs (1. FC Köln)": {
    "n": 1,
@@ -64,16 +74,6 @@
    "borne_basse": 20.7,
    "borne_haute": 100.0,
    "statut": "SURVEILLE",
-   "cote_moyenne": null,
-   "n_cotes": 0
-  },
-  "foot/Tirs cadrés (total)": {
-   "n": 84,
-   "wins": 56,
-   "wr": 66.7,
-   "borne_basse": 56.1,
-   "borne_haute": 75.8,
-   "statut": "RETENU",
    "cote_moyenne": null,
    "n_cotes": 0
   },
@@ -1351,22 +1351,40 @@
  "calibration": {
   "foot/Double chance": {
    "80-89": {
-    "n": 199,
-    "p": 79.4
+    "n": 201,
+    "p": 78.6
    },
    "90-99": {
-    "n": 41,
-    "p": 82.9
+    "n": 42,
+    "p": 83.3
    },
    "70-79": {
     "n": 6,
-    "p": 71.9
+    "p": 71.6
+   }
+  },
+  "foot/Victoire domicile": {
+   "70-79": {
+    "n": 98,
+    "p": 62.2
+   },
+   "60-69": {
+    "n": 135,
+    "p": 49.6
+   },
+   "80-89": {
+    "n": 40,
+    "p": 65.0
+   },
+   "50-59": {
+    "n": 23,
+    "p": 43.5
    }
   },
   "foot/Victoire extérieur": {
    "70-79": {
-    "n": 110,
-    "p": 50.0
+    "n": 113,
+    "p": 49.6
    },
    "80-89": {
     "n": 47,
@@ -1381,22 +1399,14 @@
     "p": 36.0
    }
   },
-  "foot/Victoire domicile": {
+  "foot/Tirs cadrés (total)": {
    "70-79": {
-    "n": 96,
-    "p": 62.5
+    "n": 80,
+    "p": 66.2
    },
    "80-89": {
-    "n": 40,
-    "p": 65.0
-   },
-   "60-69": {
-    "n": 134,
-    "p": 49.3
-   },
-   "50-59": {
-    "n": 23,
-    "p": 43.5
+    "n": 5,
+    "p": 73.5
    }
   },
   "foot/Tirs (1. FC Köln)": {
@@ -1419,16 +1429,6 @@
    "70-79": {
     "n": 1,
     "p": 90.0
-   }
-  },
-  "foot/Tirs cadrés (total)": {
-   "70-79": {
-    "n": 79,
-    "p": 65.8
-   },
-   "80-89": {
-    "n": 5,
-    "p": 73.3
    }
   },
   "foot/Tirs (Deportivo Alavés)": {
