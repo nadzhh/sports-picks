@@ -86,8 +86,12 @@ def build_section(state=None, sp="foot", extra=""):
         F.challenge(state)   # affichage seulement (pas d'ecriture) : defi n°1 tel qu'il demarrera
     ch = state["challenges"][-1]
     eq = F.equity(state)
-    open_ = [b for b in state["bets"] if b["status"] == "open"]
-    done = [b for b in state["bets"] if b["status"] in ("won", "lost")]
+    # 30/11/2026 (Wilson : « dans l'historique, que les paris pris dans la bankroll, pas tous les paris basket ») :
+    # seuls les paris des defis sont listes ; les 126 paris de l'ancienne gestion prudente NBA (avant le 27/11) sont resumes
+    bets = [b for b in state["bets"] if b.get("challenge") is not None]
+    old = [b for b in state["bets"] if b.get("challenge") is None and b["status"] != "open"]
+    open_ = [b for b in bets if b["status"] == "open"]
+    done = [b for b in bets if b["status"] in ("won", "lost")]
     stakes = sum(b["stake"] for b in done)
     w = sum(b["status"] == "won" for b in done)
     pnl = sum(b.get("pnl", 0.0) for b in done)
@@ -104,7 +108,7 @@ def build_section(state=None, sp="foot", extra=""):
                      f'mises divisées par 2 (sous {_eur(0.5 * ch["start_eq"])})' if brake else "plus de pari jusqu’à la fin" if ch.get("won_at")
                      else "mises de 8 à 15 % selon la confiance", "eb-neg" if brake else "eb-acc"))
     o_rows = "".join(BS._bet_row(b, True) for b in sorted(open_, key=lambda b: b["placed_at"], reverse=True))
-    d_rows = "".join(BS._bet_row(b, False) for b in sorted((b for b in state["bets"] if b["status"] != "open"),
+    d_rows = "".join(BS._bet_row(b, False) for b in sorted((b for b in bets if b["status"] != "open"),
                                                          key=lambda b: b.get("settled_at", ""), reverse=True)[:80])
     head = '<tr><th>Placé</th><th>Pari</th><th>Cote</th><th>Mise</th>'
     curve_state = dict(state, start=ch["start_eq"], bets=[b for b in state["bets"] if b.get("challenge") == ch["n"]])
@@ -137,8 +141,8 @@ def build_section(state=None, sp="foot", extra=""):
         (f'<b>Props NBA</b> : les lignes DraftKings des joueurs, avec ma probabilité calée (simulation tirée vers le '
          f'bookmaker, stat par stat) ; au plus {R["per_day_player"]} par nuit et 1 par match, cote {R["player_odds"][0]:.2f} '
          f'à {R["player_odds"][1]:.2f} ; décision dans les 2 h 30 avant le match (rapport officiel des blessures). '
-         'Avant le 27/11, cette bankroll était gérée en mode prudent (100 → 110,77 € en 4 semaines) : ses anciens paris '
-         'restent dans l’historique.'),
+         'Avant le 27/11, cette bankroll était gérée en mode prudent (100 → 110,85 € en 4 semaines) : ses anciens paris '
+         'ne sont plus listés dans l’historique.'),
         f'<b>Freins</b> : sous la moitié du départ du défi, mises divisées par 2. Objectif atteint : je fige la bankroll '
         'jusqu’à la fin du défi. Bankroll à sec : recharge à 100 €, notée à part.',
         '<b>Honnêtement</b> : aucun avantage n’est démontré sur ces paris (simulation et marché font jeu égal). Calcul fait '
@@ -160,7 +164,10 @@ def build_section(state=None, sp="foot", extra=""):
                + '</div>') + '</div>'
             '<div class="eb-card"><h3 class="eb-h">Historique</h3>'
             + (f'<div class="eb-scroll"><table class="eb-tbl eb-cards">{head}<th>Résultat</th><th>Gain</th></tr>{d_rows}</table></div>' if d_rows
-               else '<div class="eb-empty">Pas encore de pari réglé.</div>') + '</div>'
+               else '<div class="eb-empty">Pas encore de pari réglé.</div>')
+            + (f'<p class="eb-note">Seulement les paris placés dans les défis. Avant le 1er défi : {len(old)} paris en gestion '
+               f'prudente ({_when(min(b["placed_at"] for b in old))[:5]} → {_when(max(b["placed_at"] for b in old))[:5]}, '
+               f'{_eur(sum(b.get("pnl", 0.0) for b in old), True)}), non listés.</p>' if old else "") + '</div>'
             + _history(state) + (_live_card() if sp == "foot" else "") + extra
             + '<div class="eb-card"><h3 class="eb-h">Comment je gère</h3><ul class="eb-why-l">'
             + "".join(f"<li>{r}</li>" for r in rules) + '</ul></div>'
