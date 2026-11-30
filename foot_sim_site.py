@@ -642,9 +642,65 @@ def _picks_view(games):
             + (f' Règle en vigueur : {_e(PICK_RULE_TXT)}' if PICK_RULE_TXT else "") + '</p></div>')
 
 
+PK_TAG = {"value": "Value", "best": "💡 Meilleur prix", "fill": "➕ Complément", "safe": "🛡️ Safe", "coup": "🔥 Bon coup",
+          "boost": "⚡ Boost"}
+
+
+def _pick_why(p):
+    """Explication d'un pick foot perdu (ou rembourse) d'apres le score final, comme les picks NBA."""
+    s, (m, nm, pt) = p.get("score"), ((p.get("res") or {}).get("key") or [None, None, None])
+    if not s or p.get("result") not in ("loss", "push"): return ""
+    h, a = s
+    tot = h + a
+    if m == "totals" and pt is not None:
+        diff = abs(tot - pt)
+        txt = f'{tot} but{"s" if tot > 1 else ""} (ligne {pt:g})'.replace(".", ",")
+        return ("perdu d’un rien : " if diff <= 0.5 else "") + txt
+    if m == "h2h":
+        r = p["res"]
+        if h == a: return f"match nul {h}-{a}"
+        win = r.get("home") if h > a else r.get("away")
+        return f"victoire {win} {h}-{a}" + (" (perdu d’un but)" if abs(h - a) == 1 else "")
+    return ""
+
+
+def _day_picks(pk):
+    """Carte « Picks de la journée » (Wilson, 30/11/2026 : « dans picks foot je veux ça aussi dans l'historique comme
+    pour le basket ») : les picks foot du jour (onglet Picks / canal Telegram), cote prise -> cote juste avant le match."""
+    if not pk: return ""
+    rows = ""
+    for n, p in enumerate(sorted(pk, key=lambda p: (p["ko"], p["match"]))):
+        cls, lab = {"win": ("acc", "Gagné"), "loss": ("neg", "Perdu"), "push": ("", "Remboursé")}.get(p.get("result"), ("", "En attente"))
+        last = 1 / p["last_p"] if p.get("last_p") else None
+        s = p.get("score")
+        rk = {"win": 3, "push": 2, "loss": 0}.get(p.get("result"), -1)
+        rows += (f'<tr class="eb-prop" data-i="{n}"><td data-v="{_e(p["match"])}"><b>{_e(p["match"])}</b> '
+                 f'<span class="eb-dim">{_e(p.get("league") or "")}</span></td>'
+                 f'<td data-v="{_e(p["label"])}"><b>{_e(p["label"])}</b> <span class="eb-tag">{PK_TAG.get(p["kind"], _e(p["kind"]))}</span></td>'
+                 f'<td class="n" data-v="{p["price"]:.3f}"><b>{p["price"]:.2f}</b>'
+                 + (f'<span class="eb-dim"> → {last:.2f}</span>' if last else "") + '</td>'
+                 f'<td class="n" data-v="{sum(s) if s else -1}">{f"<b>{s[0]}-{s[1]}</b>" if s else "–"}</td>'
+                 f'<td data-v="{rk}"><span class="eb-tag {cls}">{lab}</span></td>'
+                 f'<td class="eb-cause">{_e(_pick_why(p))}</td></tr>')
+    head = "".join(f'<th class="eb-sort" onclick="ebSort(this)" title="Trier">{h}</th>'
+                   for h in ("Match", "Pari", "Cote prise", "Score", "Résultat")) + "<th>Explication</th>"
+    return ('<div class="eb-card"><h3 class="eb-h">Picks de la journée <small>cote prise → cote juste (sans marge) avant le '
+            f'match · score final</small></h3><div class="eb-scroll"><table class="eb-tbl eb-cards" data-all="1"><tr>{head}</tr>'
+            f'{rows}</table></div><p class="eb-note">Les picks foot de l’onglet Picks et du canal Telegram ce jour-là. '
+            'La cote prise est celle du bookmaker indiqué (souvent DraftKings) ; en France, compter environ 15 % de moins.</p></div>')
+
+
 def _history_view():
     import foot_sim_bilan as FB
     h = FB.load()
+    try:
+        import picks_du_jour as PJ
+        fpk = {}
+        for p in PJ.load()["picks"]:
+            if p.get("sport") == "foot": fpk.setdefault(FB.day_of(p["ko"]), []).append(p)
+    except Exception as e:
+        print(f"  [!] historique foot, picks du jour : {type(e).__name__}: {e}")
+        fpk = {}
     ds = [d for d, (t, done) in FB.days(h).items() if done][:14]
     allb = FB.bets_summary(list(h["games"].values()))
     if not ds:
@@ -698,7 +754,12 @@ def _history_view():
                          f'<p class="eb-note">Chaque cote où la simulation seule (sans l’ancrage au marché) voit au moins '
                          f'+5 % d’espérance, au plus un pari 1X2 et un pari ±2,5 buts par match. Cotes : {_e(", ".join(srcs))}. '
                          'Banc d’essai comme les picks du simulateur NBA, pas des conseils : ce ne sont pas les picks du jour.</p></div>')
+        dpk = [p for p in fpk.get(d, []) if p.get("result") in ("win", "loss")]
+        pw = sum(p["result"] == "win" for p in dpk)
+        pu = sum(p.get("units", 0) / (p.get("stake") or 1) for p in dpk)
         facts = (f'<ul class="eb-why-l">'
+                 + (f'<li>Picks du jour : <b>{pw}-{len(dpk) - pw}</b>, <b class="{"eb-acc" if pu >= 0 else "eb-neg"}">'
+                    f'{_su(pu)}</b> (1 u par pick, à la cote prise).</li>' if dpk else "")
                  + (f'<li>Paris du simulateur : <b>{bs["w"]}-{bs["l"]}, {_su(bs["units"])}</b> (1 u par pari) ; '
                     f'depuis le début : {allb["w"]}-{allb["l"]}, {_su(allb["units"])} (ROI {_su(100 * allb["roi"], 0)[:-2]} %).</li>'
                     if bs and allb else "")
@@ -712,6 +773,7 @@ def _history_view():
         details += (f'<section class="eb-detail{" on" if i == 0 else ""}" data-id="fday-{d}">'
                     f'<div class="eb-card"><div class="eb-meta">Bilan · {JOURS_L[dt.weekday()]} {dt.day} {MOIS[dt.month - 1]} · '
                     f'{rep_["done"]}/{rep_["total"]} matchs terminés</div><h3 class="eb-h eb-bil-t">Ce que le simulateur avait prévu, ce qui s’est passé</h3>{facts}</div>'
+                    + _day_picks(fpk.get(d, [])) +
                     f'<div class="eb-card"><h3 class="eb-h">Matchs <small>1 / N / 2 simulés · buts attendus · score · xG attendus → réels · +2,5</small></h3>'
                     f'<div class="eb-scroll"><table class="eb-tbl eb-cards"><tr><th>Match</th><th>1 / N / 2</th><th>Buts att.</th><th>Score</th>'
                     f'<th>xG</th><th>+2,5</th><th>Favori</th></tr>{rows}</table></div></div>' + bets_html +

@@ -426,6 +426,7 @@ def settle_pick(p, box=None):
         import ev_scan
         m, nm, pt = p["res"]["key"]
         out = ev_scan._espn_result(dict(p["res"], market=m, name=nm, point=pt))
+        if out and out[1]: p["score"] = [int(x) for x in out[1]]   # score final (historique foot, 30/11/2026)
         return out[0] if out else None
     if kind == "prop" and box is not None:
         import nba_bankroll
