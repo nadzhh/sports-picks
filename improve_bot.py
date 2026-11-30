@@ -620,6 +620,6 @@ if __name__ == "__main__":
     if a.telegram and _now().weekday() == 6 and os.environ.get("GITHUB_ACTIONS"):
         try:
             import notify
-            notify.tg_send(txt, chat_id=notify.TELEGRAM_CHAT_ID_BANKROLL)
+            notify.tg_send(txt)   # canal Picks (30/11/2026)
         except Exception as e:
             print(f"[!] Telegram : {e}")

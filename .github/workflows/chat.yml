@@ -77,7 +77,7 @@ jobs:
           ODDS_API_KEY2:             ${{ secrets.ODDS_API_KEY2 }}
           ODDS_API_KEY3:             ${{ secrets.ODDS_API_KEY3 }}
           TELEGRAM_BOT_TOKEN:        ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID_BANKROLL: ${{ secrets.TELEGRAM_CHAT_ID_BANKROLL }}   # canal « Bankroll IA »
+          TELEGRAM_CHAT_ID:          ${{ secrets.TELEGRAM_CHAT_ID }}            # canal « Picks » (demandes d'inscription, 30/11/2026)
         run: python chat_bot.py --loop --max-minutes 340
 
       - name: Relance du relais

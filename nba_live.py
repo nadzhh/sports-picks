@@ -294,8 +294,9 @@ class Live:
             try:   # alertes live de 2e mi-temps (pour Wilson, hors bankroll : pas de cote en direct)
                 import foot_live_alerts as LA
                 new, done = LA.check(), LA.settle()
-                if new: self.telegram(LA.telegram(new), bank=True)
-                if done: self.telegram(LA.telegram_settled(done), bank=True)
+                # 30/11/2026 (Wilson) : canal Bankroll IA = paris des 2 bankrolls seulement ; le reste -> Picks
+                if new: self.telegram(LA.telegram(new))
+                if done: self.telegram(LA.telegram_settled(done))
                 if new or done: msg.append(f"alertes live : {len(new)} nouvelle(s), {len(done)} reglee(s)")
             except Exception as e:
                 print(f"  [!] alertes live foot : {type(e).__name__}: {e}")
@@ -361,7 +362,7 @@ class Live:
             return ""
 
     def sentinel(self):
-        """Sentinelle des bots (sentinel.py) : au plus une verification par heure, alertes sur le canal Bankroll IA.
+        """Sentinelle des bots (sentinel.py) : au plus une verification par heure, alertes sur le canal Picks.
         Renvoie un resume quand il y a une alerte, pour que l'etat soit publie (pas de double alerte au run suivant)."""
         if not (self.push and os.environ.get("GITHUB_ACTIONS")) or time.time() - getattr(self, "_sentinel_at", 0) < 3600:
             return ""
@@ -369,7 +370,7 @@ class Live:
         try:
             import sentinel as SN
             msgs = SN.check()
-            if msgs: self.telegram(*msgs, bank=True)
+            if msgs: self.telegram(*msgs)
             return f"sentinelle : {len(msgs)} message(s)" if msgs else ""
         except Exception as e:
             print(f"  [!] sentinelle : {type(e).__name__}: {e}")
@@ -459,7 +460,7 @@ class Live:
             keys = [n for n, k in EV._keys()]
             self.telegram(f"⚠️ <b>Value bets à l'arrêt</b> : aucune cote Pinnacle relevée depuis {int((now - _t(ok)).total_seconds() // 3600)} h "
                           f"(clés The Odds API présentes : {', '.join(keys) or 'aucune'} ; quota : {st.get('quota')}). "
-                          "La Bankroll IA ne peut plus jouer ses value bets.", bank=True)
+                          "La Bankroll IA ne peut plus jouer ses value bets.")
             st["alert_day"] = day
             EV.save(st)
         except Exception as e:
@@ -481,7 +482,7 @@ class Live:
             new = EV.scan()
             write_fragment(); FS.write_fragment()      # cartes « Value bets » et calculateur des vues Picks
             if new:
-                self.telegram(EV.telegram_msg(new), bank=True)
+                self.telegram(EV.telegram_msg(new))
                 st = BK.load()                         # la Bankroll IA joue les value bets (avantage valide)
                 placed = BK.decide_value(st, new)
                 if placed:

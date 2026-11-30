@@ -90,6 +90,6 @@ if __name__ == "__main__":
     if os.environ.get("GITHUB_ACTIONS") and os.environ.get("TELEGRAM_BOT_TOKEN") and changed:
         try:
             import notify
-            notify.tg_send(f"⚽ <b>Base foot étendue</b> : {r['reason']}", chat_id=notify.TELEGRAM_CHAT_ID_BANKROLL)
+            notify.tg_send(f"⚽ <b>Base foot étendue</b> : {r['reason']}", )   # canal Picks (30/11/2026)
         except Exception as e:
             print(f"  [!] telegram : {e}")

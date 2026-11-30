@@ -448,7 +448,7 @@ def access_cycle(fire, uids, done_admins):
     ACCESS_STEP = "liste des demandes en attente"
     for d in fire.query_root("access", ("status", "pending")):
         if d.get("notified") is True: continue
-        if not (notify.TELEGRAM_BOT_TOKEN and os.environ.get("TELEGRAM_CHAT_ID_BANKROLL")):
+        if not (notify.TELEGRAM_BOT_TOKEN and notify.TELEGRAM_CHAT_ID):
             print("  [acces] demande en attente, Telegram non configure pour le relais", flush=True); return
         when = d.get("at") or ""
         try:
@@ -458,8 +458,7 @@ def access_cycle(fire, uids, done_admins):
             when = when[:16]
         ok = notify.tg_send("🆕 <b>Demande d'accès à SportsPicks</b>\n"
                             f"{_mask(d.get('email'))} · inscrit le {when}\n"
-                            f"Valide ou refuse depuis le site : menu compte › 👥 Inscriptions\n{SITE_URL}#acces",
-                            chat_id=notify.TELEGRAM_CHAT_ID_BANKROLL)
+                            f"Valide ou refuse depuis le site : menu compte › 👥 Inscriptions\n{SITE_URL}#acces")   # canal Picks (30/11/2026)
         if ok:
             fire.patch(d["_name"], {"notified": True})
             print("  [acces] demande signalee sur Telegram", flush=True)
