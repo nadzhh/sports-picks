@@ -1,116 +1,116 @@
 {
  "last": {
-  "at": "2026-11-29T06:51+00:00",
+  "at": "2026-11-30T06:41+00:00",
   "sims": 1000,
   "tried": [
    {
-    "param": "intensity_sd",
-    "from": 0.3,
-    "to": 0.2,
+    "param": "k_cup",
+    "from": 12.0,
+    "to": 8.0,
     "score": {
-     "2024-25": 2.35157,
-     "2025-26": 2.37227
+     "2024-25": 2.35054,
+     "2025-26": 2.36886
     },
     "gain": {
-     "2024-25": -0.0034,
-     "2025-26": -0.00648
+     "2024-25": -0.00237,
+     "2025-26": -0.00307
     }
    },
    {
-    "param": "intensity_sd",
-    "from": 0.3,
-    "to": 0.4,
+    "param": "k_cup",
+    "from": 12.0,
+    "to": 16.0,
     "score": {
-     "2024-25": 2.34826,
-     "2025-26": 2.36868
+     "2024-25": 2.34712,
+     "2025-26": 2.37062
     },
     "gain": {
-     "2024-25": -9e-05,
-     "2025-26": -0.00289
+     "2024-25": 0.00105,
+     "2025-26": -0.00483
     }
    },
    {
-    "param": "finish",
-    "from": 0.97,
-    "to": 0.95,
+    "param": "goal_w",
+    "from": 0.0,
+    "to": 0.1,
     "score": {
-     "2024-25": 2.34925,
-     "2025-26": 2.36904
+     "2024-25": 2.35036,
+     "2025-26": 2.36827
     },
     "gain": {
-     "2024-25": -0.00108,
-     "2025-26": -0.00325
+     "2024-25": -0.00219,
+     "2025-26": -0.00248
     }
    },
    {
-    "param": "finish",
-    "from": 0.97,
-    "to": 0.99,
+    "param": "k_share",
+    "from": 900.0,
+    "to": 600.0,
     "score": {
-     "2024-25": 2.35068,
-     "2025-26": 2.37097
+     "2024-25": 2.35026,
+     "2025-26": 2.36927
     },
     "gain": {
-     "2024-25": -0.00251,
-     "2025-26": -0.00518
+     "2024-25": -0.00209,
+     "2025-26": -0.00348
     }
    },
    {
-    "param": "lineup_pow",
-    "from": 1.0,
-    "to": 0.8,
+    "param": "k_share",
+    "from": 900.0,
+    "to": 1200.0,
     "score": {
-     "2024-25": 2.34772,
-     "2025-26": 2.36651
+     "2024-25": 2.3475,
+     "2025-26": 2.36945
     },
     "gain": {
-     "2024-25": 0.00045,
-     "2025-26": -0.00072
+     "2024-25": 0.00067,
+     "2025-26": -0.00366
     }
    },
    {
-    "param": "lineup_pow",
-    "from": 1.0,
-    "to": 1.2,
+    "param": "rest_w",
+    "from": -0.05,
+    "to": -0.1,
     "score": {
-     "2024-25": 2.34768,
-     "2025-26": 2.36877
+     "2024-25": 2.34866,
+     "2025-26": 2.36542
     },
     "gain": {
-     "2024-25": 0.00049,
-     "2025-26": -0.00298
+     "2024-25": -0.00049,
+     "2025-26": 0.00037
     }
    },
    {
-    "param": "home_boost",
-    "from": 1.0,
-    "to": 0.98,
+    "param": "rest_w",
+    "from": -0.05,
+    "to": 0.0,
     "score": {
-     "2024-25": 2.34923,
-     "2025-26": 2.3696
+     "2024-25": 2.3504,
+     "2025-26": 2.36767
     },
     "gain": {
-     "2024-25": -0.00106,
-     "2025-26": -0.00381
+     "2024-25": -0.00223,
+     "2025-26": -0.00188
     }
    },
    {
-    "param": "home_boost",
-    "from": 1.0,
-    "to": 1.02,
+    "param": "cong_w",
+    "from": 0.0,
+    "to": -0.03,
     "score": {
-     "2024-25": 2.34931,
-     "2025-26": 2.3664
+     "2024-25": 2.35084,
+     "2025-26": 2.36662
     },
     "gain": {
-     "2024-25": -0.00114,
-     "2025-26": -0.00061
+     "2024-25": -0.00267,
+     "2025-26": -0.00083
     }
    }
   ],
   "adopted": null,
   "notes": [
-   "écarté : foot · total plus (22/33 gagnés pour 18.7 attendus, CLV -6.2 %)"
+   "écarté : nba · REB moins (265/433 gagnés pour 246.3 attendus, CLV -5.2 %)"
   ],
   "base": {
    "2024-25": 2.34817,
@@ -131,55 +131,55 @@
   "nba": {
    "tried": [
     {
-     "param": "hl_rates",
-     "from": 30.0,
-     "to": 25.0,
+     "param": "k_usage",
+     "from": 150.0,
+     "to": 120.0,
      "score": {
-      "2025-26": 0.7018,
-      "2026-27": 0.69719
+      "2025-26": 0.70227,
+      "2026-27": 0.6973
      },
      "gain": {
-      "2025-26": 9e-05,
-      "2026-27": 6e-05
+      "2025-26": -0.00038,
+      "2026-27": -0.00045
      }
     },
     {
-     "param": "hl_rates",
-     "from": 30.0,
-     "to": 35.0,
+     "param": "k_usage",
+     "from": 150.0,
+     "to": 180.0,
      "score": {
-      "2025-26": 0.70256,
-      "2026-27": 0.6978
+      "2025-26": 0.70208,
+      "2026-27": 0.69703
      },
      "gain": {
-      "2025-26": -0.00067,
-      "2026-27": -0.00055
+      "2025-26": -0.00019,
+      "2026-27": -0.00018
      }
     },
     {
-     "param": "hl_minutes",
-     "from": 4.0,
-     "to": 3.0,
+     "param": "usage_k",
+     "from": 12.0,
+     "to": 10.0,
      "score": {
-      "2025-26": 0.7019,
-      "2026-27": 0.69805
+      "2025-26": 0.70166,
+      "2026-27": 0.6971
      },
      "gain": {
-      "2025-26": -1e-05,
-      "2026-27": -0.0008
+      "2025-26": 0.00023,
+      "2026-27": -0.00025
      }
     },
     {
-     "param": "hl_minutes",
-     "from": 4.0,
-     "to": 5.0,
+     "param": "usage_k",
+     "from": 12.0,
+     "to": 14.0,
      "score": {
-      "2025-26": 0.7024,
-      "2026-27": 0.69823
+      "2025-26": 0.7022,
+      "2026-27": 0.69691
      },
      "gain": {
-      "2025-26": -0.00051,
-      "2026-27": -0.00098
+      "2025-26": -0.00031,
+      "2026-27": -6e-05
      }
     }
    ],
@@ -187,7 +187,7 @@
    "notes": [],
    "base": {
     "2025-26": 0.70189,
-    "2026-27": 0.69725
+    "2026-27": 0.69685
    },
    "gap": {
     "2025-26": [
@@ -196,263 +196,143 @@
      32574
     ],
     "2026-27": [
-     0.6972,
-     0.6862,
-     22617
+     0.6969,
+     0.686,
+     23289
     ]
    },
    "calib": {
-    "at": "2026-11-29T06:51+00:00",
+    "at": "2026-11-30T06:41+00:00",
     "n": [
      32574,
-     22617
+     23289
     ],
     "test": {
-     "marche": 0.68615,
-     "cale": 0.68557
+     "marche": 0.68605,
+     "cale": 0.68552
     },
     "coef": {
      "PTS": [
-      -0.0497,
-      0.0037
+      -0.0463,
+      0.0128
      ],
      "REB": [
-      -0.0489,
-      0.1369
+      -0.0499,
+      0.1353
      ],
      "AST": [
-      -0.0666,
-      0.0325
+      -0.0621,
+      0.0362
      ],
      "PRA": [
-      -0.0615,
-      0.0335
+      -0.0585,
+      0.0376
      ],
      "PR": [
-      -0.0617,
-      0.0647
+      -0.06,
+      0.0674
      ],
      "PA": [
-      -0.0575,
-      0.0
+      -0.0557,
+      0.002
      ],
      "BLK": [
-      -0.1308,
+      -0.1307,
       0.0
      ],
      "3PM": [
-      0.0213,
-      0.1551
+      0.0225,
+      0.157
      ],
      "STL": [
-      -0.1496,
-      0.1831
+      -0.1503,
+      0.1786
      ],
      "_all": [
-      -0.0538,
-      0.0648
+      -0.0521,
+      0.0672
      ]
     }
    }
   },
   "lab": {
-   "at": "2026-11-29T06:51+00:00",
-   "n": 46103,
+   "at": "2026-11-30T06:41+00:00",
+   "n": 46775,
    "active_before": [],
    "tried": [],
    "adopted": null,
    "removed": null,
    "base": {
-    "n": 40816,
-    "ll": 0.6861350309053724,
+    "n": 41488,
+    "ll": 0.6860987617189027,
     "season": {
      "2025-26": 0.68794,
-     "2026-27": 0.68592
+     "2026-27": 0.6859
     },
     "acc": 53.75,
     "picks": {
-     "n": 859,
-     "hit": 46.1,
-     "roi": -1.4
+     "n": 864,
+     "hit": 45.9,
+     "roi": -1.6
     }
    },
    "active": []
   },
   "h2h": {
-   "at": "2026-11-29T06:51+00:00",
+   "at": "2026-11-30T06:41+00:00",
    "mesure": {
     "PTS": {
-     "w": 0.077,
-     "slope": 0.092,
-     "se": 0.04,
-     "n": 2851
+     "w": 0.076,
+     "slope": 0.09,
+     "se": 0.039,
+     "n": 2906
     },
     "REB": {
-     "w": 0.05,
-     "slope": 0.066,
+     "w": 0.051,
+     "slope": 0.067,
      "se": 0.037,
-     "n": 2850
+     "n": 2905
     },
     "AST": {
-     "w": 0.052,
-     "slope": 0.066,
+     "w": 0.045,
+     "slope": 0.06,
      "se": 0.035,
-     "n": 2777
+     "n": 2831
     },
     "3PM": {
-     "w": 0.04,
-     "slope": 0.059,
-     "se": 0.041,
-     "n": 2205
+     "w": 0.035,
+     "slope": 0.055,
+     "se": 0.04,
+     "n": 2247
     },
     "PRA": {
-     "w": 0.067,
-     "slope": 0.08,
+     "w": 0.066,
+     "slope": 0.079,
      "se": 0.034,
-     "n": 2851
+     "n": 2906
     },
     "PR": {
-     "w": 0.069,
-     "slope": 0.082,
-     "se": 0.036,
-     "n": 2851
-    },
-    "PA": {
      "w": 0.068,
      "slope": 0.081,
+     "se": 0.035,
+     "n": 2906
+    },
+    "PA": {
+     "w": 0.066,
+     "slope": 0.079,
      "se": 0.036,
-     "n": 2851
+     "n": 2906
     }
    }
   },
   "series": [
-   "canal Picks : 8/14 séries de 10 positives (attendu 49 %)",
-   "canal Picks : série en cours 2/10, +0.80 u",
+   "canal Picks : 9/15 séries de 10 positives (attendu 48 %)",
+   "canal Picks : série en cours 3/10, -1.25 u",
    "Bankroll IA : 8/12 séries de 10 positives (attendu 55 %)",
    "Bankroll IA : série en cours 3/10, +1.16 €"
   ],
   "lecons": {
    "hier": [
-    {
-     "label": "Moins de 2.5 buts",
-     "match": "Elche - Atlético Madrid",
-     "price": 2.35,
-     "p": 0.4411,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Julius Randle moins de 4.5 passes",
-     "match": "BKN @ TOR",
-     "price": 1.9,
-     "p": 0.5127,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Nickeil Alexander-Walker moins de 20.5 points",
-     "match": "ATL @ BOS",
-     "price": 1.88,
-     "p": 0.512,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Ty Jerome moins de 25.5 PR",
-     "match": "MEM @ MIN",
-     "price": 1.88,
-     "p": 0.5143,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Caleb Martin moins de 1.5 paniers à 3 pts",
-     "match": "DAL @ PHX",
-     "price": 1.42,
-     "p": 0.6749,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Derrick Jones Jr. moins de 1.5 passes",
-     "match": "NO @ LAC",
-     "price": 1.48,
-     "p": 0.653,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Moins de 2.5 buts",
-     "match": "Real Betis - Rayo Vallecano",
-     "price": 2.4,
-     "p": 0.4094,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Moins de 2.5 buts",
-     "match": "FC Cologne - SV Elversberg",
-     "price": 2.3,
-     "p": 0.4388,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Leeds United - Coventry City",
-     "price": 1.69,
-     "p": 0.5949,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Manchester United - Brentford",
-     "price": 1.571,
-     "p": 0.6238,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Málaga - Athletic Club",
-     "price": 1.833,
-     "p": 0.5303,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Le Havre AC - Strasbourg",
-     "price": 1.741,
-     "p": 0.5896,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Le Mans - Lille",
-     "price": 1.952,
-     "p": 0.5234,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Wendell Carter Jr. moins de 11.5 points",
-     "match": "ORL @ WSH",
-     "price": 1.78,
-     "p": 0.5427,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Brandon Miller moins de 4.5 rebonds",
-     "match": "BKN @ CHA",
-     "price": 1.87,
-     "p": 0.5147,
-     "win": true,
-     "src": "canal"
-    },
     {
      "label": "Jabari Walker moins de 6.5 rebonds",
      "match": "PHI @ HOU",
@@ -463,124 +343,208 @@
     },
     {
      "label": "Plus de 2.5 buts",
-     "match": "Nice - Troyes",
-     "price": 1.8,
-     "p": 0.557,
+     "match": "Everton - Liverpool",
+     "price": 1.645,
+     "p": 0.6065,
+     "win": false,
+     "src": "canal"
+    },
+    {
+     "label": "Moins de 2.5 buts",
+     "match": "Sassuolo - Napoli",
+     "price": 2.35,
+     "p": 0.4192,
      "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Plus de 2.5 buts",
+     "match": "Crystal Palace - Hull City",
+     "price": 1.769,
+     "p": 0.5677,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Plus de 2.5 buts",
+     "match": "Sunderland - Tottenham Hotspur",
+     "price": 1.952,
+     "p": 0.5084,
+     "win": false,
+     "src": "canal"
+    },
+    {
+     "label": "Plus de 2.5 buts",
+     "match": "Toulouse - Stade Rennais",
+     "price": 1.667,
+     "p": 0.6058,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Plus de 2.5 buts",
+     "match": "Arsenal - Manchester City",
+     "price": 1.769,
+     "p": 0.5628,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Ausar Thompson moins de 24.5 PRA",
+     "match": "ORL @ DET",
+     "price": 1.96,
+     "p": 0.4925,
+     "win": false,
+     "src": "canal"
+    },
+    {
+     "label": "Sidy Cissoko moins de 14.5 PRA",
+     "match": "NO @ POR",
+     "price": 1.8,
+     "p": 0.5373,
+     "win": false,
+     "src": "canal"
+    },
+    {
+     "label": "Dyson Daniels moins de 9.5 points",
+     "match": "ATL @ NY",
+     "price": 1.99,
+     "p": 0.4864,
+     "win": false,
+     "src": "canal"
+    },
+    {
+     "label": "Neemias Queta moins de 1.5 contres",
+     "match": "BOS @ SA",
+     "price": 1.51,
+     "p": 0.6495,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Charles Bassey moins de 8.5 rebonds",
+     "match": "LAC @ GS",
+     "price": 1.7,
+     "p": 0.5799,
+     "win": false,
      "src": "canal"
     }
    ],
    "props": {
-    "n": 327,
-    "w": 194,
-    "exp": 183.9,
-    "matchs": 16
+    "n": 288,
+    "w": 178,
+    "exp": 159.2,
+    "matchs": 13
    },
    "segments": [
     {
      "seg": "nba · 3PM moins",
-     "n": 440,
-     "w": 244,
-     "exp": 256.1,
+     "n": 463,
+     "w": 259,
+     "exp": 269.6,
      "clv": -0.0702
     },
     {
      "seg": "nba · REB moins",
-     "n": 410,
-     "w": 253,
-     "exp": 233.3,
-     "clv": -0.0515
+     "n": 433,
+     "w": 265,
+     "exp": 246.3,
+     "clv": -0.0522
     },
     {
      "seg": "nba · AST moins",
-     "n": 409,
-     "w": 247,
-     "exp": 238.6,
+     "n": 424,
+     "w": 254,
+     "exp": 247.4,
      "clv": -0.0359
     },
     {
      "seg": "nba · RA moins",
-     "n": 393,
-     "w": 228,
-     "exp": 226.8,
+     "n": 407,
+     "w": 234,
+     "exp": 234.9,
      "clv": null
     },
     {
      "seg": "nba · PTS moins",
-     "n": 348,
-     "w": 183,
-     "exp": 182.5,
-     "clv": -0.0516
+     "n": 367,
+     "w": 196,
+     "exp": 192.4,
+     "clv": -0.0503
     },
     {
      "seg": "nba · PR moins",
-     "n": 290,
-     "w": 164,
-     "exp": 153.4,
+     "n": 305,
+     "w": 172,
+     "exp": 161.3,
      "clv": -0.0565
     },
     {
      "seg": "nba · PA moins",
-     "n": 258,
-     "w": 144,
-     "exp": 136.5,
+     "n": 270,
+     "w": 152,
+     "exp": 142.9,
      "clv": null
     },
     {
      "seg": "nba · REB plus",
-     "n": 249,
-     "w": 135,
-     "exp": 136.4,
+     "n": 258,
+     "w": 140,
+     "exp": 141.4,
      "clv": -0.0616
     },
     {
      "seg": "nba · PRA moins",
-     "n": 240,
-     "w": 131,
-     "exp": 126.5,
-     "clv": -0.0703
+     "n": 256,
+     "w": 135,
+     "exp": 134.9,
+     "clv": -0.0563
     },
     {
      "seg": "nba · AST plus",
-     "n": 178,
-     "w": 111,
-     "exp": 98.5,
+     "n": 196,
+     "w": 122,
+     "exp": 108.6,
      "clv": null
     },
     {
      "seg": "nba · 3PM plus",
-     "n": 165,
-     "w": 97,
-     "exp": 94.4,
+     "n": 178,
+     "w": 107,
+     "exp": 102.2,
      "clv": -0.0482
     },
     {
      "seg": "nba · STL plus",
-     "n": 99,
-     "w": 62,
-     "exp": 60.2,
+     "n": 102,
+     "w": 64,
+     "exp": 62.0,
      "clv": null
     }
    ],
    "exclus": [
     "foot · total plus",
+    "nba · REB moins",
     "nba · STL moins"
    ],
    "notes": [
-    "écarté : foot · total plus (22/33 gagnés pour 18.7 attendus, CLV -6.2 %)"
+    "écarté : nba · REB moins (265/433 gagnés pour 246.3 attendus, CLV -5.2 %)"
    ]
   },
   "postmortem": [
-   "Post-mortem du 28/11 : 5/6 gagnés.",
-   "🔎 erreur · Wendell Carter Jr. moins de 11.5 points (ORL @ WSH) @ 1.78 : rendement sous la projection (17 en 27 min (projeté 10.3 à ce temps de jeu))",
-   "Bankroll IA sur 30 j : 108 paris, annoncé 57 % · gagné 62 % (hasard ±10 pts) · rendement +12.1 %",
-   "Canal Picks sur 30 j : 142 paris, annoncé 56 % · gagné 56 % (hasard ±8 pts) · rendement -2.2 %",
-   "104 paris perdus en 30 jours : 35 de malchance (bonne lecture, mauvais sort), 69 d'erreur de lecture."
+   "Post-mortem du 29/11 : 1/5 gagnés.",
+   "🍀 malchance · Ausar Thompson moins de 24.5 PRA (ORL @ DET) @ 1.96 : perdu d'un rien (25 pour une ligne à 24.5)",
+   "🔎 erreur · Sidy Cissoko moins de 14.5 PRA (NO @ POR) @ 1.80 : minutes mal prévues (36 min jouées pour 29 prévues)",
+   "🔎 erreur · Dyson Daniels moins de 9.5 points (ATL @ NY) @ 1.99 : rendement sous la projection (17 en 29 min (projeté 9.1 à ce temps de jeu))",
+   "🔎 erreur · Charles Bassey moins de 8.5 rebonds (LAC @ GS) @ 1.70 : rendement sous la projection (12 en 23 min (projeté 8.2 à ce temps de jeu))",
+   "Bankroll IA sur 30 j : 94 paris, annoncé 57 % · gagné 64 % (hasard ±10 pts) · rendement +14.9 %",
+   "Canal Picks sur 30 j : 153 paris, annoncé 56 % · gagné 55 % (hasard ±8 pts) · rendement -3.3 %",
+   "103 paris perdus en 30 jours : 35 de malchance (bonne lecture, mauvais sort), 68 d'erreur de lecture."
   ],
   "params": {
    "rest_w": -0.05
   },
-  "minutes": 19.8
+  "minutes": 20.3
  },
  "nights": [
   {
@@ -6522,6 +6486,331 @@
       "n": 859,
       "hit": 46.1,
       "roi": -1.4
+     }
+    },
+    "adopted": null,
+    "removed": null,
+    "recheck": null,
+    "active": [],
+    "tried": []
+   }
+  },
+  {
+   "at": "2026-11-30T06:41+00:00",
+   "base": {
+    "2024-25": 2.34817,
+    "2025-26": 2.36579
+   },
+   "gap": {
+    "2024-25": [
+     0.9847,
+     0.9625,
+     1521
+    ],
+    "2025-26": [
+     1.0086,
+     0.9811,
+     1686
+    ]
+   },
+   "adopted": null,
+   "notes": [
+    "écarté : nba · REB moins (265/433 gagnés pour 246.3 attendus, CLV -5.2 %)"
+   ],
+   "tried": [
+    {
+     "param": "k_cup",
+     "from": 12.0,
+     "to": 8.0,
+     "score": {
+      "2024-25": 2.35054,
+      "2025-26": 2.36886
+     },
+     "gain": {
+      "2024-25": -0.00237,
+      "2025-26": -0.00307
+     }
+    },
+    {
+     "param": "k_cup",
+     "from": 12.0,
+     "to": 16.0,
+     "score": {
+      "2024-25": 2.34712,
+      "2025-26": 2.37062
+     },
+     "gain": {
+      "2024-25": 0.00105,
+      "2025-26": -0.00483
+     }
+    },
+    {
+     "param": "goal_w",
+     "from": 0.0,
+     "to": 0.1,
+     "score": {
+      "2024-25": 2.35036,
+      "2025-26": 2.36827
+     },
+     "gain": {
+      "2024-25": -0.00219,
+      "2025-26": -0.00248
+     }
+    },
+    {
+     "param": "k_share",
+     "from": 900.0,
+     "to": 600.0,
+     "score": {
+      "2024-25": 2.35026,
+      "2025-26": 2.36927
+     },
+     "gain": {
+      "2024-25": -0.00209,
+      "2025-26": -0.00348
+     }
+    },
+    {
+     "param": "k_share",
+     "from": 900.0,
+     "to": 1200.0,
+     "score": {
+      "2024-25": 2.3475,
+      "2025-26": 2.36945
+     },
+     "gain": {
+      "2024-25": 0.00067,
+      "2025-26": -0.00366
+     }
+    },
+    {
+     "param": "rest_w",
+     "from": -0.05,
+     "to": -0.1,
+     "score": {
+      "2024-25": 2.34866,
+      "2025-26": 2.36542
+     },
+     "gain": {
+      "2024-25": -0.00049,
+      "2025-26": 0.00037
+     }
+    },
+    {
+     "param": "rest_w",
+     "from": -0.05,
+     "to": 0.0,
+     "score": {
+      "2024-25": 2.3504,
+      "2025-26": 2.36767
+     },
+     "gain": {
+      "2024-25": -0.00223,
+      "2025-26": -0.00188
+     }
+    },
+    {
+     "param": "cong_w",
+     "from": 0.0,
+     "to": -0.03,
+     "score": {
+      "2024-25": 2.35084,
+      "2025-26": 2.36662
+     },
+     "gain": {
+      "2024-25": -0.00267,
+      "2025-26": -0.00083
+     }
+    }
+   ],
+   "h2h": {
+    "at": "2026-11-30T06:41+00:00",
+    "mesure": {
+     "PTS": {
+      "w": 0.076,
+      "slope": 0.09,
+      "se": 0.039,
+      "n": 2906
+     },
+     "REB": {
+      "w": 0.051,
+      "slope": 0.067,
+      "se": 0.037,
+      "n": 2905
+     },
+     "AST": {
+      "w": 0.045,
+      "slope": 0.06,
+      "se": 0.035,
+      "n": 2831
+     },
+     "3PM": {
+      "w": 0.035,
+      "slope": 0.055,
+      "se": 0.04,
+      "n": 2247
+     },
+     "PRA": {
+      "w": 0.066,
+      "slope": 0.079,
+      "se": 0.034,
+      "n": 2906
+     },
+     "PR": {
+      "w": 0.068,
+      "slope": 0.081,
+      "se": 0.035,
+      "n": 2906
+     },
+     "PA": {
+      "w": 0.066,
+      "slope": 0.079,
+      "se": 0.036,
+      "n": 2906
+     }
+    }
+   },
+   "minutes": 20.3,
+   "nba": {
+    "base": {
+     "2025-26": 0.70189,
+     "2026-27": 0.69685
+    },
+    "gap": {
+     "2025-26": [
+      0.7019,
+      0.6857,
+      32574
+     ],
+     "2026-27": [
+      0.6969,
+      0.686,
+      23289
+     ]
+    },
+    "adopted": null,
+    "calib": {
+     "at": "2026-11-30T06:41+00:00",
+     "n": [
+      32574,
+      23289
+     ],
+     "test": {
+      "marche": 0.68605,
+      "cale": 0.68552
+     },
+     "coef": {
+      "PTS": [
+       -0.0463,
+       0.0128
+      ],
+      "REB": [
+       -0.0499,
+       0.1353
+      ],
+      "AST": [
+       -0.0621,
+       0.0362
+      ],
+      "PRA": [
+       -0.0585,
+       0.0376
+      ],
+      "PR": [
+       -0.06,
+       0.0674
+      ],
+      "PA": [
+       -0.0557,
+       0.002
+      ],
+      "BLK": [
+       -0.1307,
+       0.0
+      ],
+      "3PM": [
+       0.0225,
+       0.157
+      ],
+      "STL": [
+       -0.1503,
+       0.1786
+      ],
+      "_all": [
+       -0.0521,
+       0.0672
+      ]
+     }
+    },
+    "tried": [
+     {
+      "param": "k_usage",
+      "from": 150.0,
+      "to": 120.0,
+      "score": {
+       "2025-26": 0.70227,
+       "2026-27": 0.6973
+      },
+      "gain": {
+       "2025-26": -0.00038,
+       "2026-27": -0.00045
+      }
+     },
+     {
+      "param": "k_usage",
+      "from": 150.0,
+      "to": 180.0,
+      "score": {
+       "2025-26": 0.70208,
+       "2026-27": 0.69703
+      },
+      "gain": {
+       "2025-26": -0.00019,
+       "2026-27": -0.00018
+      }
+     },
+     {
+      "param": "usage_k",
+      "from": 12.0,
+      "to": 10.0,
+      "score": {
+       "2025-26": 0.70166,
+       "2026-27": 0.6971
+      },
+      "gain": {
+       "2025-26": 0.00023,
+       "2026-27": -0.00025
+      }
+     },
+     {
+      "param": "usage_k",
+      "from": 12.0,
+      "to": 14.0,
+      "score": {
+       "2025-26": 0.7022,
+       "2026-27": 0.69691
+      },
+      "gain": {
+       "2025-26": -0.00031,
+       "2026-27": -6e-05
+      }
+     }
+    ]
+   },
+   "lab": {
+    "n": 46775,
+    "base": {
+     "n": 41488,
+     "ll": 0.6860987617189027,
+     "season": {
+      "2025-26": 0.68794,
+      "2026-27": 0.6859
+     },
+     "acc": 53.75,
+     "picks": {
+      "n": 864,
+      "hit": 45.9,
+      "roi": -1.6
      }
     },
     "adopted": null,
