@@ -314,7 +314,15 @@ def settle(state, box=None, now=None, sp="foot"):
             if now - _t(l["date"]) < timedelta(hours=2):
                 res.append(None); continue
             try:
-                if l["pj"].get("kind") == "player":
+                if l["pj"].get("kind") == "player" and l["pj"].get("sport") == "nba":
+                    # props NBA : feuille de match NBA (30/11/2026 : elles partaient vers le reglement foot, restaient
+                    # ouvertes et bloquaient le pire cas au plancher -> plus aucun pari NBA depuis le 28/11)
+                    if box is None: r = None
+                    else:
+                        res_ = dict(l["pj"]["res"])
+                        r = BK.leg_result(res_, box)
+                        if res_.get("actual") is not None: l["actual"] = res_["actual"]
+                elif l["pj"].get("kind") == "player":
                     import foot_player_props as FP
                     r = FP.settle(l["pj"]["res"])
                 else:
