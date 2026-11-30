@@ -219,7 +219,7 @@ def argue(g, pr, over, logs, season):
 
     def put(good, txt, k, val=None):
         (pro if good else contre).append(txt)
-        if not good: kind[txt] = (k, val)
+        kind[txt] = (k, val)   # 30/11/2026 : categorie gardee aussi pour les faits « pour » (mesure par categorie)
 
     # 1. Absences : chez l'adversaire (et ce qu'il encaisse sans eux), et dans sa propre equipe (effet mesure sur lui)
     out_opp = [o["name"] for o in ((g.get("injuries") or {}).get(opp) or {}).get("out") or []]
@@ -233,7 +233,7 @@ def argue(g, pr, over, logs, season):
             put((sans > avec) == over, txt, "abs_opp")
             break
     else:   # absence adverse sans effet mesure : argument seulement pour un « plus » (adversaire affaibli)
-        if out_opp and over: pro.append(f"Absents chez {oname} : {', '.join(out_opp[:2])}")
+        if out_opp and over: put(True, f"Absents chez {oname} : {', '.join(out_opp[:2])}", "abs_opp_list")
     for a in (g.get("absences") or {}).get(side) or []:
         m = next((m for m in a.get("mates") or [] if m["name"] == name), None)
         k = stat if m and stat in m else ("PTS" if m and stat in PARTS else None)
@@ -251,7 +251,7 @@ def argue(g, pr, over, logs, season):
         txt = f"{oname} : {_ord(rk)} défense de la ligue en {sfr} encaissés ({_fr(val)} par match ; 1re = la plus avare)"
         good = (rk >= 21) if over else (rk <= 10)
         bad = (rk <= 10) if over else (rk >= 21)
-        if good: pro.append(txt)
+        if good: put(True, txt, "def")
         elif bad: put(False, txt, "def")
 
     # 3. Reussite contre le meme type de defense (10 plus faibles si « plus », 10 meilleures si « moins »), 2 saisons
@@ -274,12 +274,12 @@ def argue(g, pr, over, logs, season):
     if sample:
         mins = statistics.mean(r.get("MIN", 0) for r in sample)
         if stat in ("PTS", "PR", "PA", "PRA"):
-            pro.append(f"Moyenne de {_fr(statistics.mean(r.get('FGA', 0) for r in sample))} tirs tentés et {_fr(mins)} minutes "
-                       "sur cet échantillon")
+            put(True, f"Moyenne de {_fr(statistics.mean(r.get('FGA', 0) for r in sample))} tirs tentés et {_fr(mins)} minutes "
+                "sur cet échantillon", "volume")
         elif stat == "3PM":
-            pro.append(f"Moyenne de {_fr(statistics.mean(r.get('3PA', 0) for r in sample))} tirs à 3 pts tentés et {_fr(mins)} minutes")
+            put(True, f"Moyenne de {_fr(statistics.mean(r.get('3PA', 0) for r in sample))} tirs à 3 pts tentés et {_fr(mins)} minutes", "volume")
         else:
-            pro.append(f"{_fr(mins)} minutes de moyenne sur cet échantillon")
+            put(True, f"{_fr(mins)} minutes de moyenne sur cet échantillon", "volume")
         l5 = [r.get("MIN", 0) for _, _, r, _ in log[:5]]
         if len(log) >= 15:
             base = statistics.mean(r.get("MIN", 0) for _, _, r, _ in log[5:20])
@@ -332,7 +332,7 @@ def argue(g, pr, over, logs, season):
             put(up != over, txt, "form")
         last = l10[0]
         txt = f"Sort d'un match à {last:g} {sfr}"
-        if (last > line) == over: pro.append(txt)
+        if (last > line) == over: put(True, txt, "last")
         l5h = sum(1 for v in l10[:5] if (v > line) == over)
         if l5h <= 2: put(False, f"Seulement {l5h}/5 sur ses 5 derniers matchs", "form")
 
@@ -348,7 +348,28 @@ def argue(g, pr, over, logs, season):
     resume = (f"{name} doit faire {'plus' if over else 'moins'} de {ln} {sfr}. "
               + (f"Pour : {pro[0]}" + (f" ; {pro[1]}" if len(pro) > 1 else "") + ". " if pro else "")
               + (objection(contre, kind, sm, ps, pm, over, sfr, stat) if contre else "Aucun fait majeur contre."))
+    # categories des faits (30/11/2026, Wilson : « privilegier l'analyse, le contexte ») : enregistrees avec chaque
+    # pick pour mesurer quelles categories font vraiment gagner (sans changer le retour de argue)
+    global LAST_KINDS
+    LAST_KINDS = ([(kind.get(t) or ("autre",))[0] for t in pro], [(kind.get(t) or ("autre",))[0] for t in contre])
     return pro, contre, resume
+
+
+LAST_KINDS = ([], [])
+
+
+def facts_for(g, pr, over):
+    """{"pro": [categories], "contre": [categories]} de l'argumentaire d'une prop (None en cas d'echec)."""
+    try:
+        import nba_props_edge as E
+        import nba_boxdb as B
+        season = B.season_year()
+        if E._LOGS.get("season") != season: E._LOGS.update(season=season, logs=E.game_logs((season - 1, season)))
+        argue(g, pr, over, E._LOGS["logs"], season)
+        return {"pro": LAST_KINDS[0], "contre": LAST_KINDS[1]}
+    except Exception as e:
+        print(f"  [!] faits {pr.get('name')} {pr.get('stat')} : {type(e).__name__}: {e}")
+        return None
 
 
 def objection(contre, kind, sm, ps, pm, over, sfr, stat):

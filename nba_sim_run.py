@@ -655,6 +655,12 @@ def update_picks(games, year):
                                 "open_price": p["over_open"] if side == "o" else p["under_open"],
                                 # declencheur de la simulation qui a fait naitre le pick (changements de statut...)
                                 "trigger": [e["txt"] for e in g.get("events") or [] if e.get("at") == g.get("sim_at")]}
+                    try:   # faits de contexte pour / contre (categories), pour mesurer lesquels font gagner (30/11/2026)
+                        import nba_argument as NA
+                        f = NA.facts_for(g, p, side == "o")
+                        if f: picks[k]["facts"] = f
+                    except Exception as e:
+                        print(f"  [!] faits du pick {p.get('name')} : {type(e).__name__}: {e}")
     box = load_season(year)
     for k, r in picks.items():
         if r.get("result"): continue
