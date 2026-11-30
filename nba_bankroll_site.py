@@ -256,7 +256,8 @@ LOADER = """<script>
     last=Date.now();
     fetch('""" + FRAGMENT + """?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();})
       .then(function(h){var m=/^<!--nba-bank:([^>]*)-->/.exec(h);
-        if(m&&m[1]>(wrap.getAttribute('data-v')||'')){wrap.innerHTML=h;wrap.setAttribute('data-v',m[1]);}})
+        var dv=wrap.getAttribute('data-v')||'';
+        if(m&&m[1]!==dv&&m[1].split('|')[0]>=dv.split('|')[0]){wrap.innerHTML=h;wrap.setAttribute('data-v',m[1]);}})
       .catch(function(){});
   };
   ebBankLive();

@@ -4,6 +4,7 @@ foot_bankroll_site.py — Foot › Bankroll IA : le « défi x2 » de foot_bankr
 Même principe que la Bankroll IA NBA (nba_bankroll_site) : la page est écrite dans foot_bankroll.html (publiée par la
 veille à chaque pari placé ou réglé) ; index.html en garde une copie de secours, remplacée si plus récente.
 """
+import hashlib
 import math
 import os
 from datetime import datetime, timezone
@@ -152,8 +153,7 @@ def build_section(state=None, sp="foot", extra=""):
         '15 % plus basse (indiquée dans le message Telegram de chaque pari).',
     ]
     title, tag, eb = TITLE[sp]
-    return (f'<!--{tag}:{_e(state.get("updated", ""))}-->'
-            f'<!--eb:start--><div class="eb eb-bk eb-fbk" data-eb="{eb}">'
+    body = (f'<!--eb:start--><div class="eb eb-bk eb-fbk" data-eb="{eb}">'
             f'<div class="eb-card"><div class="eb-meta">{title}</div>'
             f'<h3 class="eb-h eb-bil-t">Défi : x2 en {F.DAYS} jours</h3>{_gauge(state, ch)}'
             f'<div class="eb-stats">{stats}</div>{BS._curve(curve_state)}</div>'
@@ -172,6 +172,9 @@ def build_section(state=None, sp="foot", extra=""):
             + '<div class="eb-card"><h3 class="eb-h">Comment je gère</h3><ul class="eb-why-l">'
             + "".join(f"<li>{r}</li>" for r in rules) + '</ul></div>'
             '</div>' + CSS + '<!--eb:end-->')
+    # version = date de l'etat | empreinte du contenu (30/11/2026) : un changement d'affichage sans nouveau pari remplace
+    # aussi la copie de secours d'index.html (avant : meme date -> l'ancienne copie restait affichee)
+    return f'<!--{tag}:{_e(state.get("updated", ""))}|{hashlib.md5(body.encode()).hexdigest()[:8]}-->' + body
 
 
 CSS = """<style>
@@ -221,7 +224,8 @@ LOADER = """<script>
     last=Date.now();
     fetch('""" + FRAGMENT + """?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();})
       .then(function(h){var m=/^<!--foot-bank:([^>]*)-->/.exec(h);
-        if(m&&m[1]>(wrap.getAttribute('data-v')||'')){wrap.innerHTML=h;wrap.setAttribute('data-v',m[1]);run(wrap);}})
+        var dv=wrap.getAttribute('data-v')||'';
+        if(m&&m[1]!==dv&&m[1].split('|')[0]>=dv.split('|')[0]){wrap.innerHTML=h;wrap.setAttribute('data-v',m[1]);run(wrap);}})
       .catch(function(){});
   };
   ebFBankLive();
