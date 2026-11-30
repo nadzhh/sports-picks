@@ -88,8 +88,9 @@ def _stat(label, value, sub="", cls=""):
 def _bet_row(b, open_):
     legs = "<br>".join(_leg(l) for l in b["legs"])
     conf = (f' <span class="eb-tag {"acc" if b["conf"] == "forte" else ""}">confiance {b["conf"]}</span>'
-            if b.get("conf") else "")
-    kind = conf + ('<span class="eb-tag acc">combiné</span>' if b["kind"] == "combine" else
+            if b.get("conf") and b["conf"] != "gros" else "")
+    kind = conf + ((f'<span class="eb-tag acc">gros combiné · {len(b["legs"])} matchs</span>' if b.get("conf") == "gros"
+                    else '<span class="eb-tag acc">combiné</span>') if b["kind"] == "combine" else
             '<span class="eb-tag acc">safe</span>' + (' <span class="eb-tag">combiné</span>' if len(b["legs"]) > 1 else "") if b["kind"] == "safe" else "")
     why = (f'{"cote juste Pinnacle " + format(1 / b["p"], ".2f") + " · " if b["kind"] == "value" else ""}{"ma simulation (avantage pas encore prouvé) · " if b["kind"] == "scorer" else ""}proba estimée {_pct(b["p"])} · espérance {_pct(b["ev"], True)}'
            + (f' · simu {_pct(b["legs"][0]["p_sim"])} vs bookmaker {_pct(b["legs"][0]["p_mkt"])}' if len(b["legs"]) == 1 else ""))

@@ -107,7 +107,7 @@ def build_section(state=None, sp="foot", extra=""):
              + _stat("Paris réglés", f'{w}-{len(done) - w}', f'ROI {_pct(pnl / stakes, True) if stakes else "–"} sur {_eur(stakes)} misés')
              + _stat("Mode", "frein" if brake else "objectif atteint" if ch.get("won_at") else "défi",
                      f'mises divisées par 2 (sous {_eur(0.5 * ch["start_eq"])})' if brake else "plus de pari jusqu’à la fin" if ch.get("won_at")
-                     else "mises de 8 à 15 % selon la confiance", "eb-neg" if brake else "eb-acc"))
+                     else "mises de 0,5 à 15 % selon la confiance", "eb-neg" if brake else "eb-acc"))
     o_rows = "".join(BS._bet_row(b, True) for b in sorted(open_, key=lambda b: b["placed_at"], reverse=True))
     d_rows = "".join(BS._bet_row(b, False) for b in sorted((b for b in bets if b["status"] != "open"),
                                                          key=lambda b: b.get("settled_at", ""), reverse=True)[:80])
@@ -126,6 +126,13 @@ def build_section(state=None, sp="foot", extra=""):
         f'<b>Chaque jour de match</b> : au plus {R["per_day_single"]} paris simples (cote {R["single_odds"][0]:.2f} à '
         f'{R["single_odds"][1]:.2f}) et {R["per_day_combo"]} combiné de 2 ou 3 matchs différents (cote totale '
         f'{R["combo_odds"][0]:g} à {R["combo_odds"][1]:g}, coût ≤ {_pct(-R["combo_cost"])}), un seul pari par match.',
+        f'<b>Gros combiné</b> (Wilson, 30/11/2026 : « jusqu’à 10 matchs à ta guise pour cumuler des cotes ») : 1 par jour, '
+        f'{R["big_legs"][0]} à {R["big_legs"][1]} matchs, cote totale {R["big_odds"][0]:g} à {R["big_odds"][1]:g}. J’ajoute les '
+        f'paris les plus probables (au moins {_pct(R["big_leg_p"])}, cote {R["big_leg_odds"][0]:.2f} à {R["big_leg_odds"][1]:.2f}, '
+        'ma simulation pas contre), un par match, tant que le coût reste ≤ ' + _pct(-R["big_cost"]) + '. La marge du bookmaker se '
+        'multiplie à chaque match ajouté (mesuré le 30/11 : −5 à −7 % par pari court, soit environ −40 % sur 10 matchs) : la '
+        f'mise est donc petite et baisse avec la cote ({_pct(R["big_stake"][1])} à une cote de 4, {_pct(R["big_stake"][0])} '
+        'au-delà de 12). Mises du défi : de 0,5 % (gros combiné) à 15 % (pari simple en forte confiance).',
         f'<b>Mise selon ma confiance</b> : forte {_pct(R["stake"]["forte"])} du capital (espérance positive et ma simulation '
         f'd’accord), moyenne {_pct(R["stake"]["moyenne"])} (coût ≤ 3 %, simulation pas contre), correcte '
         f'{_pct(R["stake"]["correcte"])} (coût ≤ 6 %) ; combiné {_pct(R["combo_stake"])}. Au plus {_pct(R["day_max"])} '

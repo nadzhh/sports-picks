@@ -51,6 +51,12 @@ RULES = {
     # 26/11/2026 (Wilson : « buteurs titulaires, passes décisives », mises normales) : paris joueurs, compositions
     # officielles publiees (foot_player_props), 2 par jour, 1 par match, cote 1,80 a 5,00
     "per_day_player": 2, "player_odds": (1.80, 5.00), "player_max": 0.05, "odds_ref": 2.5,
+    # 30/11/2026 (Wilson : « mises de 0,5 % a 15 %, tu peux faire des gros combines jusqu'a 10 matchs pour cumuler des
+    # cotes, en gardant la gestion du foot ») : 1 gros combine par jour, 4 a 10 matchs, cote 5 a 30 ; la marge se
+    # multiplie a chaque match (mesure 30/11 : -5 a -7 % de CLV par jambe courte -> ~-40 % sur 10) : cout <= 25 % selon
+    # mon modele et petite mise (1,5 % a cote 4, 0,75 % a 8, 0,5 % au-dela de 12) ; paliers / plancher inchanges
+    "per_day_big": 1, "big_legs": (4, 10), "big_odds": (5.0, 30.0), "big_cost": -0.25, "big_leg_odds": (1.12, 1.80),
+    "big_leg_p": 0.60, "big_stake": (0.005, 0.015), "big_k": 0.06,
 }
 SITE = "https://nadzhh.github.io/sports-picks/"
 LEVELS = (1.0, 1.2, 1.5, 1.75, 2.0)      # paliers, en multiple du depart du defi
@@ -217,7 +223,8 @@ def decide(state, now=None, sp="foot"):
     for day in sorted({day_of(x["ko"], sp) for x in cands}):
         mine = [b for b in dfi if b.get("day") == day]
         n_single = sum(1 for b in mine if b["kind"] == "single")
-        n_combo = sum(1 for b in mine if b["kind"] == "combine")
+        n_combo = sum(1 for b in mine if b["kind"] == "combine" and b.get("conf") != "gros")
+        n_big = sum(1 for b in mine if b["kind"] == "combine" and b.get("conf") == "gros")
         engaged = sum(b["stake"] for b in mine if b["status"] == "open") + sum(b["stake"] for b in placed if b["day"] == day)
         used = set()
         cs = [x for x in cands if day_of(x["ko"], sp) == day and x.get("kind") != "player"]
@@ -288,8 +295,37 @@ def decide(state, now=None, sp="foot"):
                 if stake >= RULES["min_stake"]:
                     placed.append(_bet(state, placed, [_leg(x, "combiné", sp) for x in legs], stake, round(d, 3), round(p, 4),
                                        round(p * d - 1, 4), "combine", "combiné", day, now, sp))
+                    used |= {x["match_id"] for x in legs}
+        # 4. gros combine (30/11/2026) : les jambes les plus probables, une par match, jusqu'a 10 matchs ; on garde le plus
+        # long qui reste dans la cote 5-30 et le cout <= 25 %
+        if n_big < RULES["per_day_big"]:
+            big = pick_big(x for x in cs + (ps if cf["combo_players"] else []) if x["match_id"] not in used | used_pl)
+            if big:
+                p, d, legs = big
+                frac = min(max(RULES["big_k"] / d, RULES["big_stake"][0]), RULES["big_stake"][1])
+                stake = _round(room(frac * brake * base))
+                if stake >= RULES["min_stake"]:
+                    placed.append(_bet(state, placed, [_leg(x, "combiné", sp) for x in legs], stake, round(d, 3), round(p, 4),
+                                       round(p * d - 1, 4), "combine", "gros", day, now, sp))
     state["bets"] += placed
     return placed
+
+
+def pick_big(cands):
+    """(p, cote, jambes) du gros combine ou None : jambes probables (>= 60 %, cote 1,12-1,80, simulation pas contre),
+    une par match, ajoutees de la plus probable a la moins probable ; le plus long prefixe valide."""
+    lo, hi = RULES["big_leg_odds"]
+    pool = sorted((x for x in cands if lo <= x["price"] <= hi and x["p"] >= RULES["big_leg_p"] and x["ev"] >= RULES["leg_ev"]
+                   and (x.get("p_sim") is None or x["p_sim"] >= x["p"] - 0.05)), key=lambda x: -x["p"])
+    legs, seen, best = [], set(), None
+    for x in pool:
+        if x["match_id"] in seen: continue
+        seen.add(x["match_id"]); legs.append(x)
+        if len(legs) > RULES["big_legs"][1]: break
+        d, p = math.prod(l["price"] for l in legs), math.prod(l["p"] for l in legs)
+        if d > RULES["big_odds"][1] or p * d - 1 < RULES["big_cost"]: break
+        if len(legs) >= RULES["big_legs"][0] and d >= RULES["big_odds"][0]: best = (p, d, list(legs))
+    return best
 
 
 def _bet(state, placed, legs, stake, odds, p, ev, kind, conf, day, now, sp="foot"):
@@ -367,7 +403,7 @@ def telegram_placed(placed, state, sp="foot"):
                        + (f'espérance +{round(100 * b["ev"])} %' if b["ev"] >= 0 else f'coût ≈ {round(-100 * b["ev"])} %')
                        + (" · modèle passeur pas encore vérifié" if l["tag"] == "passeur" else ""))
         elif b["kind"] == "combine":
-            out.append(f'\n🔗 <b>Combiné</b> · cote <b>{_fr(b["odds"])}</b> · gagné {round(100 * b["p"])} %')
+            out.append(f'\n🔗 <b>{"Gros combiné · " + str(len(b["legs"])) + " matchs" if b.get("conf") == "gros" else "Combiné"}</b> · cote <b>{_fr(b["odds"])}</b> · gagné {round(100 * b["p"])} %')
             out += [f'• {l["name"]} ({_t(l["date"]).astimezone(TZ).strftime("%d/%m %H:%M")}) : <b>{l["stat"]}</b> @ {_fr(l["dec"])}'
                     for l in b["legs"]]
         else:
@@ -375,7 +411,7 @@ def telegram_placed(placed, state, sp="foot"):
             out.append(f'\n🎯 <b>{l["name"]}</b> ({l["team"]}, {when}) : <b>{l["stat"]}</b>')
             out.append(f'Cote {l["opp"]} <b>{_fr(b["odds"])}</b> (FR estimée {_fr(l["price_fr"])}) · gagné {round(100 * b["p"])} % · '
                        f'confiance {b["conf"]} · ' + (f'espérance +{round(100 * b["ev"])} %' if b["ev"] >= 0 else f'coût ≈ {round(-100 * b["ev"])} %'))
-        out.append(f'Mise <b>{_fr(b["stake"])} €</b> ({_fr(100 * b["stake"] / eq, 0)} % de la bankroll)')
+        out.append(f'Mise <b>{_fr(b["stake"])} €</b> ({_fr(100 * b["stake"] / eq, 0 if b["stake"] >= 0.01 * eq else 1)} % de la bankroll)')
     risk = sum(b["stake"] for b in state["bets"] if b["status"] == "open")
     out.append(f'\nPire cas si tout ce qui est en cours perd : <b>{_fr(eq - risk)} €</b> (plancher {_fr(floor(state["challenges"][-1], eq))} €)')
     out.append(f'{_head(state)} · <a href="{SITE}">détails sur le site</a>')
