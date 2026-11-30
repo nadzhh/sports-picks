@@ -110,6 +110,25 @@ def check(now=None):
                 inc[key3] = {"since": (since or now).isoformat(timespec="minutes"), "name": name}
             elif not stale and key3 in inc:
                 inc.pop(key3)
+    # 30/11/2026 (« garde toujours cette analyse, ameliorations continues ») : paris des bankrolls IA restes ouverts
+    # plus de 12 h apres leur match (le 28-30/11, 4 props NBA non reglees ont bloque le defi NBA une nuit entiere)
+    try:
+        import foot_bankroll as FBK
+        for sp in ("foot", "nba"):
+            key4 = f"stuck:bank-{sp}"
+            stuck = [b for b in FBK.load(sp=sp)["bets"] if b["status"] == "open" and b.get("mode") == "défi"
+                     and now - max(_t(l["date"]) for l in b["legs"]) > timedelta(hours=12)]
+            if stuck and key4 not in inc:
+                msgs.append(f"⚠️ <b>Sentinelle</b> : Bankroll IA {sp.upper() if sp == 'nba' else sp} — {len(stuck)} pari(s) "
+                            "toujours « en cours » plus de 12 h après leur match (règlement en panne ?) : "
+                            + " ; ".join(" + ".join(l["stat"] for l in b["legs"]) for b in stuck[:4])
+                            + ". Ils bloquent le pire cas et donc les nouveaux paris.")
+                inc[key4] = {"since": now.isoformat(timespec="minutes"), "name": f"bankroll {sp}"}
+            elif not stuck and key4 in inc:
+                msgs.append(f"✅ <b>Sentinelle</b> : Bankroll IA {sp.upper() if sp == 'nba' else sp} — plus aucun pari bloqué.")
+                inc.pop(key4)
+    except Exception as e:
+        print(f"  [!] sentinelle bankrolls : {type(e).__name__}: {e}")
     st["checked_at"] = now.isoformat(timespec="minutes")
     save(st)
     return msgs
