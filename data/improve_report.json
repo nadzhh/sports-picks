@@ -1,117 +1,115 @@
 {
  "last": {
-  "at": "2026-11-30T06:41+00:00",
+  "at": "2026-12-01T06:39+00:00",
   "sims": 1000,
   "tried": [
    {
-    "param": "k_cup",
-    "from": 12.0,
-    "to": 8.0,
+    "param": "hl_days",
+    "from": 200.0,
+    "to": 160.0,
     "score": {
-     "2024-25": 2.35054,
+     "2024-25": 2.34929,
+     "2025-26": 2.36926
+    },
+    "gain": {
+     "2024-25": -0.00112,
+     "2025-26": -0.00347
+    }
+   },
+   {
+    "param": "hl_days",
+    "from": 200.0,
+    "to": 240.0,
+    "score": {
+     "2024-25": 2.35025,
+     "2025-26": 2.36866
+    },
+    "gain": {
+     "2024-25": -0.00208,
+     "2025-26": -0.00287
+    }
+   },
+   {
+    "param": "k_team",
+    "from": 3.0,
+    "to": 2.0,
+    "score": {
+     "2024-25": 2.34906,
+     "2025-26": 2.36896
+    },
+    "gain": {
+     "2024-25": -0.00089,
+     "2025-26": -0.00317
+    }
+   },
+   {
+    "param": "k_team",
+    "from": 3.0,
+    "to": 4.0,
+    "score": {
+     "2024-25": 2.35003,
+     "2025-26": 2.37016
+    },
+    "gain": {
+     "2024-25": -0.00186,
+     "2025-26": -0.00437
+    }
+   },
+   {
+    "param": "rating_beta",
+    "from": 0.3,
+    "to": 0.2,
+    "score": {
+     "2024-25": 2.35086,
+     "2025-26": 2.3687
+    },
+    "gain": {
+     "2024-25": -0.00269,
+     "2025-26": -0.00291
+    }
+   },
+   {
+    "param": "rating_beta",
+    "from": 0.3,
+    "to": 0.4,
+    "score": {
+     "2024-25": 2.34856,
      "2025-26": 2.36886
     },
     "gain": {
-     "2024-25": -0.00237,
+     "2024-25": -0.00039,
      "2025-26": -0.00307
     }
    },
    {
-    "param": "k_cup",
-    "from": 12.0,
-    "to": 16.0,
+    "param": "intensity_sd",
+    "from": 0.3,
+    "to": 0.2,
     "score": {
-     "2024-25": 2.34712,
-     "2025-26": 2.37062
+     "2024-25": 2.35157,
+     "2025-26": 2.37227
     },
     "gain": {
-     "2024-25": 0.00105,
-     "2025-26": -0.00483
+     "2024-25": -0.0034,
+     "2025-26": -0.00648
     }
    },
    {
-    "param": "goal_w",
-    "from": 0.0,
-    "to": 0.1,
+    "param": "intensity_sd",
+    "from": 0.3,
+    "to": 0.4,
     "score": {
-     "2024-25": 2.35036,
-     "2025-26": 2.36827
+     "2024-25": 2.34826,
+     "2025-26": 2.36868
     },
     "gain": {
-     "2024-25": -0.00219,
-     "2025-26": -0.00248
-    }
-   },
-   {
-    "param": "k_share",
-    "from": 900.0,
-    "to": 600.0,
-    "score": {
-     "2024-25": 2.35026,
-     "2025-26": 2.36927
-    },
-    "gain": {
-     "2024-25": -0.00209,
-     "2025-26": -0.00348
-    }
-   },
-   {
-    "param": "k_share",
-    "from": 900.0,
-    "to": 1200.0,
-    "score": {
-     "2024-25": 2.3475,
-     "2025-26": 2.36945
-    },
-    "gain": {
-     "2024-25": 0.00067,
-     "2025-26": -0.00366
-    }
-   },
-   {
-    "param": "rest_w",
-    "from": -0.05,
-    "to": -0.1,
-    "score": {
-     "2024-25": 2.34866,
-     "2025-26": 2.36542
-    },
-    "gain": {
-     "2024-25": -0.00049,
-     "2025-26": 0.00037
-    }
-   },
-   {
-    "param": "rest_w",
-    "from": -0.05,
-    "to": 0.0,
-    "score": {
-     "2024-25": 2.3504,
-     "2025-26": 2.36767
-    },
-    "gain": {
-     "2024-25": -0.00223,
-     "2025-26": -0.00188
-    }
-   },
-   {
-    "param": "cong_w",
-    "from": 0.0,
-    "to": -0.03,
-    "score": {
-     "2024-25": 2.35084,
-     "2025-26": 2.36662
-    },
-    "gain": {
-     "2024-25": -0.00267,
-     "2025-26": -0.00083
+     "2024-25": -9e-05,
+     "2025-26": -0.00289
     }
    }
   ],
   "adopted": null,
-  "notes": [
-   "écarté : nba · REB moins (265/433 gagnés pour 246.3 attendus, CLV -5.2 %)"
-  ],
+  "notes": [],
   "base": {
    "2024-25": 2.34817,
    "2025-26": 2.36579
@@ -131,55 +129,55 @@
   "nba": {
    "tried": [
     {
-     "param": "k_usage",
-     "from": 150.0,
-     "to": 120.0,
+     "param": "min_sd_scale",
+     "from": 1.1,
+     "to": 1.0,
      "score": {
-      "2025-26": 0.70227,
-      "2026-27": 0.6973
+      "2025-26": 0.70165,
+      "2026-27": 0.69798
      },
      "gain": {
-      "2025-26": -0.00038,
-      "2026-27": -0.00045
+      "2025-26": 0.00024,
+      "2026-27": -0.00085
      }
     },
     {
-     "param": "k_usage",
-     "from": 150.0,
-     "to": 180.0,
+     "param": "min_sd_scale",
+     "from": 1.1,
+     "to": 1.2,
      "score": {
-      "2025-26": 0.70208,
-      "2026-27": 0.69703
+      "2025-26": 0.70152,
+      "2026-27": 0.69717
      },
      "gain": {
-      "2025-26": -0.00019,
-      "2026-27": -0.00018
+      "2025-26": 0.00037,
+      "2026-27": -4e-05
      }
     },
     {
-     "param": "usage_k",
-     "from": 12.0,
-     "to": 10.0,
+     "param": "wowy_min",
+     "from": 0.3,
+     "to": 0.2,
      "score": {
-      "2025-26": 0.70166,
-      "2026-27": 0.6971
+      "2025-26": 0.7019,
+      "2026-27": 0.69789
      },
      "gain": {
-      "2025-26": 0.00023,
-      "2026-27": -0.00025
+      "2025-26": -1e-05,
+      "2026-27": -0.00076
      }
     },
     {
-     "param": "usage_k",
-     "from": 12.0,
-     "to": 14.0,
+     "param": "wowy_min",
+     "from": 0.3,
+     "to": 0.4,
      "score": {
-      "2025-26": 0.7022,
-      "2026-27": 0.69691
+      "2025-26": 0.70203,
+      "2026-27": 0.69775
      },
      "gain": {
-      "2025-26": -0.00031,
-      "2026-27": -6e-05
+      "2025-26": -0.00014,
+      "2026-27": -0.00062
      }
     }
    ],
@@ -187,7 +185,7 @@
    "notes": [],
    "base": {
     "2025-26": 0.70189,
-    "2026-27": 0.69685
+    "2026-27": 0.69713
    },
    "gap": {
     "2025-26": [
@@ -196,231 +194,142 @@
      32574
     ],
     "2026-27": [
-     0.6969,
-     0.686,
-     23289
+     0.6971,
+     0.6861,
+     23575
     ]
    },
    "calib": {
-    "at": "2026-11-30T06:41+00:00",
+    "at": "2026-12-01T06:39+00:00",
     "n": [
      32574,
-     23289
+     23575
     ],
     "test": {
-     "marche": 0.68605,
-     "cale": 0.68552
+     "marche": 0.6861,
+     "cale": 0.6856
     },
     "coef": {
      "PTS": [
-      -0.0463,
-      0.0128
+      -0.0435,
+      0.021
      ],
      "REB": [
-      -0.0499,
-      0.1353
+      -0.0496,
+      0.1291
      ],
      "AST": [
-      -0.0621,
-      0.0362
+      -0.0629,
+      0.0316
      ],
      "PRA": [
-      -0.0585,
+      -0.058,
       0.0376
      ],
      "PR": [
-      -0.06,
-      0.0674
+      -0.0594,
+      0.0574
      ],
      "PA": [
-      -0.0557,
-      0.002
+      -0.0569,
+      0.0
      ],
      "BLK": [
-      -0.1307,
+      -0.1315,
       0.0
      ],
      "3PM": [
-      0.0225,
-      0.157
+      0.0241,
+      0.1682
      ],
      "STL": [
-      -0.1503,
-      0.1786
+      -0.148,
+      0.1755
      ],
      "_all": [
-      -0.0521,
-      0.0672
+      -0.0517,
+      0.0651
      ]
     }
    }
   },
   "lab": {
-   "at": "2026-11-30T06:41+00:00",
-   "n": 46775,
+   "at": "2026-12-01T06:39+00:00",
+   "n": 47061,
    "active_before": [],
    "tried": [],
    "adopted": null,
    "removed": null,
    "base": {
-    "n": 41488,
-    "ll": 0.6860987617189027,
+    "n": 41774,
+    "ll": 0.686180998632596,
     "season": {
      "2025-26": 0.68794,
-     "2026-27": 0.6859
+     "2026-27": 0.68598
     },
-    "acc": 53.75,
+    "acc": 53.73,
     "picks": {
-     "n": 864,
+     "n": 865,
      "hit": 45.9,
-     "roi": -1.6
+     "roi": -1.8
     }
    },
    "active": []
   },
   "h2h": {
-   "at": "2026-11-30T06:41+00:00",
+   "at": "2026-12-01T06:39+00:00",
    "mesure": {
     "PTS": {
-     "w": 0.076,
-     "slope": 0.09,
+     "w": 0.074,
+     "slope": 0.088,
      "se": 0.039,
-     "n": 2906
+     "n": 2934
     },
     "REB": {
-     "w": 0.051,
-     "slope": 0.067,
+     "w": 0.05,
+     "slope": 0.066,
      "se": 0.037,
-     "n": 2905
+     "n": 2933
     },
     "AST": {
-     "w": 0.045,
-     "slope": 0.06,
+     "w": 0.042,
+     "slope": 0.057,
      "se": 0.035,
-     "n": 2831
+     "n": 2857
     },
     "3PM": {
      "w": 0.035,
-     "slope": 0.055,
+     "slope": 0.054,
      "se": 0.04,
-     "n": 2247
+     "n": 2267
     },
     "PRA": {
-     "w": 0.066,
-     "slope": 0.079,
+     "w": 0.063,
+     "slope": 0.075,
      "se": 0.034,
-     "n": 2906
+     "n": 2934
     },
     "PR": {
-     "w": 0.068,
-     "slope": 0.081,
-     "se": 0.035,
-     "n": 2906
-    },
-    "PA": {
      "w": 0.066,
      "slope": 0.079,
+     "se": 0.035,
+     "n": 2934
+    },
+    "PA": {
+     "w": 0.061,
+     "slope": 0.075,
      "se": 0.036,
-     "n": 2906
+     "n": 2934
     }
    }
   },
   "series": [
    "canal Picks : 9/15 séries de 10 positives (attendu 48 %)",
-   "canal Picks : série en cours 3/10, -1.25 u",
-   "Bankroll IA : 8/12 séries de 10 positives (attendu 55 %)",
-   "Bankroll IA : série en cours 3/10, +1.16 €"
+   "canal Picks : série en cours 7/10, -1.27 u",
+   "Bankroll IA : 9/13 séries de 10 positives (attendu 54 %)"
   ],
   "lecons": {
    "hier": [
-    {
-     "label": "Jabari Walker moins de 6.5 rebonds",
-     "match": "PHI @ HOU",
-     "price": 1.74,
-     "p": 0.5555,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Everton - Liverpool",
-     "price": 1.645,
-     "p": 0.6065,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Moins de 2.5 buts",
-     "match": "Sassuolo - Napoli",
-     "price": 2.35,
-     "p": 0.4192,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Crystal Palace - Hull City",
-     "price": 1.769,
-     "p": 0.5677,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Sunderland - Tottenham Hotspur",
-     "price": 1.952,
-     "p": 0.5084,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Toulouse - Stade Rennais",
-     "price": 1.667,
-     "p": 0.6058,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Plus de 2.5 buts",
-     "match": "Arsenal - Manchester City",
-     "price": 1.769,
-     "p": 0.5628,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Ausar Thompson moins de 24.5 PRA",
-     "match": "ORL @ DET",
-     "price": 1.96,
-     "p": 0.4925,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Sidy Cissoko moins de 14.5 PRA",
-     "match": "NO @ POR",
-     "price": 1.8,
-     "p": 0.5373,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Dyson Daniels moins de 9.5 points",
-     "match": "ATL @ NY",
-     "price": 1.99,
-     "p": 0.4864,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Neemias Queta moins de 1.5 contres",
-     "match": "BOS @ SA",
-     "price": 1.51,
-     "p": 0.6495,
-     "win": true,
-     "src": "canal"
-    },
     {
      "label": "Charles Bassey moins de 8.5 rebonds",
      "match": "LAC @ GS",
@@ -428,97 +337,129 @@
      "p": 0.5799,
      "win": false,
      "src": "canal"
+    },
+    {
+     "label": "Naz Reid moins de 2.5 paniers à 3 pts",
+     "match": "WSH @ CHA",
+     "price": 1.59,
+     "p": 0.5962,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Jake LaRavia moins de 6.5 points",
+     "match": "LAL @ HOU",
+     "price": 1.87,
+     "p": 0.5166,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Kyle Kuzma moins de 18.5 PR",
+     "match": "SA @ MIL",
+     "price": 1.83,
+     "p": 0.5309,
+     "win": false,
+     "src": "canal"
+    },
+    {
+     "label": "Morez Johnson Jr. moins de 11.5 PR",
+     "match": "BOS @ DAL",
+     "price": 1.95,
+     "p": 0.4993,
+     "win": false,
+     "src": "canal"
     }
    ],
    "props": {
-    "n": 288,
-    "w": 178,
-    "exp": 159.2,
-    "matchs": 13
+    "n": 234,
+    "w": 120,
+    "exp": 127.2,
+    "matchs": 9
    },
    "segments": [
     {
      "seg": "nba · 3PM moins",
-     "n": 463,
-     "w": 259,
-     "exp": 269.6,
-     "clv": -0.0702
+     "n": 484,
+     "w": 270,
+     "exp": 281.9,
+     "clv": -0.0676
     },
     {
      "seg": "nba · REB moins",
-     "n": 433,
-     "w": 265,
-     "exp": 246.3,
+     "n": 448,
+     "w": 274,
+     "exp": 254.5,
      "clv": -0.0522
     },
     {
      "seg": "nba · AST moins",
-     "n": 424,
-     "w": 254,
-     "exp": 247.4,
+     "n": 434,
+     "w": 259,
+     "exp": 253.2,
      "clv": -0.0359
     },
     {
      "seg": "nba · RA moins",
-     "n": 407,
-     "w": 234,
-     "exp": 234.9,
+     "n": 421,
+     "w": 244,
+     "exp": 242.8,
      "clv": null
     },
     {
      "seg": "nba · PTS moins",
-     "n": 367,
-     "w": 196,
-     "exp": 192.4,
-     "clv": -0.0503
+     "n": 392,
+     "w": 212,
+     "exp": 205.5,
+     "clv": -0.0507
     },
     {
      "seg": "nba · PR moins",
-     "n": 305,
-     "w": 172,
-     "exp": 161.3,
-     "clv": -0.0565
+     "n": 322,
+     "w": 181,
+     "exp": 170.4,
+     "clv": -0.056
     },
     {
      "seg": "nba · PA moins",
-     "n": 270,
-     "w": 152,
-     "exp": 142.9,
+     "n": 281,
+     "w": 157,
+     "exp": 148.7,
      "clv": null
     },
     {
-     "seg": "nba · REB plus",
-     "n": 258,
-     "w": 140,
-     "exp": 141.4,
-     "clv": -0.0616
-    },
-    {
      "seg": "nba · PRA moins",
-     "n": 256,
-     "w": 135,
-     "exp": 134.9,
+     "n": 269,
+     "w": 141,
+     "exp": 141.9,
      "clv": -0.0563
     },
     {
+     "seg": "nba · REB plus",
+     "n": 263,
+     "w": 143,
+     "exp": 143.9,
+     "clv": -0.0616
+    },
+    {
      "seg": "nba · AST plus",
-     "n": 196,
-     "w": 122,
-     "exp": 108.6,
+     "n": 206,
+     "w": 126,
+     "exp": 114.1,
      "clv": null
     },
     {
      "seg": "nba · 3PM plus",
-     "n": 178,
-     "w": 107,
-     "exp": 102.2,
+     "n": 188,
+     "w": 111,
+     "exp": 108.0,
      "clv": -0.0482
     },
     {
      "seg": "nba · STL plus",
-     "n": 102,
-     "w": 64,
-     "exp": 62.0,
+     "n": 106,
+     "w": 67,
+     "exp": 64.5,
      "clv": null
     }
    ],
@@ -527,24 +468,21 @@
     "nba · REB moins",
     "nba · STL moins"
    ],
-   "notes": [
-    "écarté : nba · REB moins (265/433 gagnés pour 246.3 attendus, CLV -5.2 %)"
-   ]
+   "notes": []
   },
   "postmortem": [
-   "Post-mortem du 29/11 : 1/5 gagnés.",
-   "🍀 malchance · Ausar Thompson moins de 24.5 PRA (ORL @ DET) @ 1.96 : perdu d'un rien (25 pour une ligne à 24.5)",
-   "🔎 erreur · Sidy Cissoko moins de 14.5 PRA (NO @ POR) @ 1.80 : minutes mal prévues (36 min jouées pour 29 prévues)",
-   "🔎 erreur · Dyson Daniels moins de 9.5 points (ATL @ NY) @ 1.99 : rendement sous la projection (17 en 29 min (projeté 9.1 à ce temps de jeu))",
-   "🔎 erreur · Charles Bassey moins de 8.5 rebonds (LAC @ GS) @ 1.70 : rendement sous la projection (12 en 23 min (projeté 8.2 à ce temps de jeu))",
-   "Bankroll IA sur 30 j : 94 paris, annoncé 57 % · gagné 64 % (hasard ±10 pts) · rendement +14.9 %",
-   "Canal Picks sur 30 j : 153 paris, annoncé 56 % · gagné 55 % (hasard ±8 pts) · rendement -3.3 %",
-   "103 paris perdus en 30 jours : 35 de malchance (bonne lecture, mauvais sort), 68 d'erreur de lecture."
+   "Post-mortem du 30/11 : 4/7 gagnés.",
+   "🔎 erreur · Sacramento Kings - New Orleans Pelicans -0 Victoire Sacramento Kings @ 2.02 : sans détail ()",
+   "🔎 erreur · Kyle Kuzma moins de 18.5 PR (SA @ MIL) @ 1.83 : rendement sous la projection (27 en 26 min (projeté 16.5 à ce temps de jeu))",
+   "🍀 malchance · Morez Johnson Jr. moins de 11.5 PR (BOS @ DAL) @ 1.95 : perdu d'un rien (12 pour une ligne à 11.5)",
+   "Bankroll IA sur 30 j : 86 paris, annoncé 57 % · gagné 66 % (hasard ±11 pts) · rendement +19.9 %",
+   "Canal Picks sur 30 j : 157 paris, annoncé 56 % · gagné 55 % (hasard ±8 pts) · rendement -3.6 %",
+   "100 paris perdus en 30 jours : 32 de malchance (bonne lecture, mauvais sort), 68 d'erreur de lecture."
   ],
   "params": {
    "rest_w": -0.05
   },
-  "minutes": 20.3
+  "minutes": 21.9
  },
  "nights": [
   {
@@ -6811,6 +6749,329 @@
       "n": 864,
       "hit": 45.9,
       "roi": -1.6
+     }
+    },
+    "adopted": null,
+    "removed": null,
+    "recheck": null,
+    "active": [],
+    "tried": []
+   }
+  },
+  {
+   "at": "2026-12-01T06:39+00:00",
+   "base": {
+    "2024-25": 2.34817,
+    "2025-26": 2.36579
+   },
+   "gap": {
+    "2024-25": [
+     0.9847,
+     0.9625,
+     1521
+    ],
+    "2025-26": [
+     1.0086,
+     0.9811,
+     1686
+    ]
+   },
+   "adopted": null,
+   "notes": [],
+   "tried": [
+    {
+     "param": "hl_days",
+     "from": 200.0,
+     "to": 160.0,
+     "score": {
+      "2024-25": 2.34929,
+      "2025-26": 2.36926
+     },
+     "gain": {
+      "2024-25": -0.00112,
+      "2025-26": -0.00347
+     }
+    },
+    {
+     "param": "hl_days",
+     "from": 200.0,
+     "to": 240.0,
+     "score": {
+      "2024-25": 2.35025,
+      "2025-26": 2.36866
+     },
+     "gain": {
+      "2024-25": -0.00208,
+      "2025-26": -0.00287
+     }
+    },
+    {
+     "param": "k_team",
+     "from": 3.0,
+     "to": 2.0,
+     "score": {
+      "2024-25": 2.34906,
+      "2025-26": 2.36896
+     },
+     "gain": {
+      "2024-25": -0.00089,
+      "2025-26": -0.00317
+     }
+    },
+    {
+     "param": "k_team",
+     "from": 3.0,
+     "to": 4.0,
+     "score": {
+      "2024-25": 2.35003,
+      "2025-26": 2.37016
+     },
+     "gain": {
+      "2024-25": -0.00186,
+      "2025-26": -0.00437
+     }
+    },
+    {
+     "param": "rating_beta",
+     "from": 0.3,
+     "to": 0.2,
+     "score": {
+      "2024-25": 2.35086,
+      "2025-26": 2.3687
+     },
+     "gain": {
+      "2024-25": -0.00269,
+      "2025-26": -0.00291
+     }
+    },
+    {
+     "param": "rating_beta",
+     "from": 0.3,
+     "to": 0.4,
+     "score": {
+      "2024-25": 2.34856,
+      "2025-26": 2.36886
+     },
+     "gain": {
+      "2024-25": -0.00039,
+      "2025-26": -0.00307
+     }
+    },
+    {
+     "param": "intensity_sd",
+     "from": 0.3,
+     "to": 0.2,
+     "score": {
+      "2024-25": 2.35157,
+      "2025-26": 2.37227
+     },
+     "gain": {
+      "2024-25": -0.0034,
+      "2025-26": -0.00648
+     }
+    },
+    {
+     "param": "intensity_sd",
+     "from": 0.3,
+     "to": 0.4,
+     "score": {
+      "2024-25": 2.34826,
+      "2025-26": 2.36868
+     },
+     "gain": {
+      "2024-25": -9e-05,
+      "2025-26": -0.00289
+     }
+    }
+   ],
+   "h2h": {
+    "at": "2026-12-01T06:39+00:00",
+    "mesure": {
+     "PTS": {
+      "w": 0.074,
+      "slope": 0.088,
+      "se": 0.039,
+      "n": 2934
+     },
+     "REB": {
+      "w": 0.05,
+      "slope": 0.066,
+      "se": 0.037,
+      "n": 2933
+     },
+     "AST": {
+      "w": 0.042,
+      "slope": 0.057,
+      "se": 0.035,
+      "n": 2857
+     },
+     "3PM": {
+      "w": 0.035,
+      "slope": 0.054,
+      "se": 0.04,
+      "n": 2267
+     },
+     "PRA": {
+      "w": 0.063,
+      "slope": 0.075,
+      "se": 0.034,
+      "n": 2934
+     },
+     "PR": {
+      "w": 0.066,
+      "slope": 0.079,
+      "se": 0.035,
+      "n": 2934
+     },
+     "PA": {
+      "w": 0.061,
+      "slope": 0.075,
+      "se": 0.036,
+      "n": 2934
+     }
+    }
+   },
+   "minutes": 21.9,
+   "nba": {
+    "base": {
+     "2025-26": 0.70189,
+     "2026-27": 0.69713
+    },
+    "gap": {
+     "2025-26": [
+      0.7019,
+      0.6857,
+      32574
+     ],
+     "2026-27": [
+      0.6971,
+      0.6861,
+      23575
+     ]
+    },
+    "adopted": null,
+    "calib": {
+     "at": "2026-12-01T06:39+00:00",
+     "n": [
+      32574,
+      23575
+     ],
+     "test": {
+      "marche": 0.6861,
+      "cale": 0.6856
+     },
+     "coef": {
+      "PTS": [
+       -0.0435,
+       0.021
+      ],
+      "REB": [
+       -0.0496,
+       0.1291
+      ],
+      "AST": [
+       -0.0629,
+       0.0316
+      ],
+      "PRA": [
+       -0.058,
+       0.0376
+      ],
+      "PR": [
+       -0.0594,
+       0.0574
+      ],
+      "PA": [
+       -0.0569,
+       0.0
+      ],
+      "BLK": [
+       -0.1315,
+       0.0
+      ],
+      "3PM": [
+       0.0241,
+       0.1682
+      ],
+      "STL": [
+       -0.148,
+       0.1755
+      ],
+      "_all": [
+       -0.0517,
+       0.0651
+      ]
+     }
+    },
+    "tried": [
+     {
+      "param": "min_sd_scale",
+      "from": 1.1,
+      "to": 1.0,
+      "score": {
+       "2025-26": 0.70165,
+       "2026-27": 0.69798
+      },
+      "gain": {
+       "2025-26": 0.00024,
+       "2026-27": -0.00085
+      }
+     },
+     {
+      "param": "min_sd_scale",
+      "from": 1.1,
+      "to": 1.2,
+      "score": {
+       "2025-26": 0.70152,
+       "2026-27": 0.69717
+      },
+      "gain": {
+       "2025-26": 0.00037,
+       "2026-27": -4e-05
+      }
+     },
+     {
+      "param": "wowy_min",
+      "from": 0.3,
+      "to": 0.2,
+      "score": {
+       "2025-26": 0.7019,
+       "2026-27": 0.69789
+      },
+      "gain": {
+       "2025-26": -1e-05,
+       "2026-27": -0.00076
+      }
+     },
+     {
+      "param": "wowy_min",
+      "from": 0.3,
+      "to": 0.4,
+      "score": {
+       "2025-26": 0.70203,
+       "2026-27": 0.69775
+      },
+      "gain": {
+       "2025-26": -0.00014,
+       "2026-27": -0.00062
+      }
+     }
+    ]
+   },
+   "lab": {
+    "n": 47061,
+    "base": {
+     "n": 41774,
+     "ll": 0.686180998632596,
+     "season": {
+      "2025-26": 0.68794,
+      "2026-27": 0.68598
+     },
+     "acc": 53.73,
+     "picks": {
+      "n": 865,
+      "hit": 45.9,
+      "roi": -1.8
      }
     },
     "adopted": null,

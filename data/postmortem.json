@@ -1,71 +1,89 @@
 {
- "at": "2026-11-30T07:02+00:00",
- "last_night": "2026-11-29",
+ "at": "2026-12-01T07:01+00:00",
+ "last_night": "2026-11-30",
  "veille": [
   {
-   "src": "Canal Picks",
-   "night": "2026-11-29",
-   "p": 0.4925,
-   "price": 1.96,
-   "win": false,
-   "kind": "coup",
-   "stake": 0.5,
-   "label": "Ausar Thompson moins de 24.5 PRA (ORL @ DET)",
-   "cause": "near",
-   "txt": "25 pour une ligne à 24.5"
-  },
-  {
-   "src": "Canal Picks",
-   "night": "2026-11-29",
-   "p": 0.5373,
-   "price": 1.8,
-   "win": false,
-   "kind": "coup",
-   "stake": 0.5,
-   "label": "Sidy Cissoko moins de 14.5 PRA (NO @ POR)",
-   "cause": "minutes",
-   "txt": "36 min jouées pour 29 prévues"
-  },
-  {
-   "src": "Canal Picks",
-   "night": "2026-11-29",
-   "p": 0.4864,
-   "price": 1.99,
-   "win": false,
-   "kind": "coup",
-   "stake": 0.5,
-   "label": "Dyson Daniels moins de 9.5 points (ATL @ NY)",
-   "cause": "rate",
-   "txt": "17 en 29 min (projeté 9.1 à ce temps de jeu)"
-  },
-  {
-   "src": "Canal Picks",
-   "night": "2026-11-29",
-   "p": 0.6495,
-   "price": 1.51,
+   "src": "Bankroll IA",
+   "night": "2026-11-30",
+   "p": 0.4714,
+   "price": 2.07,
    "win": true,
-   "kind": "fill",
-   "stake": 0.25,
-   "label": "Neemias Queta moins de 1.5 contres (BOS @ SA)"
+   "kind": "player",
+   "stake": 12.1,
+   "label": "WSH @ CHA -0 Coby White moins de 4.5 passes"
+  },
+  {
+   "src": "Bankroll IA",
+   "night": "2026-11-30",
+   "p": 0.3854,
+   "price": 2.52,
+   "win": true,
+   "kind": "player",
+   "stake": 11.9,
+   "label": "DEN @ DET -0 Nikola Jokic plus de 1.5 paniers à 3 pts"
+  },
+  {
+   "src": "Bankroll IA",
+   "night": "2026-11-30",
+   "p": 0.4695,
+   "price": 2.02,
+   "win": false,
+   "kind": "single",
+   "stake": 9.7,
+   "label": "Sacramento Kings - New Orleans Pelicans -0 Victoire Sacramento Kings",
+   "cause": "other",
+   "txt": ""
   },
   {
    "src": "Canal Picks",
-   "night": "2026-11-29",
-   "p": 0.5799,
-   "price": 1.7,
+   "night": "2026-11-30",
+   "p": 0.5962,
+   "price": 1.59,
+   "win": true,
+   "kind": "coup",
+   "stake": 0.5,
+   "label": "Naz Reid moins de 2.5 paniers à 3 pts (WSH @ CHA)"
+  },
+  {
+   "src": "Canal Picks",
+   "night": "2026-11-30",
+   "p": 0.5166,
+   "price": 1.87,
+   "win": true,
+   "kind": "coup",
+   "stake": 0.5,
+   "label": "Jake LaRavia moins de 6.5 points (LAL @ HOU)"
+  },
+  {
+   "src": "Canal Picks",
+   "night": "2026-11-30",
+   "p": 0.5309,
+   "price": 1.83,
+   "win": false,
+   "kind": "coup",
+   "stake": 0.5,
+   "label": "Kyle Kuzma moins de 18.5 PR (SA @ MIL)",
+   "cause": "rate",
+   "txt": "27 en 26 min (projeté 16.5 à ce temps de jeu)"
+  },
+  {
+   "src": "Canal Picks",
+   "night": "2026-11-30",
+   "p": 0.4993,
+   "price": 1.95,
    "win": false,
    "kind": "fill",
    "stake": 0.25,
-   "label": "Charles Bassey moins de 8.5 rebonds (LAC @ GS)",
-   "cause": "rate",
-   "txt": "12 en 23 min (projeté 8.2 à ce temps de jeu)"
+   "label": "Morez Johnson Jr. moins de 11.5 PR (BOS @ DAL)",
+   "cause": "near",
+   "txt": "12 pour une ligne à 11.5"
   }
  ],
  "causes": {
   "rate": 29,
-  "near": 29,
-  "minutes": 11,
-  "other": 16,
+  "minutes": 9,
+  "near": 26,
+  "other": 18,
   "lecture": 11,
   "market": 1,
   "xg": 4,
@@ -73,21 +91,21 @@
  },
  "calib": {
   "Bankroll IA": {
-   "n": 94,
-   "win": 0.638,
-   "announced": 0.573,
-   "noise": 0.102,
-   "roi": 0.149
+   "n": 86,
+   "win": 0.663,
+   "announced": 0.569,
+   "noise": 0.107,
+   "roi": 0.199
   },
   "Canal Picks": {
-   "n": 153,
-   "win": 0.549,
-   "announced": 0.557,
-   "noise": 0.08,
-   "roi": -0.033
+   "n": 157,
+   "win": 0.548,
+   "announced": 0.556,
+   "noise": 0.079,
+   "roi": -0.036
   }
  },
  "lessons": [
-  "103 paris perdus en 30 jours : 35 de malchance (bonne lecture, mauvais sort), 68 d'erreur de lecture."
+  "100 paris perdus en 30 jours : 32 de malchance (bonne lecture, mauvais sort), 68 d'erreur de lecture."
  ]
 }
