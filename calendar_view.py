@@ -17,9 +17,9 @@ NAV = ("var c=this.closest('.cal'),m=c.querySelectorAll('.cal-m'),i=[].indexOf.c
 
 
 def _fmt(v, unit, short=False):
-    if unit == "€":
-        s = f"{v:+.0f}" if short and abs(v) >= 100 else f"{v:+.2f}" if not short else f"{v:+.1f}"
-        return s.replace(".", ",").replace("-", "−") + (" €" if not short else "")
+    if unit == "€":   # 01/12/2026 (Wilson) : « € » aussi dans les cases du calendrier
+        s = f"{v:+.0f}" if short and abs(v) >= 10 else f"{v:+.2f}" if not short else f"{v:+.1f}"
+        return s.replace(".", ",").replace("-", "−") + (" €" if short else " €")
     return (f"{v:+.1f}" if short else f"{v:+.2f}").replace(".", ",").replace("-", "−") + " u"
 
 
