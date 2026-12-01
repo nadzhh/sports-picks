@@ -51,6 +51,58 @@ def _history(state):
             f'{rows}</table></div></div>')
 
 
+def _choices(state):
+    """Mes choix vs les paris ecartes du meme jour (suivis sans mise depuis le 01/12/2026) : Wilson veut comprendre
+    pourquoi j'ai pris un pari perdant plutot qu'un autre qui est passe."""
+    sh = [s for s in state.get("shadow") or [] if s["status"] in ("won", "lost")]
+    days = sorted({s["day"] for s in state.get("shadow") or []})
+    if not days:
+        return ('<div class="eb-card"><h3 class="eb-h">Mes choix vs les paris écartés</h3><div class="eb-empty">Suivi lancé '
+                'le 01/12/2026 : chaque pari que j’aurais pu prendre et que j’ai écarté est réglé sans mise, pour vérifier '
+                'que je choisis mieux que les autres candidats du jour.</div></div>')
+    since = days[0]
+    mine = [b for b in state["bets"] if b.get("challenge") is not None and b["kind"] in ("single", "player")
+            and b["status"] in ("won", "lost") and (b.get("day") or "") >= since]
+
+    def line(bs):
+        if not bs: return "–"
+        w = sum(b["status"] == "won" for b in bs)
+        u = sum((b["odds"] - 1) if b["status"] == "won" else -1 for b in bs)
+        us = f"{u:+.2f}".replace(".", ",").replace("-", "−")
+        return (f'<b>{w}-{len(bs) - w}</b> ({_pct(w / len(bs))}) · <b class="{"eb-acc" if u >= 0 else "eb-neg"}">{us} u</b>')
+
+    rows = ""
+    for d in reversed(days[-5:]):
+        ch = [b for b in state["bets"] if b.get("day") == d and b.get("challenge") is not None and b["kind"] in ("single", "player")]
+        ex = [s for s in state["shadow"] if s["day"] == d]
+
+        def cell(bs):
+            return "<br>".join(
+                f'{"✅" if b["status"] == "won" else "❌" if b["status"] == "lost" else "↩️" if b["status"] == "void" else "⏳"} '
+                f'{_e(b["legs"][0]["stat"])} <span class="eb-dim">@ {b["odds"]:.2f} · {_e(b.get("conf") or "")} · '
+                f'esp. {_pct(b["ev"], True)}</span>' for b in sorted(bs, key=lambda b: -b["ev"])[:6]) or "–"
+        rows += f'<tr><td class="n eb-dim">{d[8:]}/{d[5:7]}</td><td>{cell(ch)}</td><td>{cell(ex)}</td></tr>'
+    return ('<div class="eb-card"><h3 class="eb-h">Mes choix vs les paris écartés <small>depuis le '
+            f'{since[8:]}/{since[5:7]} · 1 u par pari</small></h3>'
+            f'<div class="eb-stats">{_stat("Mes paris", line(mine), "simples et joueurs")}'
+            f'{_stat("Écartés", line(sh), "réglés sans mise")}</div>'
+            '<div class="eb-scroll"><table class="eb-tbl eb-cards"><tr><th>Jour</th><th>Pris</th><th>Écartés</th></tr>'
+            f'{rows}</table></div><p class="eb-note">Je classe les candidats par confiance (forte, moyenne, correcte), puis par '
+            'espérance, et je ne garde que les premiers (2 simples et 2 joueurs par jour, un par match). Si les écartés '
+            'gagnent plus souvent que mes choix sur la durée, mon classement est à revoir : je le mesurerai à partir de 50 '
+            'paris de chaque côté.</p></div>')
+
+
+def _calendar(state):
+    """Calendrier du bilan jour par jour (Wilson, 01/12/2026), en euros, paris des defis."""
+    try:
+        import calendar_view as CV
+        return CV.card(CV.bank_daily(state), "€", "Jour par jour", "gain ou perte des paris réglés, par jour de match")
+    except Exception as e:
+        print(f"  [!] calendrier bankroll : {type(e).__name__}: {e}")
+        return ""
+
+
 def _live_card():
     """Alertes live de 2e mi-temps (foot_live_alerts) : pour Wilson, hors bankroll."""
     try:
@@ -164,6 +216,7 @@ def build_section(state=None, sp="foot", extra=""):
             f'<div class="eb-card"><div class="eb-meta">{title}</div>'
             f'<h3 class="eb-h eb-bil-t">Défi : x2 en {F.DAYS} jours</h3>{_gauge(state, ch)}'
             f'<div class="eb-stats">{stats}</div>{BS._curve(curve_state)}</div>'
+            + _calendar(state) +
             '<div class="eb-card"><h3 class="eb-h">Paris en cours</h3>'
             + (f'<div class="eb-scroll"><table class="eb-tbl eb-cards">{head}<th>Gain possible</th></tr>{o_rows}</table></div>' if o_rows
                else '<div class="eb-empty">Aucun pari en cours : ' + ("je choisis chaque jour de match à partir de 9 h."
@@ -175,7 +228,7 @@ def build_section(state=None, sp="foot", extra=""):
             + (f'<p class="eb-note">Seulement les paris placés dans les défis. Avant le 1er défi : {len(old)} paris en gestion '
                f'prudente ({_when(min(b["placed_at"] for b in old))[:5]} → {_when(max(b["placed_at"] for b in old))[:5]}, '
                f'{_eur(sum(b.get("pnl", 0.0) for b in old), True)}), non listés.</p>' if old else "") + '</div>'
-            + _history(state) + (_live_card() if sp == "foot" else "") + extra
+            + _choices(state) + _history(state) + (_live_card() if sp == "foot" else "") + extra
             + '<div class="eb-card"><h3 class="eb-h">Comment je gère</h3><ul class="eb-why-l">'
             + "".join(f"<li>{r}</li>" for r in rules) + '</ul></div>'
             '</div>' + CSS + '<!--eb:end-->')

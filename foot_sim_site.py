@@ -779,7 +779,14 @@ def _history_view():
                     f'<th>xG</th><th>+2,5</th><th>Favori</th></tr>{rows}</table></div></div>' + bets_html +
                     '<div class="eb-card"><h3 class="eb-h">Comment l’améliorer</h3><ul class="eb-why-l">'
                     + "".join(f"<li>{_e(t)}</li>" for t in FB.insights(h)) + '</ul></div></section>')
-    return ('<div class="eb-layout">'
+    try:   # calendrier jour par jour des picks foot envoyes (Wilson, 01/12/2026)
+        import calendar_view as CV
+        cal = CV.card(CV.picks_daily("foot"), "u", "Picks du jour, jour par jour",
+                      "les picks envoyés (onglet Picks, Telegram) · 1 u par pick à la cote prise")
+    except Exception as e:
+        print(f"  [!] calendrier picks foot : {type(e).__name__}: {e}")
+        cal = ""
+    return (cal + '<div class="eb-layout">'
             f'<aside class="eb-side"><div class="eb-label">Bilan des journées · {len(ds)}</div><div class="eb-list">{items}</div></aside>'
             f'<div class="eb-main">{details}</div></div>')
 
@@ -861,7 +868,8 @@ def build_foot_sim_page():
     """(bloc pour index.html, contenu de foot_sim.html) : copie de secours + chargeur (meme principe que
     la section NBA : la veille publie foot_sim.html seul, la page prend la version la plus recente)."""
     sim = load_sim() or {}
-    sec = f'<!--foot-sim:{_e(sim.get("generated_at", ""))}-->' + build_foot_sim_section(sim)
+    # |rN : a augmenter quand l'affichage change sans nouvelle simulation (sinon la copie d'index.html reste affichee)
+    sec = f'<!--foot-sim:{_e(sim.get("generated_at", ""))}|r2-->' + build_foot_sim_section(sim)
     v = sim.get("generated_at", "")
     return f'<div id="eb-foot-wrap" data-v="{_e(v)}">{sec}</div>' + LOADER, sec
 

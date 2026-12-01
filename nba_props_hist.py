@@ -35,6 +35,25 @@ TYPES = {  # marches ESPN -> nos stats
 }
 
 
+# 01/12/2026 : DraftKings publie aussi des paliers « X+ » (20+, 25+, 30+ points...) avec une seule cote. Gardes avec
+# le sens "m" (ignores par props_main_lines / props_ladders) pour tester plus tard les combines « securises »
+# (Wilson : « si un joueur devrait faire 26,5 PRA, on securise a +19,5 dans le combine »). Mesure du 01/12 sur
+# 118 836 paliers ESPN BET 2025-26 : cote 1,00-1,25 -> 80-88 % de reussite mais -6,7 % de rendement par pari.
+MILESTONES = {
+    "Points Milestones": "PTS", "Rebounds Milestones": "REB", "Assists Milestones": "AST",
+    "3-Point Field Goals Milestones": "3PM", "Points + Assists + Rebounds Milestones": "PRA",
+    "Points + Rebounds Milestones": "PR", "Points + Assists Milestones": "PA", "Rebounds + Assists Milestones": "RA",
+}
+
+
+def props_milestones(game_props):
+    """Paliers DraftKings {(aid, stat): [(seuil X pour « X+ », cote americaine), ...]}."""
+    out = defaultdict(list)
+    for aid, stat, line, am, am_open, upd, side in (game_props or {}).get("rows") or []:
+        if side == "m" and am is not None: out[(aid, stat)].append((line, am))
+    return {k: sorted(set(v)) for k, v in out.items()}
+
+
 def _american(v):
     if v in (None, ""): return None
     if str(v).lower() in ("even", "ev"): return 100
@@ -53,7 +72,17 @@ def fetch_game_props(gid):
             pb = _get(f"{CORE}/events/{gid}/competitions/{gid}/odds/{pid}/propBets?lang=en&region=us&limit=1000&page={page}")
             if not pb: break
             for it in pb.get("items") or []:
-                t = TYPES.get((it.get("type") or {}).get("name"))
+                tn = (it.get("type") or {}).get("name")
+                if tn in MILESTONES and "athlete" in it:
+                    aid = it["athlete"]["$ref"].split("/athletes/")[1].split("?")[0]
+                    am = (it.get("odds") or {}).get("american") or {}
+                    tg = ((it.get("current") or {}).get("target") or {}).get("value")
+                    same = tg == ((it.get("open") or {}).get("target") or {}).get("value")
+                    if tg is not None:
+                        rows.append([aid, MILESTONES[tn], float(tg), _american(am.get("value")),
+                                     _american(am.get("open")) if same else None, it.get("lastUpdated", ""), "m"])
+                    continue
+                t = TYPES.get(tn)
                 if not t or "athlete" not in it: continue
                 aid = it["athlete"]["$ref"].split("/athletes/")[1].split("?")[0]
                 o = it.get("odds") or {}
@@ -112,7 +141,7 @@ def props_main_lines(game_props):
     groups = defaultdict(lambda: defaultdict(dict))
     unlabeled = defaultdict(list)
     for aid, stat, line, am, am_open, upd, side in (game_props or {}).get("rows") or []:
-        if am is None: continue
+        if am is None or side == "m": continue   # paliers « X+ » (props_milestones)
         if side: groups[(aid, stat)][line][side] = (am, upd, am_open)
         else: unlabeled[(aid, stat, line)].append((am, upd, am_open))
     # DraftKings (2026-27) ne marque pas le sens : la paire est dans l'ordre over puis

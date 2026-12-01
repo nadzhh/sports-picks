@@ -22,7 +22,7 @@ from pathlib import Path
 import nba_sim_run as R
 from nba_boxdb import BASE, _get, _lines, load_season, update_season
 from nba_client import team_roster
-from nba_props_hist import fetch_game_props
+from nba_props_hist import fetch_game_props, props_main_lines
 from nba_sim_site import FRAGMENT, write_fragment
 import nba_bankroll as BK
 import nba_bankroll_site as BS
@@ -98,7 +98,7 @@ def due_games(games, prev, report, now):
                 why.append("nouvelle version de la vidéo")
             if p.get("players") and not any(x.get("season") for x in p["players"]):
                 why.append("moyennes de la saison réelle (tableau des joueurs)")   # simulations d'avant le 04/11/2026
-            if not p.get("props") and age >= PROPS_AGE and fetch_game_props(g["gid"]):
+            if not p.get("props") and age >= PROPS_AGE and props_main_lines(fetch_game_props(g["gid"])):   # pas les seuls paliers « X+ » (01/12/2026)
                 why.append("props DraftKings publiées")
             summary = _get(f"{BASE}/summary?event={g['gid']}") or {}
             try:

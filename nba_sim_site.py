@@ -26,7 +26,7 @@ except Exception:
 
 SIM_PATH = "data/nba_sim.json"
 FRAGMENT = "nba_sim.html"
-SECTION_REV = "r4"   # a augmenter quand le code de la section change sans nouvelle simulation (r2 : match le plus probable face aux lignes, 18/11/2026)
+SECTION_REV = "r5"   # a augmenter quand le code de la section change sans nouvelle simulation (r2 : match le plus probable face aux lignes, 18/11/2026)
 JOURS = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."]
 STAT_LABELS = {"PTS": "Points", "REB": "Rebonds", "AST": "Passes", "3PM": "Paniers à 3 pts", "PRA": "Pts + Reb + Pas",
                "PR": "Pts + Reb", "PA": "Pts + Pas", "RA": "Reb + Pas", "STL": "Interceptions", "BLK": "Contres"}
@@ -1239,6 +1239,18 @@ def _history(max_nights=10):
         return "", "", 0, ""
 
 
+def _picks_calendar():
+    """Calendrier des picks envoyes, soiree par soiree (Wilson, 01/12/2026 : « le bilan du jour, de la veille »)."""
+    try:
+        import calendar_view as CV
+        return CV.card(CV.picks_daily("nba"), "u", "Picks du soir, jour par jour",
+                       "les picks envoyés (onglet Picks, Telegram) · 1 u par pick à la cote prise",
+                       "Date de la soirée américaine (les matchs finissent dans la nuit, heure de Paris).")
+    except Exception as e:
+        print(f"  [!] calendrier picks NBA : {type(e).__name__}: {e}")
+        return ""
+
+
 def _picks_view(games, picks):
     """Vue « Picks » : toutes les selections du simulateur, par match, avec leur argumentaire."""
     from nba_bankroll import discipline, load as bk_load
@@ -1292,7 +1304,7 @@ def build_nba_sim_section(sim=None, write_ana=False):
     if n_nights:
         h_items = h_items.replace('class="eb-item"', 'class="eb-item on"', 1)
         h_details = h_details.replace('class="eb-detail"', 'class="eb-detail on"', 1)
-        hist_view = ('<div class="eb eb-view" data-view="hist" data-eb="nbahist"><div class="eb-layout">'
+        hist_view = ('<div class="eb eb-view" data-view="hist" data-eb="nbahist">' + _picks_calendar() + '<div class="eb-layout">'
                      f'<aside class="eb-side"><div class="eb-label">Bilan des soirées · {n_nights}</div><div class="eb-list">{h_items}</div></aside>'
                      f'<div class="eb-main">{h_details}</div></div></div>')
     else:

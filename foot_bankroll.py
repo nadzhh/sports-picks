@@ -253,6 +253,8 @@ def decide(state, now=None, sp="foot"):
             if stake < RULES["min_stake"]: break
             placed.append(_bet(state, placed, [_leg(x, "simple", sp)], stake, x["price"], x["p"], x["ev"], "single", conf, day, now, sp))
             used.add(x["match_id"]); n_single += 1; engaged += stake
+        for _, _, x, (conf, _f) in singles:   # ecartes : suivis sans mise (« pourquoi celui-la ? », 01/12/2026)
+            _shadow(state, placed, x, "simple", "single", conf, day, now, sp)
         # 2. paris joueurs : buteur / passeur titulaire, meme bareme de confiance
         used_pl = set()
         rows = []
@@ -271,6 +273,8 @@ def decide(state, now=None, sp="foot"):
             if stake < RULES["min_stake"]: break
             placed.append(_bet(state, placed, [_leg(x, tag, sp)], stake, x["price"], x["p"], x["ev"], "player", conf, day, now, sp))
             used_pl.add(x["match_id"]); n_player += 1; engaged += stake
+        for _, _, x, (conf, _f) in rows:
+            _shadow(state, placed, x, {"goal": "buteur", "ast": "passeur"}.get(x.get("market"), "prop"), "player", conf, day, now, sp)
         # 3. combine : le plus probable dont la cote totale tombe entre 3 et 5
         if n_combo < RULES["per_day_combo"]:
             lo, hi = RULES["leg_odds"]
@@ -311,6 +315,21 @@ def decide(state, now=None, sp="foot"):
     return placed
 
 
+SHADOW_DAY, SHADOW_KEEP = 12, 90   # ecartes suivis : au plus 12 par jour, gardes 90 jours
+
+
+def _shadow(state, placed, x, tag, kind, conf, day, now, sp):
+    """Pari ecarte (eligible, pas joue) : suivi sans mise pour comparer mes choix aux autres (Wilson, 01/12/2026 :
+    « si tu m'as donne 2 paris dont 1 perdant, pourquoi celui-la plutot qu'un autre pick qui est passe »)."""
+    key = f'{CFG[sp]["key"]}|{x["match_id"]}|{x["label"]}'
+    sh = state.setdefault("shadow", [])
+    if any(l["key"] == key for b in state["bets"] + placed + sh for l in b["legs"]): return
+    if sum(1 for s in sh if s["day"] == day) >= SHADOW_DAY: return
+    b = _bet(state, placed, [_leg(x, tag, sp)], 0.0, x["price"], x["p"], x["ev"], kind, conf, day, now, sp)
+    b["id"] = "s" + b["id"]; b["shadow"] = True
+    sh.append(b)
+
+
 def pick_big(cands):
     """(p, cote, jambes) du gros combine ou None : jambes probables (>= 60 %, cote 1,12-1,80, simulation pas contre),
     une par match, ajoutees de la plus probable a la moins probable ; le plus long prefixe valide."""
@@ -341,7 +360,9 @@ def settle(state, box=None, now=None, sp="foot"):
     import nba_bankroll as BK
     now = now or datetime.now(timezone.utc)
     done = []
-    for b in state["bets"]:
+    cut = (now - timedelta(days=SHADOW_KEEP)).isoformat()
+    state["shadow"] = [s for s in state.get("shadow") or [] if s["placed_at"] >= cut]
+    for b in state["bets"] + state["shadow"]:
         if b["status"] != "open" or b.get("mode") != "défi": continue
         res = []
         for l in b["legs"]:
@@ -367,7 +388,7 @@ def settle(state, box=None, now=None, sp="foot"):
                 print(f"  [!] bankroll {CFG[sp]['label']}, reglement {l['stat']} : {type(e).__name__}: {e}")
                 r = None
             res.append({"push": "void"}.get(r, r))
-        if BK.settle_bet(b, res): done.append(b)
+        if BK.settle_bet(b, res) and not b.get("shadow"): done.append(b)
     if done: challenge(state, now)
     return done
 
