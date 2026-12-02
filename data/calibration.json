@@ -1,12 +1,72 @@
 {
- "genere_le": "2026-12-01T06:18:05",
- "n_resolus": 3266,
+ "genere_le": "2026-12-02T02:10:50",
+ "n_resolus": 3274,
  "parametres": {
   "n_min_jugement": 20,
   "seuil_pct": 50.0,
   "pas_tranche": 10
  },
  "marches": {
+  "foot/Double chance": {
+   "n": 259,
+   "wins": 205,
+   "wr": 79.2,
+   "borne_basse": 73.8,
+   "borne_haute": 83.7,
+   "statut": "RETENU",
+   "cote_moyenne": 1.58,
+   "n_cotes": 23
+  },
+  "foot/Victoire extérieur": {
+   "n": 273,
+   "wins": 130,
+   "wr": 47.6,
+   "borne_basse": 41.8,
+   "borne_haute": 53.5,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 2.42,
+   "n_cotes": 36
+  },
+  "foot/Under 3.5 buts": {
+   "n": 48,
+   "wins": 30,
+   "wr": 62.5,
+   "borne_basse": 48.4,
+   "borne_haute": 74.8,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 1.73,
+   "n_cotes": 48
+  },
+  "foot/Tirs (total match)": {
+   "n": 158,
+   "wins": 109,
+   "wr": 69.0,
+   "borne_basse": 61.4,
+   "borne_haute": 75.7,
+   "statut": "RETENU",
+   "cote_moyenne": 1.73,
+   "n_cotes": 1
+  },
+  "foot/Tirs cadrés (total)": {
+   "n": 91,
+   "wins": 62,
+   "wr": 68.1,
+   "borne_basse": 58.0,
+   "borne_haute": 76.8,
+   "statut": "RETENU",
+   "cote_moyenne": null,
+   "n_cotes": 0
+  },
+  "foot/Victoire domicile": {
+   "n": 309,
+   "wins": 174,
+   "wr": 56.3,
+   "borne_basse": 50.7,
+   "borne_haute": 61.7,
+   "statut": "RETENU",
+   "cote_moyenne": 2.91,
+   "n_cotes": 54
+  },
   "nba/AST": {
    "n": 74,
    "wins": 42,
@@ -16,66 +76,6 @@
    "statut": "SURVEILLE",
    "cote_moyenne": 2.0,
    "n_cotes": 28
-  },
-  "foot/Double chance": {
-   "n": 257,
-   "wins": 203,
-   "wr": 79.0,
-   "borne_basse": 73.6,
-   "borne_haute": 83.5,
-   "statut": "RETENU",
-   "cote_moyenne": 1.58,
-   "n_cotes": 23
-  },
-  "foot/Victoire domicile": {
-   "n": 308,
-   "wins": 173,
-   "wr": 56.2,
-   "borne_basse": 50.6,
-   "borne_haute": 61.6,
-   "statut": "RETENU",
-   "cote_moyenne": 2.91,
-   "n_cotes": 54
-  },
-  "foot/Victoire extérieur": {
-   "n": 271,
-   "wins": 129,
-   "wr": 47.6,
-   "borne_basse": 41.7,
-   "borne_haute": 53.5,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 2.42,
-   "n_cotes": 36
-  },
-  "foot/Tirs cadrés (total)": {
-   "n": 90,
-   "wins": 61,
-   "wr": 67.8,
-   "borne_basse": 57.6,
-   "borne_haute": 76.5,
-   "statut": "RETENU",
-   "cote_moyenne": null,
-   "n_cotes": 0
-  },
-  "foot/Tirs (total match)": {
-   "n": 157,
-   "wins": 108,
-   "wr": 68.8,
-   "borne_basse": 61.2,
-   "borne_haute": 75.5,
-   "statut": "RETENU",
-   "cote_moyenne": 1.73,
-   "n_cotes": 1
-  },
-  "foot/Under 3.5 buts": {
-   "n": 47,
-   "wins": 29,
-   "wr": 61.7,
-   "borne_basse": 47.4,
-   "borne_haute": 74.2,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 1.73,
-   "n_cotes": 47
   },
   "foot/Tirs (Tottenham Hotspur)": {
    "n": 3,
@@ -1349,6 +1349,86 @@
   }
  },
  "calibration": {
+  "foot/Double chance": {
+   "80-89": {
+    "n": 210,
+    "p": 78.6
+   },
+   "90-99": {
+    "n": 43,
+    "p": 83.7
+   },
+   "70-79": {
+    "n": 6,
+    "p": 71.7
+   }
+  },
+  "foot/Victoire extérieur": {
+   "80-89": {
+    "n": 53,
+    "p": 56.6
+   },
+   "70-79": {
+    "n": 122,
+    "p": 50.0
+   },
+   "60-69": {
+    "n": 73,
+    "p": 41.1
+   },
+   "50-59": {
+    "n": 25,
+    "p": 36.0
+   }
+  },
+  "foot/Under 3.5 buts": {
+   "60-69": {
+    "n": 36,
+    "p": 63.9
+   },
+   "70-79": {
+    "n": 12,
+    "p": 58.3
+   }
+  },
+  "foot/Tirs (total match)": {
+   "70-79": {
+    "n": 148,
+    "p": 68.2
+   },
+   "80-89": {
+    "n": 10,
+    "p": 80.0
+   }
+  },
+  "foot/Tirs cadrés (total)": {
+   "70-79": {
+    "n": 86,
+    "p": 67.4
+   },
+   "80-89": {
+    "n": 5,
+    "p": 74.0
+   }
+  },
+  "foot/Victoire domicile": {
+   "70-79": {
+    "n": 102,
+    "p": 62.7
+   },
+   "60-69": {
+    "n": 140,
+    "p": 50.7
+   },
+   "80-89": {
+    "n": 44,
+    "p": 65.9
+   },
+   "50-59": {
+    "n": 23,
+    "p": 43.5
+   }
+  },
   "nba/AST": {
    "70-79": {
     "n": 40,
@@ -1369,86 +1449,6 @@
    "90-99": {
     "n": 1,
     "p": 61.1
-   }
-  },
-  "foot/Double chance": {
-   "80-89": {
-    "n": 208,
-    "p": 78.4
-   },
-   "90-99": {
-    "n": 43,
-    "p": 83.7
-   },
-   "70-79": {
-    "n": 6,
-    "p": 71.6
-   }
-  },
-  "foot/Victoire domicile": {
-   "70-79": {
-    "n": 101,
-    "p": 62.4
-   },
-   "60-69": {
-    "n": 140,
-    "p": 50.7
-   },
-   "80-89": {
-    "n": 44,
-    "p": 65.9
-   },
-   "50-59": {
-    "n": 23,
-    "p": 43.5
-   }
-  },
-  "foot/Victoire extérieur": {
-   "70-79": {
-    "n": 122,
-    "p": 50.0
-   },
-   "80-89": {
-    "n": 51,
-    "p": 56.9
-   },
-   "60-69": {
-    "n": 73,
-    "p": 41.1
-   },
-   "50-59": {
-    "n": 25,
-    "p": 36.0
-   }
-  },
-  "foot/Tirs cadrés (total)": {
-   "70-79": {
-    "n": 85,
-    "p": 67.1
-   },
-   "80-89": {
-    "n": 5,
-    "p": 73.9
-   }
-  },
-  "foot/Tirs (total match)": {
-   "70-79": {
-    "n": 147,
-    "p": 68.0
-   },
-   "80-89": {
-    "n": 10,
-    "p": 80.0
-   }
-  },
-  "foot/Under 3.5 buts": {
-   "60-69": {
-    "n": 35,
-    "p": 62.9
-   },
-   "70-79": {
-    "n": 12,
-    "p": 58.3
    }
   },
   "foot/Tirs (Tottenham Hotspur)": {
@@ -2539,8 +2539,8 @@
   }
  },
  "replis_sport": {
+  "foot": 51.4,
   "nba": 55.8,
-  "foot": 51.3,
   "tennis": 61.7
  }
 }
