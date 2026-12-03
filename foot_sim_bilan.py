@@ -69,6 +69,9 @@ def archive(games, path=HIST_PATH):
     save(h, path)
 
 
+FETCH_MAX = 40   # pages de match lues directement par passage de resolve()
+
+
 def resolve(path=HIST_PATH, season="2026/2027"):
     """Complete les matchs termines depuis la base. Renvoie le nombre de matchs resolus."""
     h = load(path)
@@ -79,9 +82,24 @@ def resolve(path=HIST_PATH, season="2026/2027"):
         if n_cl: save(h, path)
         return n_cl
     dbs = {lid: foot_db.load(lid, season) for lid in {g["league"] for g in todo}}
-    n = 0
+    n, fetched = 0, 0
     for g in todo:
         r = dbs.get(g["league"], {}).get(g["id"])
+        # 03/12/2026 (Wilson : « a l'avenir faut pas de "a venir" quand le match a eu lieu ») : un match fini depuis
+        # plus de 2 h 30 et pas encore dans la base (base en retard, calendrier indisponible) -> sa page de match
+        # directement, ajoutee a la base au passage (au plus FETCH_MAX par passage)
+        if not r and fetched < FETCH_MAX and datetime.now(timezone.utc) - datetime.fromisoformat(g["ko"].replace("Z", "+00:00")) > timedelta(hours=2, minutes=30):
+            fetched += 1
+            try:
+                pp = foot_db._page(g["id"])
+                st_ = (pp or {}).get("header", {}).get("status") or {}
+                if pp and st_.get("finished") and not st_.get("cancelled") and str((pp.get("general") or {}).get("matchId")) == str(g["id"]):
+                    r = foot_db.extract(pp, g["league"], season)
+                    dbs.setdefault(g["league"], {})[g["id"]] = r
+                    foot_db._path(g["league"], season).write_text(json.dumps(dbs[g["league"]], ensure_ascii=False, separators=(",", ":")),
+                                                                  encoding="utf-8")
+            except Exception as e:
+                print(f"  [!] resultat foot {g['id']} : {type(e).__name__}: {e}")
         if not r: continue
         names = {p[0]: p[1] for p in r["players"]}
         g["final"] = r["score"]; g["ht"] = r.get("ht")

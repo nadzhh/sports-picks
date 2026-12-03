@@ -724,7 +724,9 @@ def _history_view():
             f = g.get("final")
             fav = max(("1", "X", "2"), key=lambda k: g["p"][k])
             res = None if not f else ("1" if f[0] > f[1] else ("X" if f[0] == f[1] else "2"))
-            tag = ('<span class="eb-tag">à venir</span>' if not f else
+            played = not f and datetime.now(timezone.utc) - datetime.fromisoformat(g["ko"].replace("Z", "+00:00")) > timedelta(hours=2)
+            tag = ('<span class="eb-tag">résultat en cours de récupération</span>' if played else
+                   '<span class="eb-tag">à venir</span>' if not f else
                    f'<span class="eb-tag {"acc" if res == fav else "neg"}">{"trouvé" if res == fav else "raté"}</span>')
             o25 = "" if not f else ("✓" if (g["p"]["o25"] >= 0.5) == (sum(f) > 2.5) else "✗")
             rp = ' <span class="eb-tag" title="Simulation rejouée après coup : état du modèle d’avant le jour du match, composition officielle">rejouée</span>' if g.get("replayed") else ""
