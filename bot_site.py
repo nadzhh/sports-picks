@@ -96,7 +96,8 @@ def _chart(nights, key, title, unit_note):
               f'<text x="{L - 6}" y="{ys(v) + 4:.1f}" class="ax" text-anchor="end">{_fr(v, 3)}</text>')
     step = max(1, len(pts) // 6)
     for k, (_, n, _, _) in enumerate(pts):
-        if k % step == 0 or k == len(pts) - 1:
+        # derniere date toujours ; l'etiquette reguliere juste avant saute si elle la chevaucherait (« 02/03/12 »)
+        if k == len(pts) - 1 or (k % step == 0 and len(pts) - 1 - k >= max(2, step // 2)):
             g += f'<text x="{xs(k):.1f}" y="{H - 6}" class="ax" text-anchor="middle">{_e(n["at"][8:10])}/{_e(n["at"][5:7])}</text>'
     for s, col in zip(seasons, (C1, C2)):
         line = [(xs(k), ys(b[s])) for k, (_, _, b, _) in enumerate(pts) if s in b]
