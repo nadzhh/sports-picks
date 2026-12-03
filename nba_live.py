@@ -44,7 +44,8 @@ LAZY_DIRS = ["data/replays", "lazy/simana"]   # dossiers publies en entier (lazy
 # Foot (Top 5 + coupes d'Europe) : base mise a jour par tranches (premiere constitution en plusieurs
 # passages), simulation toutes les 30 min, a chaque cycle quand un match approche (composition officielle)
 FOOT_SEASONS = ("2026/2027", "2025/2026")   # saison en cours d'abord
-FOOT_EVERY, FOOT_DB_BUDGET, FOOT_REFRESH = 30 * 60, 10 * 60, timedelta(hours=3)   # 10 min : extension de la base (04/11/2026)
+FOOT_EVERY, FOOT_DB_BUDGET, FOOT_REFRESH = 30 * 60, 10 * 60, timedelta(hours=3)
+FOOT_PS_BUDGET = 4 * 60   # rattrapage des stats joueurs foot (~5 000 pages, ~2 jours par tranches de 4 min)   # 10 min : extension de la base (04/11/2026)
 LIVE_KEEP = timedelta(hours=4)   # NBA : suivi en direct apres le coup d'envoi
 # Foot (16/11/2026) : « termine » vient du statut reel (foot_sim_run.live_status, decide par foot_sim_site.state) ;
 # un match termine reste dans data/foot_sim.json, replie dans « Terminés » avec son score, jusqu'a 6 h apres le
@@ -516,6 +517,11 @@ class Live:
             # base : perimetre du modele d'abord, puis l'extension (C4, championnats des clubs europeens, coupes
             # nationales, selections : foot_comps), dans le meme budget
             added, ext = foot_db.update_all(FOOT_SEASONS, budget=FOOT_DB_BUDGET) if self.update else (0, 0)
+            if self.update:   # stats detaillees des joueurs (notes /100), rattrapees par tranches (03/12/2026)
+                try:
+                    foot_db.backfill_ps(budget=FOOT_PS_BUDGET)
+                except Exception as e:
+                    print(f"  [!] stats joueurs foot : {type(e).__name__}: {e}")
             if added or self.foot_st is None or getattr(self, "foot_ext", None) != FR.model_ext():
                 self.foot_ext = FR.model_ext()      # base etendue validee (foot_validate.py) ou non
                 self.foot_st = FR.build_state(ext=self.foot_ext)

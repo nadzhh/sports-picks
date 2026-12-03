@@ -147,6 +147,80 @@ def _minutes(perf, starter, end):
     return t_in, (t_out if t_out is not None else end), why
 
 
+# ─── Stats detaillees des joueurs (Wilson, 03/12/2026 : notes /100 facon FIFA, « le plus realiste possible ») ─────
+# Page de match FotMob, content.playerStats : ~45 stats par joueur, dont des mesures physiques (vitesse de pointe,
+# distance, sprints). Stockees en listes dans l'ordre de PS_KEYS (puis les tentatives de PS_TOTAL) pour garder la base
+# compacte : rec["ps"] = {id joueur: [valeurs]}, None si la stat manque. Changer l'ordre = augmenter PS_V.
+PS_V = 1
+PS_KEYS = ("minutes_played", "rating_title", "goals", "assists", "expected_goals", "expected_goals_non_penalty",
+           "expected_goals_on_target_variant", "expected_assists", "total_shots", "ShotsOnTarget", "big_chance_missed_title",
+           "chances_created", "big_chance_created_team_title", "accurate_passes", "passes_into_final_third",
+           "line_breaking_passes", "accurate_crosses", "long_balls_accurate", "touches", "touches_opp_box",
+           "dribbles_succeeded", "dispossessed", "matchstats.headers.tackles", "interceptions", "recoveries", "clearances",
+           "shot_blocks", "dribbled_past", "ground_duels_won", "aerials_won", "duel_won", "duel_lost", "fouls", "was_fouled",
+           "defensive_actions", "physical_metrics_topspeed", "physical_metrics_distance_covered", "physical_metrics_running",
+           "physical_metrics_sprinting", "physical_metrics_number_of_sprints", "saves", "goals_conceded",
+           "expected_goals_on_target_faced", "goals_prevented", "corners", "Offsides", "errors_led_to_goal")
+PS_TOTAL = ("accurate_passes", "accurate_crosses", "long_balls_accurate", "dribbles_succeeded", "ground_duels_won",
+            "aerials_won")
+PS_INDEX = {k: i for i, k in enumerate(PS_KEYS + tuple(k + "/n" for k in PS_TOTAL))}
+
+
+def _num(x):
+    if isinstance(x, bool) or x is None: return None
+    if isinstance(x, float): return int(x) if x.is_integer() else round(x, 2)
+    return x if isinstance(x, int) else None
+
+
+def player_stats(pp):
+    """{id joueur: [valeurs PS_KEYS + tentatives PS_TOTAL]} d'une page de match ({} si absent)."""
+    out = {}
+    for p in ((pp.get("content") or {}).get("playerStats") or {}).values():
+        vals = {}
+        for blk in p.get("stats") or []:
+            for v in (blk.get("stats") or {}).values():
+                k, st = v.get("key"), v.get("stat") or {}
+                if k in PS_INDEX and k not in vals:
+                    vals[k] = _num(st.get("value"))
+                    if k in PS_TOTAL: vals[k + "/n"] = _num(st.get("total"))
+        if vals and p.get("id") is not None:
+            out[str(p["id"])] = [vals.get(k) for k in PS_INDEX]
+    return out
+
+
+def ps_get(row, key):
+    """Valeur d'une stat dans une ligne de rec["ps"] (« accurate_passes/n » = passes tentees)."""
+    i = PS_INDEX.get(key)
+    return row[i] if i is not None and i < len(row) else None
+
+
+def backfill_ps(budget=120, leagues=None, seasons=None):
+    """Rattrape les stats detaillees des matchs deja en base (saison en cours d'abord, matchs recents d'abord), dans
+    le budget (secondes). Renvoie (matchs completes, matchs restant a faire)."""
+    t0, done, left = time.time(), 0, 0
+    for season in (seasons or sorted(SEASONS, reverse=True)):
+        for lid in (leagues or list(LEAGUES)):
+            db = load(lid, season)
+            todo = sorted((mid for mid, r in db.items() if r.get("ps_v") != PS_V), key=lambda m: db[m].get("date") or "",
+                          reverse=True)
+            if not todo: continue
+            n0 = done
+            for mid in todo:
+                if time.time() - t0 > budget: break
+                try:
+                    pp = _page(mid)
+                    if not pp or str((pp.get("general") or {}).get("matchId")) != str(mid): continue
+                    db[mid]["ps"], db[mid]["ps_v"] = player_stats(pp), PS_V
+                    done += 1
+                except Exception as e:
+                    print(f"  [err ps] {mid} : {type(e).__name__}: {e}", flush=True)
+            left += sum(1 for r in db.values() if r.get("ps_v") != PS_V)
+            if done > n0:
+                _path(lid, season).write_text(json.dumps(db, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if done: print(f"  [foot_db] stats joueurs : +{done} matchs, {left} restant(s)", flush=True)
+    return done, left
+
+
 def extract(pp, lid, season):
     g, c = pp.get("general") or {}, pp.get("content") or {}
     head = pp.get("header") or {}
@@ -196,6 +270,7 @@ def extract(pp, lid, season):
                      s.get("eventType"), s.get("situation"), s.get("shotType"), int(bool(s.get("isOnTarget"))),
                      int(bool(s.get("isBlocked"))), int(bool(s.get("isOwnGoal"))), s.get("period")]
                     for s in (c.get("shotmap") or {}).get("shots") or []]
+    rec["ps"], rec["ps_v"] = player_stats(pp), PS_V   # stats detaillees des joueurs (03/12/2026)
     return rec
 
 
