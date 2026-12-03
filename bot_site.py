@@ -257,6 +257,12 @@ def build():
         + '</ul></div>')
 
     journal = "".join(_night(n, open_=(i == 0)) for i, n in enumerate(reversed(nights)))
+    try:   # « Ce qui compte vraiment » (nba_stat_matter, 03/12/2026)
+        import nba_stat_matter as SM
+        matter, matter_css = SM.card(), SM.CSS
+    except Exception as e:
+        print(f"  [!] carte « ce qui compte » : {type(e).__name__}: {e}")
+        matter, matter_css = "", ""
     stamp = last.get("at") or ""
     return f"""<div class="bt"><style>
 .bt{{--bcard:#0f172a;--bline:#1e293b;--btx:#e2e8f0;--bmu:#94a3b8;--bok:#4ade80;--bko:#f87171;color:var(--btx);font-size:14px;line-height:1.45}}
@@ -278,6 +284,7 @@ def build():
 .bt .grid{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:760px){{.bt .grid{{grid-template-columns:1fr}}}}
 .bt .grid .card{{margin:0}}.bt .grid>*,.bt .card,.bt details,.bt .tw{{min-width:0;max-width:100%}}
 @media(max-width:560px){{.bt th,.bt td{{padding:5px 6px}}.bt summary{{padding:10px 12px}}.bt .sb{{padding:4px 10px 10px}}}}
+{matter_css}
 </style>
 <h2>🤖 Nuits du bot d’amélioration</h2>
 <p class="mu">Dernière nuit : {_when(stamp)}. Chaque nuit (vers 2 h 15, heure de Paris), le bot rejoue des matchs déjà joués
@@ -285,6 +292,7 @@ avec la simulation, sans rien savoir du résultat, essaie des réglages voisins 
 que ce qui prévoit mieux. Les matchs récents comptent plus dans le jugement du labo.</p>
 <div class="grid">{charts}</div>
 {service}
+{matter}
 <h3 style="margin:18px 0 4px">📒 Journal des nuits</h3>
 <p class="mu">Gains en millièmes (‰) d’erreur de prévision : <span style="color:var(--bok)">vert = mieux</span>,
 <span style="color:var(--bko)">rouge = moins bien</span>. Un réglage n’est adopté que s’il améliore les deux saisons

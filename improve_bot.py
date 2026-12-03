@@ -530,6 +530,11 @@ def run(k=8, sims=1000, dry=False, workers=4, nba_k=4):
         REPORT_PATH.write_text(json.dumps({"last": rep, "nights": (hist + [night])[-60:]},
                                           ensure_ascii=False, indent=1), encoding="utf-8")
     if not dry:
+        try:   # « Ce qui compte vraiment » : stats qui se repetent / predisent, recalcule chaque nuit (03/12/2026)
+            import nba_stat_matter
+            nba_stat_matter.run()
+        except Exception as e:
+            print(f"nba_stat_matter : {type(e).__name__}: {e}", flush=True)
         try:   # page « Nuits du bot » (bot.html)
             import bot_site
             bot_site.write()
