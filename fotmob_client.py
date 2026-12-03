@@ -78,6 +78,9 @@ def fetch(url, ttl=6 * 3600, force=False):
             print(f"  [fotmob 404] {url[:80]}")
         else:
             print(f"  [fotmob {e.code}] {url[:80]}")
+        if e.code == 401 and "/api/" in url:
+            global _API_OFF_UNTIL
+            _API_OFF_UNTIL = time.time() + 3600
         return None
     except Exception as e:
         print(f"  [fotmob err] {url[:80]}: {e}")
@@ -86,6 +89,39 @@ def fetch(url, ttl=6 * 3600, force=False):
     _session_calls += 1
     _cache_set(path, data)
     return data
+
+
+_API_OFF_UNTIL = 0.0
+
+
+def api_refused():
+    """03/12/2026 : l'API FotMob repond 401 (signature exigee). On ne la contourne pas : apres un refus, plus
+    d'appel a l'API pendant 1 h (les pages publiques prennent le relais, voir page_fixtures)."""
+    return time.time() < _API_OFF_UNTIL
+
+
+def page_fixtures(league_id, season, ttl=6 * 3600):
+    """Calendrier d'une ligue lu sur sa page publique (meme contenu que l'API : fixtures.allMatches), comme les feuilles
+    de match deja lues en HTML (foot_db._page). [] si la page ne repond pas (rien n'est mis en cache)."""
+    import re
+    url = f"https://www.fotmob.com/leagues/{league_id}/fixtures?season={urllib.parse.quote(season, safe='')}"
+    path = _cache_path(url)
+    cached = _cache_get(path, ttl)
+    if cached is not None:
+        return cached
+    _throttle()
+    try:
+        raw = urllib.request.urlopen(urllib.request.Request(url, headers=dict(HEADERS, Accept="text/html")), timeout=25).read()
+        if raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', raw.decode("utf-8", "ignore"), re.S)
+        fx = ((json.loads(m.group(1))["props"]["pageProps"].get("fixtures") or {}).get("allMatches")) or [] if m else []
+    except Exception as e:
+        print(f"  [fotmob page] {url[:80]}: {type(e).__name__}: {e}")
+        return []
+    if fx:
+        _cache_set(path, fx)
+    return fx
 
 
 def league(league_id, ttl=6 * 3600):

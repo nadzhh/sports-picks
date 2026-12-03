@@ -117,9 +117,11 @@ def load_all(leagues=LEAGUES, seasons=SEASONS):
 
 def fixtures(lid, season, ttl=6 * 3600):
     """ttl court (foot_sim_run.live_status) : etat des matchs du jour (commence, termine, score)."""
-    d = F.fetch(f"https://www.fotmob.com/api/data/leagues?id={lid}&season={season.replace('/', '%2F')}",
-                ttl=ttl) or {}
-    return ((d.get("fixtures") or {}).get("allMatches")) or []
+    d = {} if F.api_refused() else (F.fetch(f"https://www.fotmob.com/api/data/leagues?id={lid}&season={season.replace('/', '%2F')}",
+                                            ttl=ttl) or {})
+    fx = ((d.get("fixtures") or {}).get("allMatches")) or []
+    # 03/12/2026 : l'API repond 401 depuis la nuit (simulation foot vide, plus de pick foot) -> page publique de la ligue
+    return fx or F.page_fixtures(lid, season, ttl=ttl)
 
 
 def _page(mid, fresh=False):
