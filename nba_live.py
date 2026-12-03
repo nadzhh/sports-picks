@@ -257,6 +257,39 @@ class Live:
         except Exception as e:
             print(f"  [!] telegram : {type(e).__name__}: {e}")
 
+    def bank_chart(self, st, sp, just):
+        """Image du bilan de la journee de Bankroll IA quand tous ses paris sont regles (bank_report, Wilson 03/12/2026) :
+        (chemin, legende) ou None. Marque le jour comme envoye dans l'etat (sauve et publie juste apres)."""
+        if not (self.push and os.environ.get("GITHUB_ACTIONS")): return None
+        try:
+            import tempfile
+            import bank_report as BR
+            d = BR.due(st, just)
+            if not d: return None
+            out = os.path.join(tempfile.gettempdir(), f"bank_{sp}_{d}.png")
+            cap = BR.render(st, sp, d, out)
+            st["chart_sent"] = (st.get("chart_sent") or [])[-30:] + [d]
+            return out, cap
+        except Exception as e:
+            print(f"  [!] image du bilan bankroll {sp} : {type(e).__name__}: {e}")
+            return None
+
+    def telegram_photo(self, chart, bank=True):
+        """Envoi d'une image (sendPhoto) : uniquement depuis GitHub Actions, comme telegram()."""
+        if not chart or not (self.push and os.environ.get("GITHUB_ACTIONS")): return
+        try:
+            import requests
+            import notify
+            chat = notify.TELEGRAM_CHAT_ID_BANKROLL if bank else notify.TELEGRAM_CHAT_ID
+            with open(chart[0], "rb") as fh:
+                r = requests.post(f"https://api.telegram.org/bot{notify.TELEGRAM_BOT_TOKEN}/sendPhoto",
+                                  data={"chat_id": chat, "caption": chart[1], "parse_mode": "HTML"},
+                                  files={"photo": fh}, timeout=60)
+            # jamais l'URL (elle contient le jeton)
+            print("  [telegram] image " + ("envoyee" if r.ok and r.json().get("ok") else f"ECHEC {r.status_code}"))
+        except Exception as e:
+            print(f"  [!] telegram image : {type(e).__name__}")
+
     def digest(self):
         """Un seul message Telegram par jour, vers 20 h (Paris) : les picks high value des 24 h suivantes,
         match par match (notify.build_hv_digest). Le jour envoye est publie (data/telegram_digest.json)
@@ -312,9 +345,11 @@ class Live:
             settled = FBK.settle(st)
             placed = FBK.decide(st)
             if not (settled or placed or fresh_state or msg or not Path(FBS.FRAGMENT).exists()): return ""
+            chart = self.bank_chart(st, "foot", settled) if settled else None
             FBK.save(st); FBS.write_fragment()
             self.telegram(FBK.telegram_placed(placed, st) if placed else None,
                           FBK.telegram_settled(settled, st) if settled else None, bank=True)
+            self.telegram_photo(chart)
             print(f"  [bankroll foot] capital {FBK.equity(st):.2f} EUR, {len(settled)} regle(s), {len(placed)} place(s)")
             return " ; ".join([f"bankroll foot : {len(placed)} pari(s) place(s), {len(settled)} regle(s)"] + msg)
         except Exception as e:
@@ -354,11 +389,13 @@ class Live:
             d_set = FBK.settle(st, box, sp="nba")
             placed = FBK.decide(st, sp="nba")
             if not (n_set or d_set or placed or not Path(BS.FRAGMENT).exists()): return ""
+            chart = self.bank_chart(st, "nba", d_set) if d_set else None
             BK.save(st); BS.write_fragment()
             settled = [b for b in st["bets"] if b["id"] in before and b["status"] != "open" and b.get("mode") != "défi"]
             self.telegram(FBK.telegram_placed(placed, st, "nba") if placed else None,
                           BK.telegram_settled(settled, st) if settled else None,
                           FBK.telegram_settled(d_set, st, "nba") if d_set else None, bank=True)
+            self.telegram_photo(chart)
             for b in placed:
                 print(f"  [bankroll] {b['kind']} {b['stake']:.2f} EUR @ {b['odds']:.2f} : "
                       + " + ".join(f"{l['name']} {l['side']}{l['line']:g} {l['stat']}" for l in b["legs"]))

@@ -51,7 +51,7 @@ jobs:
 
       # Seulement ce qu'utilise la chaine NBA (pas Playwright / Camoufox du pipeline foot)
       - name: Install Python deps
-        run: pip install numpy requests pdfplumber
+        run: pip install numpy requests pdfplumber matplotlib
 
       - name: Cache base NBA
         uses: actions/cache@v4
