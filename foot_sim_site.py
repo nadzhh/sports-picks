@@ -8,6 +8,7 @@ Video du match type : foot_replay_player.js (canvas), donnees embarquees dans la
 import os
 import html
 import json
+import foot_scorer_calib as FSC
 from datetime import datetime, timedelta, timezone
 
 from foot_analyse_site import SCRIPT as EB_SCRIPT
@@ -396,7 +397,8 @@ def _video(g, gid):
             lines[key] = float(min(L, key=lambda x: abs(float(x) - exp)))
     for s in ("home", "away"):
         for sp in sorted((g.get(s + "_info") or {}).get("scorers") or [], key=lambda x: -x["p_goal"])[:2]:
-            if sp["p_goal"] >= 0.30: lines["scorers"].append({"name": sp["name"], "p": round(sp["p_goal"], 3)})
+            pg = FSC.cal(sp["p_goal"])   # recale sur les vrais buteurs (foot_scorer_calib, 03/12)
+            if pg >= 0.30: lines["scorers"].append({"name": sp["name"], "p": round(pg, 3)})
     title = json.dumps({"home": g["home"]["name"], "away": g["away"]["name"], "lam": g.get("goals"), "lines": lines,
                         "foot": "Le match le plus probable parmi 10 000 simulations"},
                        ensure_ascii=False)
@@ -443,7 +445,7 @@ def _scorers(g):
         for s in g[side + "_info"].get("scorers") or []:
             rows += (f'<tr class="eb-prop" data-i="0"><td data-v="{_e(s["name"])}">{_e(s["name"])} <span class="eb-dim">'
                      f'{_e(g[side]["name"])}{"" if s["starter"] else " · remplaçant"}</span></td>'
-                     f'<td class="n" data-v="{s["p_goal"]:.4f}"><b>{_pct(s["p_goal"])}</b></td>'
+                     f'<td class="n" data-v="{FSC.cal(s["p_goal"]):.4f}"><b>{_pct(FSC.cal(s["p_goal"]))}</b></td>'
                      f'<td class="n" data-v="{s["shots"]:.2f}">{s["shots"]:.1f}</td><td class="n" data-v="{s["sot"]:.2f}">{s["sot"]:.1f}</td></tr>')
     if not rows: return ""
     head = "".join(f'<th class="eb-sort" onclick="ebSort(this)">{h}</th>' for h in ("Joueur", "Marque", "Tirs", "Cadrés"))
@@ -467,7 +469,7 @@ def _players_card(g):
                 pos = f' <span class="eb-dim">{_e(p["pos"])}</span>'
                 td = lambda v, txt: f'<td class="n" data-v="{v}">{txt}</td>'   # data-v : valeur de tri (ebSortPl)
                 sim += (f'<tr><td data-v="{_e(p["name"])}">{_e(p["name"])}{pos}</td>' + td(p["p_play"], _pct(p["p_play"])) + td(p["min"], f'{p["min"]:.0f}')
-                        + td(p["p_goal"], f'<b>{_pct(p["p_goal"])}</b>') + td(p["goals"], n1(p["goals"], 2)) + td(p["shots"], n1(p["shots"]))
+                        + td(FSC.cal(p["p_goal"]), f'<b>{_pct(FSC.cal(p["p_goal"]))}</b>') + td(p["goals"], n1(p["goals"], 2)) + td(p["shots"], n1(p["shots"]))
                         + td(p["sot"], n1(p["sot"])) + td(p["p_yellow"], _pct(p["p_yellow"])) + td(p["p_red"], _pct(p["p_red"], 1)) + '</tr>')
                 s = p.get("season") or {}
                 sea += (f'<tr><td data-v="{_e(p["name"])}">{_e(p["name"])}{pos}</td>' + td(s.get("app", 0), s.get("app", 0)) + td(s.get("min", 0), s.get("min", 0))
@@ -871,7 +873,7 @@ def build_foot_sim_page():
     la section NBA : la veille publie foot_sim.html seul, la page prend la version la plus recente)."""
     sim = load_sim() or {}
     # |rN : a augmenter quand l'affichage change sans nouvelle simulation (sinon la copie d'index.html reste affichee)
-    sec = f'<!--foot-sim:{_e(sim.get("generated_at", ""))}|r4-->' + build_foot_sim_section(sim)
+    sec = f'<!--foot-sim:{_e(sim.get("generated_at", ""))}|r5-->' + build_foot_sim_section(sim)
     v = sim.get("generated_at", "")
     return f'<div id="eb-foot-wrap" data-v="{_e(v)}">{sec}</div>' + LOADER, sec
 

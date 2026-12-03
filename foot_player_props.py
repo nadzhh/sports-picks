@@ -207,7 +207,9 @@ def scan(now=None):
             simp = next((p for p in info.get("players") or [] if same(p.get("name"), pl["name"])), None)
             row = {"name": pl["name"], "side": pl["side"], "team": teams.get(pl["side"]), "pos": pl["pos"], **odds}
             if "goal" in odds and simp and simp.get("p_goal") is not None:
-                row["p_goal"] = round(float(simp["p_goal"]), 4)
+                # 03/12 : recale sur les vrais buteurs (la simulation brute surestimait : 51 % annonces -> 39 % reels)
+                import foot_scorer_calib as FSC
+                row["p_goal"] = round(FSC.cal(float(simp["p_goal"])), 4); row["p_goal_brut"] = round(float(simp["p_goal"]), 4)
             if "ast" in odds:
                 gexp = (g or {}).get("goals") or [1.45, 1.45]
                 row["p_ast"] = round(p_assist(pl, _season(aid, slug, cache), gexp[0 if pl["side"] == "home" else 1],

@@ -115,7 +115,8 @@ def foot(mid):
         for pl in info.get("players") or []:
             pid = next((i for i, n in names.items() if n == pl["name"]), None)
             if pid is None or pid not in on_pitch: continue
-            lam_i = -math.log(max(1 - pl["p_goal"], 1e-6)) * (lam[side] / (team_pre * rem) if rem else 0) * rem
+            import foot_scorer_calib as FSC   # 03/12 : p_goal recale sur les vrais buteurs
+            lam_i = -math.log(max(1 - FSC.cal(pl["p_goal"]), 1e-6)) * (lam[side] / (team_pre * rem) if rem else 0) * rem
             b = by_player.get(pid, [0, 0, 0])
             sc_lines.append((1 - math.exp(-lam_i), f"{pl['name']} ({hn if side == 1 else an}) : marque encore {_pc(1 - math.exp(-lam_i))}"
                              f" · déjà {b[2]} but(s), {b[0]} tir(s), {b[1]} cadré(s)"))
