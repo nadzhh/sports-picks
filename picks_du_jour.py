@@ -341,7 +341,13 @@ def strength(x):
         if a:
             pro, contre, resume = a
             obj = resume.split("Objection principale : ", 1)[1] if "Objection principale : " in resume else ""
-            _ARG[key] = {"pro": len(pro), "contre": len(contre), "top": pro[:3], "obj": obj}
+            # 03/12/2026 : le face-a-face reste affiche mais ne compte plus comme un fait (mesure, 17 117 matchs sur 2
+            # saisons : poids ~5 % de son ecart a la moyenne, aucun gain hors echantillon ; voir nba_props_edge.volume)
+            kp, kc = getattr(NA, "LAST_KINDS", ([], []))
+            n_pro = len(pro) - (kp.count("h2h") if len(kp) == len(pro) else 0)
+            n_con = len(contre) - (kc.count("h2h") if len(kc) == len(contre) else 0)
+            top = [t for t, k in zip(pro, kp) if k != "h2h"] if len(kp) == len(pro) else pro
+            _ARG[key] = {"pro": n_pro, "contre": n_con, "top": top[:3], "obj": obj}
         else:
             _ARG[key] = None
     return _ARG[key]

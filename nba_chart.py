@@ -109,6 +109,7 @@ CSS = """<style>
 .pc-tip{min-height:18px;margin:6px 0 2px;color:var(--mu,#94a3b8);font-size:11.5px}
 .pc-tip b{color:var(--tx,#e2e8f0)}
 .pc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px;margin-top:6px}
+.pc-tiles .pc-weak{opacity:.45}
 .pc-tiles div{border:1px solid var(--line,#1e293b);border-radius:8px;text-align:center;padding:4px 2px}
 .pc-tiles small{display:block;color:var(--mu,#94a3b8);font-size:10.5px}.pc-tiles b{font-size:13px}.pc-tiles span{display:block;font-size:10.5px}
 .pc-leg{display:flex;gap:12px;color:var(--mu,#94a3b8);font-size:10.5px;margin-top:4px}
@@ -158,12 +159,12 @@ function render(el){
   h+='<div class="pc-min"><svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline points="'+pts.join(' ')+'" fill="none" stroke="#60a5fa" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span class="pc-mlab">min</span></div>';
   h+='<div class="pc-x">'+xs+'</div>';
   h+='<div class="pc-tip">Survole ou touche une barre : score, date, minutes et '+e(def(S.stat)[1].toLowerCase())+' du match.</div>';
-  function tile(lab,L){var n=L.length,k=L.filter(function(g){return win(val(g,S.stat));}).length,p=n?Math.round(100*k/n):0;
-    return '<div><small>'+lab+'</small><b class="'+(n&&p>=50?'pc-ok':'pc-ko')+'">'+k+'/'+n+'</b><span class="'+(n&&p>=50?'pc-ok':'pc-ko')+'">'+(n?p+' %':'–')+'</span></div>';}
+  function tile(lab,L,weak){var n=L.length,k=L.filter(function(g){return win(val(g,S.stat));}).length,p=n?Math.round(100*k/n):0;
+    return '<div'+(weak?' class="pc-weak" title="Face-à-face : mesuré sur 2 saisons, il n’apporte presque rien au-delà de la moyenne"':'')+'><small>'+lab+'</small><b class="'+(n&&p>=50?'pc-ok':'pc-ko')+'">'+k+'/'+n+'</b><span class="'+(n&&p>=50?'pc-ok':'pc-ko')+'">'+(n?p+' %':'–')+'</span></div>';}
   var m5=all.slice(0,5).map(function(g){return g[4];}),m20=all.slice(0,20).map(function(g){return g[4];});
   var a5=m5.length?m5.reduce(function(a,b){return a+b;},0)/m5.length:0,a20=m20.length?m20.reduce(function(a,b){return a+b;},0)/m20.length:0;
   h+='<div class="pc-tiles">'+tile('L5',all.slice(0,5))+tile('L10',all.slice(0,10))+tile('L15',all.slice(0,15))+tile('L20',all.slice(0,20))
-    +tile('Saison',all.filter(function(g){return g[14]===J.season;}))+tile('H2H '+e(J.opp),J.g.filter(function(g){return g[1]===J.opp;}))
+    +tile('Saison',all.filter(function(g){return g[14]===J.season;}))+tile('H2H '+e(J.opp),J.g.filter(function(g){return g[1]===J.opp;}),1)
     +'<div><small>Min L5</small><b>'+fr(a5,0)+'</b><span style="color:var(--mu,#94a3b8)">'+(a5-a20>=0?'+':'−')+fr(Math.abs(a5-a20),1)+' vs L20</span></div></div>';
   h+='<div class="pc-leg"><span><i></i>ligne</span><span><i class="m"></i>minutes jouées</span><span>barre verte = pari gagnant</span></div>';
   el.innerHTML=h; el.setAttribute('data-r','1'); el._G=G; el._win=win;

@@ -107,7 +107,7 @@ def _pick_row(x, sims, nba):
             f'<span class="eb-dim">{_e(x["book"])}</span>'
             + (f' <span class="eb-dim">· ≈ {_fr(fr)} en France</span>' if (fr := PJ.fr_est(x)) else "") + '</div>'
             f'<div class="td-l3">gagné {_pc(x["p"])} <span class="eb-dim">({ref})</span> · {ev}{_stake(x)}</div>'
-            + (f'<details class="eb-det pk-dd"><summary>📊 Analyse du pari (graphe L10 · saison · H2H · L5 · L10 · L20)</summary>'
+            + (f'<details class="eb-det pk-dd"><summary>📊 Analyse du pari (graphe L10 · volume · saison · L5 · L10 · L20)</summary>'
                f'{det}</details>' if (det := _detail(x, sims, nba)[0]) else "") + '</div>')
 
 

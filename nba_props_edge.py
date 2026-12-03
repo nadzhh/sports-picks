@@ -69,6 +69,42 @@ def game_logs(years):
     return logs
 
 
+VOL_STATS = {"PTS": ("MIN", "FGA", "FTA"), "PR": ("MIN", "FGA"), "PA": ("MIN", "FGA"), "PRA": ("MIN", "FGA"),
+             "3PM": ("MIN", "3PA"), "REB": ("MIN",), "AST": ("MIN",), "RA": ("MIN",)}
+VOL_LAB = {"MIN": "Minutes", "FGA": "Tirs tentés", "FTA": "Lancers francs tentés", "3PA": "Tirs à 3 pts tentés"}
+
+
+def volume(log, stat, season):
+    """Volume du joueur (Wilson, 03/12/2026, d'apres le tableau RotoBot « Which NBA betting stats actually matter? »).
+    Mesure sur notre base (box scores 2025-26, 394 joueurs, 1re moitie de saison -> 2e) : minutes, tirs et 3 pts
+    tentes se repetent (0,85 a 0,91) et predisent le resultat (0,77 a 0,89) ; les % d'adresse (0,11 a 0,28), le
+    domicile / exterieur (0,06) et le back-to-back (-0,07) presque pas. Au match suivant (17 117 cas, 2 saisons), la forme
+    L5 compte pour ~30 % de son ecart a la moyenne (minutes : 46 %) et le face-a-face pour ~5 %, sans gain hors
+    echantillon. -> [(libelle, moyenne saison, moyenne L5)] + tendance des minutes."""
+    cur = [r for _, _, r, y in log if y == season]
+    if len(cur) < 5: cur = [r for _, _, r, _ in log[:20]]
+    l5 = [r for _, _, r, _ in log[:5]]
+    if len(cur) < 5 or len(l5) < 3: return None
+    rows = [(VOL_LAB[k], statistics.mean(r.get(k, 0) or 0 for r in cur), statistics.mean(r.get(k, 0) or 0 for r in l5))
+            for k in VOL_STATS.get(stat, ("MIN",))]
+    dm = rows[0][2] - rows[0][1]
+    return {"rows": rows, "trend": 1 if dm >= 3 else -1 if dm <= -3 else 0, "n": len(cur)}
+
+
+def _vol_html(v):
+    if not v: return ""
+    arrow = lambda a, b: ("↑", "eb-acc") if b - a >= max(1.0, 0.1 * a) else ("↓", "eb-neg") if a - b >= max(1.0, 0.1 * a) else ("=", "eb-dim")
+    rows = "".join(f'<div class="pe-vr"><span>{lab}</span><b>{_fr(a, 1)}</b><b>{_fr(b, 1)}</b>'
+                   f'<i class="{arrow(a, b)[1]}">{arrow(a, b)[0]}</i></div>' for lab, a, b in v["rows"])
+    verdict = ("⬆️ Temps de jeu en hausse sur 5 matchs : son rôle grandit, la forme récente compte plus que d’habitude."
+               if v["trend"] > 0 else
+               "⬇️ Temps de jeu en baisse sur 5 matchs : rôle réduit, méfiance sur un « plus »." if v["trend"] < 0 else
+               "Rôle stable : sa moyenne de saison reste le meilleur repère.")
+    return (f'<div class="pe-vol"><div class="pe-vh"><b>Volume</b><span>saison ({v["n"]} m.)</span><span>5 derniers</span><span></span></div>'
+            f'{rows}<p class="pe-vn">{verdict} <span class="eb-dim">Mesuré sur 2 saisons : le volume (minutes, tirs) se '
+            f'répète d’un match à l’autre ; l’adresse, le face-à-face et domicile / extérieur presque pas.</span></p></div>')
+
+
 def _h2h_all(h, pid, stat, line, over, opp, season):
     """Remplace le H2H de history() (2 saisons) par celui de toutes les saisons en base (nba_argument.h2h, 16/11/2026).
     Affichage seulement : appele apres les filtres de selection."""
@@ -182,7 +218,8 @@ def card_for(gid, pid, stat, line, over):
          "id": str(pid), "name": pr["name"], "stat": stat, "line": pr["line"], "over": over, "p_mkt": round(pm, 4),
          "p_sim": round(ps, 4), "p": round(p_, 4), "fair": round(1 / p_, 2), "take": round((1 + edge) / p_, 2),
          "am_novig": _am(pm), "dk": pr["over"] if over else pr["under"], "derived": pr.get("derived"),
-         "hist": _h2h_all(history(log, stat, pr["line"], over, opp, season), pid, stat, pr["line"], over, opp, season)}
+         "hist": _h2h_all(history(log, stat, pr["line"], over, opp, season), pid, stat, pr["line"], over, opp, season),
+         "vol": volume(log, stat, season)}
     link = ""
     if stat in ANALYSE_KEY:
         # nom passe en JSON (guillemets doubles) puis echappe pour l'attribut HTML : « De'Anthony » reste valide
@@ -349,7 +386,7 @@ def card_html(x, link="", wide=False):
     bars = "".join(
         f'<div class="pe-b {"ok" if (v > line) == x["over"] else "ko"}" title="{_e(d)} · {_e(o)} · {v:g}"><em>{v:g}</em>'
         f'<i style="height:{100 * v / top:.1f}%"></i><small>{_e(o)}</small></div>' for d, o, v in h["bars"])
-    chip = lambda lab, k: (f'<div class="pe-c"><small>{lab}</small><b>{h[k][0]}/{h[k][1]}</b>'
+    chip = lambda lab, k, cls="", tip="": (f'<div class="pe-c{cls}"' + (f' title="{tip}"' if tip else "") + f'><small>{lab}</small><b>{h[k][0]}/{h[k][1]}</b>'
                            f'<span>{round(100 * h[k][0] / h[k][1]) if h[k][1] else 0} %</span></div>')
     stat = SHORT.get(x["stat"], LABEL[x["stat"]])
     mine = (f'<div class="pe-mine" data-p="{x["p"]:.4f}"><input type="text" inputmode="decimal" autocomplete="off" '
@@ -365,8 +402,10 @@ def card_html(x, link="", wide=False):
             f'<div class="pe-plot"><div class="pe-ln" style="bottom:{100 * line / top:.1f}%"><span>{line:g}</span></div>{bars}</div>'
             + (f'<div class="pe-ax"><span>◀ plus ancien · {_dm(h["bars"][0][0])}</span>'
                f'<span>{_dm(h["bars"][-1][0])} · plus récent ▶</span></div>' if h["bars"] else '') +
-            f'<div class="pe-chips">{chip("Saison", "season")}{chip("H2H", "h2h")}{chip("L5", "l5")}{chip("L10", "l10")}{chip("L20", "l20")}</div>'
+            f'<div class="pe-chips">{chip("Saison", "season")}{chip("L5", "l5")}{chip("L10", "l10")}{chip("L20", "l20")}'
+            + chip("H2H", "h2h", " pe-weak", "Face-à-face : mesuré, il n’apporte presque rien au-delà de la moyenne") + '</div>'
             f'<div class="pe-ft"><span>Moyenne L10 <b>{_fr(h["avg"], 1)}</b></span><span>Médiane L10 <b>{h["med"]:g}</b></span></div>'))
+            + _vol_html(x.get("vol"))
             # ecart net moyenne / mediane (16/11/2026) : un match extreme tire la moyenne, la mediane est plus parlante
             + (f'<p class="pe-why" style="color:var(--warn)">⚠️ Moyenne et médiane s’écartent : un match '
                f'{"très haut" if h["avg"] > h["med"] else "très bas"} tire la moyenne, fie-toi plutôt à la médiane.</p>'
@@ -424,6 +463,12 @@ CSS = """<style>
 .pe-ax{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--mu);margin-top:18px}
 .pe-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
 .pe-c{background:var(--chip);border-radius:8px;padding:5px 2px;text-align:center;display:flex;flex-direction:column}
+.pe-c.pe-weak{opacity:.5}
+.pe-vol{margin:10px 0 4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.pe-vh,.pe-vr{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr 22px;gap:6px;align-items:baseline;font-size:13px}
+.pe-vh{font-size:11.5px;color:var(--mu)}.pe-vh b{color:var(--tx);font-size:13px}
+.pe-vr{padding:3px 0;border-top:1px solid var(--line)}.pe-vr b{font:600 13px var(--mono)}.pe-vr i{font-style:normal;font-weight:800;text-align:center}
+.pe-vn{font-size:12.5px;margin:6px 0 0;line-height:1.45}
 .pe-c small{font:10px var(--mono);color:var(--mu)} .pe-c b{font-size:13px} .pe-c span{font:10.5px var(--mono);color:var(--acc)}
 .pe-ft{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mu);margin-top:8px}
 .pe-why{font-size:12.5px;line-height:1.5;margin:8px 0 0;color:var(--tx)}
