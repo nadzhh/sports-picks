@@ -31,7 +31,11 @@ def card(daily, unit="u", title="Calendrier", sub="", note="", today=None, src="
     daily = {d: v for d, v in daily.items() if v and v[1]}
     if not daily: return ""
     today = today or date.today().isoformat()
-    months = sorted({d[:7] for d in daily})
+    # du 1er mois avec un pari jusqu'au mois en cours, meme vide (Wilson, 03/12/2026 : « je ne peux pas changer de mois »)
+    months, (y0, m0) = [], map(int, min(daily)[:7].split("-"))
+    last = max(max(daily)[:7], today[:7])
+    while f"{y0}-{m0:02d}" <= last:
+        months.append(f"{y0}-{m0:02d}"); y0, m0 = (y0 + 1, 1) if m0 == 12 else (y0, m0 + 1)
     out = ""
     for k, ym in enumerate(months):
         y, m = int(ym[:4]), int(ym[5:])
@@ -57,8 +61,8 @@ def card(daily, unit="u", title="Calendrier", sub="", note="", today=None, src="
                 f'<span class="cal-t">{MOIS[m - 1].capitalize()} {y}</span>'
                 f'<button class="cal-nav" onclick="{NAV.format(d=1)}"{" disabled" if last else ""} aria-label="Mois suivant">›</button>'
                 f'<span class="cal-tot {"eb-acc" if tot >= 0 else "eb-neg"}">{_fmt(tot, unit)}</span></div>'
-                f'<div class="cal-sub">{wins} jour{"s" if wins > 1 else ""} gagnant{"s" if wins > 1 else ""} · {losses} perdant'
-                f'{"s" if losses > 1 else ""}</div>'
+                + (f'<div class="cal-sub">{wins} jour{"s" if wins > 1 else ""} gagnant{"s" if wins > 1 else ""} · {losses} perdant'
+                   f'{"s" if losses > 1 else ""}</div>' if dw else '<div class="cal-sub">aucun pari réglé ce mois-ci</div>') +
                 '<div class="cal-g">' + "".join(f'<i class="cal-h">{j}</i>' for j in JOURS) + cells + '</div></div>')
     data = (f' data-src="{src}" data-unit="{escape(unit)}" data-daily="'
             + escape(json.dumps({d: [round(v[0], 2), v[1]] for d, v in sorted(daily.items())}, separators=(",", ":")))

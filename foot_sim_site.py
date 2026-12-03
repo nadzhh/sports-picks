@@ -871,7 +871,7 @@ def build_foot_sim_page():
     la section NBA : la veille publie foot_sim.html seul, la page prend la version la plus recente)."""
     sim = load_sim() or {}
     # |rN : a augmenter quand l'affichage change sans nouvelle simulation (sinon la copie d'index.html reste affichee)
-    sec = f'<!--foot-sim:{_e(sim.get("generated_at", ""))}|r3-->' + build_foot_sim_section(sim)
+    sec = f'<!--foot-sim:{_e(sim.get("generated_at", ""))}|r4-->' + build_foot_sim_section(sim)
     v = sim.get("generated_at", "")
     return f'<div id="eb-foot-wrap" data-v="{_e(v)}">{sec}</div>' + LOADER, sec
 

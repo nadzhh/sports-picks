@@ -179,7 +179,9 @@ HTML = r"""
     var days = Object.keys(daily).filter(function(d){ return daily[d] && daily[d][1]; }).sort();
     if(!days.length) return '<div class="eb-card"><div class="eb-empty">Pas encore de pari réglé.</div></div>';
     var today = iso(new Date()), months = [];
-    days.forEach(function(d){ if(months.indexOf(d.slice(0, 7)) < 0) months.push(d.slice(0, 7)); });
+    // du 1er mois avec un pari jusqu'au mois en cours, meme vide
+    var cy = +days[0].slice(0, 4), cm = +days[0].slice(5, 7), lastM = days[days.length - 1].slice(0, 7) > today.slice(0, 7) ? days[days.length - 1].slice(0, 7) : today.slice(0, 7);
+    while(cy + '-' + ('0' + cm).slice(-2) <= lastM){ months.push(cy + '-' + ('0' + cm).slice(-2)); if(cm === 12){ cy++; cm = 1; } else cm++; }
     var out = '';
     months.forEach(function(ym, k){
       var y = +ym.slice(0, 4), m = +ym.slice(5), first = new Date(y, m - 1, 1), nd = new Date(y, m, 0).getDate();
@@ -200,7 +202,7 @@ HTML = r"""
         + '<span class="cal-t">' + MOIS[m - 1].charAt(0).toUpperCase() + MOIS[m - 1].slice(1) + ' ' + y + '</span>'
         + '<button class="cal-nav" onclick="' + CNAV.replace('+D;', '+1;') + '"' + (last ? ' disabled' : '') + ' aria-label="Mois suivant">›</button>'
         + '<span class="cal-tot ' + (tot >= 0 ? 'eb-acc' : 'eb-neg') + '">' + fmt(tot, unit) + '</span></div>'
-        + '<div class="cal-sub">' + pl(w, 'jour') + ' gagnant' + (w > 1 ? 's' : '') + ' · ' + l + ' perdant' + (l > 1 ? 's' : '') + '</div>'
+        + '<div class="cal-sub">' + (dm.length ? pl(w, 'jour') + ' gagnant' + (w > 1 ? 's' : '') + ' · ' + l + ' perdant' + (l > 1 ? 's' : '') : 'aucun pari réglé ce mois-ci') + '</div>'
         + '<div class="cal-g">' + JOURS.map(function(j){ return '<i class="cal-h">' + j + '</i>'; }).join('') + cells + '</div></div>';
     });
     return '<div class="eb-card cal"><h3 class="eb-h">' + title + (sub ? ' <small>' + sub + '</small>' : '') + '</h3>'
