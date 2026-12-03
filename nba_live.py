@@ -38,7 +38,8 @@ PUBLISHED = [FRAGMENT, R.OUT_PATH, str(R.PICKS_PATH), "data/nba_sim_history.json
              FS.FRAGMENT, str(FR.OUT_PATH), str(FB.HIST_PATH), str(EV.PATH), DIGEST_PATH, "data/telegram_picks.json",
              "data/foot_competitions.json", "data/strategy_lab.json", ST.FRAGMENT, "data/boosts.json", "data/props_edge.json", "data/sentinel.json",
              "data/espn_foot_odds.json", "data/foot_scorer_odds.json", "data/props_edge_track.json", "data/nba_results.json",
-             "data/foot_bankroll.json", "foot_bankroll.html", "data/espn_foot_props.json", "data/foot_live_alerts.json"]
+             "data/foot_bankroll.json", "foot_bankroll.html", "data/espn_foot_props.json", "data/foot_live_alerts.json",
+             "data/nba_live_odds.json"]
 LAZY_DIRS = ["data/replays", "lazy/simana"]   # dossiers publies en entier (lazy/simana : Basket > Analyse simu, 18/11/2026)
 # Foot (Top 5 + coupes d'Europe) : base mise a jour par tranches (premiere constitution en plusieurs
 # passages), simulation toutes les 30 min, a chaque cycle quand un match approche (composition officielle)
@@ -223,6 +224,11 @@ class Live:
         fbank = self.foot_bankroll()
         ev = " ; ".join(x for x in (ev, fbank, self.boosts(), self.digest(), self.lab(), self.improve_kick(), self.sentinel()) if x)
         self.health()
+        try:   # cotes live ESPN des matchs en cours, collectees pour mesure (nba_live_odds, 03/12/2026)
+            import nba_live_odds
+            nba_live_odds.collect(now)   # pas de publication dediee : le fichier part avec les suivantes
+        except Exception as e:
+            print(f"  [!] cotes live : {type(e).__name__}: {e}")
         if (foot or ev) and not (changed or bank) and self.push:
             publish("Foot live : " + " ; ".join(x for x in (foot, ev) if x))
         if (changed or bank) and self.push:
