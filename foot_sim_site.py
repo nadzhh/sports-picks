@@ -782,7 +782,7 @@ def _history_view():
     try:   # calendrier jour par jour des picks foot envoyes (Wilson, 01/12/2026)
         import calendar_view as CV
         cal = CV.card(CV.picks_daily("foot"), "u", "Picks du jour, jour par jour",
-                      "les picks envoyés (onglet Picks, Telegram) · 1 u par pick à la cote prise")
+                      "les picks envoyés (onglet Picks, Telegram) · 1 u par pick à la cote prise", src="picks-foot")
     except Exception as e:
         print(f"  [!] calendrier picks foot : {type(e).__name__}: {e}")
         cal = ""
@@ -869,7 +869,7 @@ def build_foot_sim_page():
     la section NBA : la veille publie foot_sim.html seul, la page prend la version la plus recente)."""
     sim = load_sim() or {}
     # |rN : a augmenter quand l'affichage change sans nouvelle simulation (sinon la copie d'index.html reste affichee)
-    sec = f'<!--foot-sim:{_e(sim.get("generated_at", ""))}|r2-->' + build_foot_sim_section(sim)
+    sec = f'<!--foot-sim:{_e(sim.get("generated_at", ""))}|r3-->' + build_foot_sim_section(sim)
     v = sim.get("generated_at", "")
     return f'<div id="eb-foot-wrap" data-v="{_e(v)}">{sec}</div>' + LOADER, sec
 

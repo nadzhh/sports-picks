@@ -7189,6 +7189,7 @@ function _setMainBtnActive(tab){{
 // ── Navigation : menus Foot / Basket / Tennis / Bankroll IA et leurs sous-menus ──
 // Simulation, Picks et Historique de Foot et Basket sont des vues de la meme section (mise a jour en
 // direct par la veille : foot_sim.html / nba_sim.html).
+// 03/12/2026 : remplace dans la page par site_nav.py (4 menus par usage) ; garde pour retour arriere.
 var SP_NAV = {{
   today:  [['today','Aujourd’hui'],['bot','🤖 Bot de nuit']],
   foot:   [['footsim','Simulation'],['footanalyse','Analyse'],['footpicks','Picks'],['footbank','Bankroll IA'],['foothist2','Historique']],
@@ -12003,6 +12004,11 @@ def main():
         html = site_chat.inject(html)
     except Exception as e:
         print(f"⚠️  Chat non ajoute ({e})")
+    try:   # navigation par usage (4 menus, 03/12/2026) — retirer ce bloc pour revenir aux menus Foot / Basket
+        import site_nav
+        html = site_nav.inject(html)
+    except Exception as e:
+        print(f"⚠️  Navigation v2 non ajoutee ({e})")
     try:   # recherche globale (bouton 🔍 du menu, raccourci « / ») — site_search.py, 16/11/2026
         import site_search
         html = site_search.inject(html)

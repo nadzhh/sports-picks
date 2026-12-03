@@ -26,7 +26,7 @@ except Exception:
 
 SIM_PATH = "data/nba_sim.json"
 FRAGMENT = "nba_sim.html"
-SECTION_REV = "r5"   # a augmenter quand le code de la section change sans nouvelle simulation (r2 : match le plus probable face aux lignes, 18/11/2026)
+SECTION_REV = "r6"   # r6 : calendrier avec data-daily (03/12/2026) ; a augmenter quand le code de la section change sans nouvelle simulation (r2 : match le plus probable face aux lignes, 18/11/2026)
 JOURS = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."]
 STAT_LABELS = {"PTS": "Points", "REB": "Rebonds", "AST": "Passes", "3PM": "Paniers à 3 pts", "PRA": "Pts + Reb + Pas",
                "PR": "Pts + Reb", "PA": "Pts + Pas", "RA": "Reb + Pas", "STL": "Interceptions", "BLK": "Contres"}
@@ -1245,7 +1245,7 @@ def _picks_calendar():
         import calendar_view as CV
         return CV.card(CV.picks_daily("nba"), "u", "Picks du soir, jour par jour",
                        "les picks envoyés (onglet Picks, Telegram) · 1 u par pick à la cote prise",
-                       "Date de la soirée américaine (les matchs finissent dans la nuit, heure de Paris).")
+                       "Date de la soirée américaine (les matchs finissent dans la nuit, heure de Paris).", src="picks-nba")
     except Exception as e:
         print(f"  [!] calendrier picks NBA : {type(e).__name__}: {e}")
         return ""

@@ -6,6 +6,7 @@ du mois en haut. Sert aux Bankroll IA (en euros) et aux historiques des picks (e
 Pas de script global : les flèches portent leur propre code (les fragments rechargés par innerHTML n'exécutent pas les
 <script>), et pas de style= en ligne (optimize_html les fige en classes dans index.html).
 """
+import json
 from datetime import date, datetime, timedelta
 from html import escape
 
@@ -23,8 +24,10 @@ def _fmt(v, unit, short=False):
     return (f"{v:+.1f}" if short else f"{v:+.2f}").replace(".", ",").replace("-", "−") + " u"
 
 
-def card(daily, unit="u", title="Calendrier", sub="", note="", today=None):
-    """daily : {"AAAA-MM-JJ": (gain, nombre de paris)} ; renvoie une carte HTML (vide si aucune donnee)."""
+def card(daily, unit="u", title="Calendrier", sub="", note="", today=None, src=""):
+    """daily : {"AAAA-MM-JJ": (gain, nombre de paris)} ; renvoie une carte HTML (vide si aucune donnee).
+    src (« bank-foot », « bank-nba », « picks-foot », « picks-nba ») : les donnees sont aussi posees en data-daily pour
+    le bandeau « Hier » et les vues « Les 2 » du site (site_nav.py, 03/12/2026)."""
     daily = {d: v for d, v in daily.items() if v and v[1]}
     if not daily: return ""
     today = today or date.today().isoformat()
@@ -57,7 +60,10 @@ def card(daily, unit="u", title="Calendrier", sub="", note="", today=None):
                 f'<div class="cal-sub">{wins} jour{"s" if wins > 1 else ""} gagnant{"s" if wins > 1 else ""} · {losses} perdant'
                 f'{"s" if losses > 1 else ""}</div>'
                 '<div class="cal-g">' + "".join(f'<i class="cal-h">{j}</i>' for j in JOURS) + cells + '</div></div>')
-    return (f'<div class="eb-card cal"><h3 class="eb-h">{title}' + (f' <small>{sub}</small>' if sub else "") + '</h3>'
+    data = (f' data-src="{src}" data-unit="{escape(unit)}" data-daily="'
+            + escape(json.dumps({d: [round(v[0], 2), v[1]] for d, v in sorted(daily.items())}, separators=(",", ":")))
+            + '"') if src else ""
+    return (f'<div class="eb-card cal"{data}><h3 class="eb-h">{title}' + (f' <small>{sub}</small>' if sub else "") + '</h3>'
             f'<div class="cal-wrap"><div class="cal-ms">{out}</div>{_side(daily, unit, today)}</div>'
             + (f'<p class="eb-note">{note}</p>' if note else "") + CSS + '</div>')
 

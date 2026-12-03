@@ -93,11 +93,12 @@ def _choices(state):
             'paris de chaque côté.</p></div>')
 
 
-def _calendar(state):
+def _calendar(state, sp="foot"):
     """Calendrier du bilan jour par jour (Wilson, 01/12/2026), en euros, paris des defis."""
     try:
         import calendar_view as CV
-        return CV.card(CV.bank_daily(state), "€", "Jour par jour", "gain ou perte des paris réglés, par jour de match")
+        return CV.card(CV.bank_daily(state), "€", "Jour par jour", "gain ou perte des paris réglés, par jour de match",
+                       src=f"bank-{sp}")
     except Exception as e:
         print(f"  [!] calendrier bankroll : {type(e).__name__}: {e}")
         return ""
@@ -216,7 +217,7 @@ def build_section(state=None, sp="foot", extra=""):
             f'<div class="eb-card"><div class="eb-meta">{title}</div>'
             f'<h3 class="eb-h eb-bil-t">Défi : x2 en {F.DAYS} jours</h3>{_gauge(state, ch)}'
             f'<div class="eb-stats">{stats}</div>{BS._curve(curve_state)}</div>'
-            + _calendar(state) +
+            + _calendar(state, sp) +
             '<div class="eb-card"><h3 class="eb-h">Paris en cours</h3>'
             + (f'<div class="eb-scroll"><table class="eb-tbl eb-cards">{head}<th>Gain possible</th></tr>{o_rows}</table></div>' if o_rows
                else '<div class="eb-empty">Aucun pari en cours : ' + ("je choisis chaque jour de match à partir de 9 h."
