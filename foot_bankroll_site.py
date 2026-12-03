@@ -9,6 +9,7 @@ import math
 import os
 from datetime import datetime, timezone
 
+import bank_charts as BC
 import foot_bankroll as F
 import nba_bankroll_site as BS
 
@@ -217,7 +218,7 @@ def build_section(state=None, sp="foot", extra=""):
             f'<div class="eb-card"><div class="eb-meta">{title}</div>'
             f'<h3 class="eb-h eb-bil-t">Défi : x2 en {F.DAYS} jours</h3>{_gauge(state, ch)}'
             f'<div class="eb-stats">{stats}</div>{BS._curve(curve_state)}</div>'
-            + _calendar(state, sp) +
+            + BC.card(bets) + _calendar(state, sp) +
             '<div class="eb-card"><h3 class="eb-h">Paris en cours</h3>'
             + (f'<div class="eb-scroll"><table class="eb-tbl eb-cards">{head}<th>Gain possible</th></tr>{o_rows}</table></div>' if o_rows
                else '<div class="eb-empty">Aucun pari en cours : ' + ("je choisis chaque jour de match à partir de 9 h."
@@ -232,7 +233,7 @@ def build_section(state=None, sp="foot", extra=""):
             + _choices(state) + _history(state) + (_live_card() if sp == "foot" else "") + extra
             + '<div class="eb-card"><h3 class="eb-h">Comment je gère</h3><ul class="eb-why-l">'
             + "".join(f"<li>{r}</li>" for r in rules) + '</ul></div>'
-            '</div>' + CSS + '<!--eb:end-->')
+            '</div>' + CSS + BC.CSS + '<!--eb:end-->')
     # version = date de l'etat | empreinte du contenu (30/11/2026) : un changement d'affichage sans nouveau pari remplace
     # aussi la copie de secours d'index.html (avant : meme date -> l'ancienne copie restait affichee)
     return f'<!--{tag}:{_e(state.get("updated", ""))}|{hashlib.md5(body.encode()).hexdigest()[:8]}-->' + body
