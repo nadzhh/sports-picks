@@ -18,7 +18,7 @@ Securite :
     python chat_bot.py --once                        # un passage (test)
 """
 import argparse, json, os, shutil, subprocess, sys, time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -30,7 +30,8 @@ SYSTEM_FILE = Path("chat/system.md")
 POLL_S = 6                 # attente entre deux lectures de Firestore
 PULL_EVERY_S = 300         # depot remis a jour (donnees publiees par la veille et le cron)
 CLAUDE_TIMEOUT_S = 300
-HISTORY = 16               # messages precedents donnes a Claude
+HISTORY = 16               # messages precedents donnes a Claude (de la session en cours seulement)
+SESSION_GAP = timedelta(hours=1)   # au-dela : nouvelle session, sans l'historique (03/12/2026)
 MAX_PER_HOUR = 30          # garde-fou sur l'abonnement
 CONTINUE_FLAG = Path(".chat_continue")
 # Lecture seule, sans Bash : Claude Code autorise d'office certaines commandes « sans risque » (echo...),
@@ -309,6 +310,17 @@ def handle(fire, uid, msg, recent):
     # questions posees avant celle-ci, et toutes les reponses deja ecrites (meme apres, si deux messages se suivent)
     hist = [h for h in hist[cut + 1:] if h.get("role") == "assistant"
             or (h.get("role") == "user" and (h.get("at") or "") < (msg.get("at") or "~"))]
+    # 03/12/2026 (Wilson : « pas besoin de contexte, tout est dans le prompt de base ») : une session = des echanges
+    # rapproches ; tout message de plus de SESSION_GAP avant celui-ci est d'une session precedente -> ignore.
+    def _ts(x):
+        try: return datetime.fromisoformat(str(x.get("at")).replace("Z", "+00:00"))
+        except Exception: return None
+    keep, cur = [], _ts(msg) or datetime.now(timezone.utc)
+    for h in reversed(hist):                       # on remonte tant que les echanges se suivent a moins d'1 h
+        t = _ts(h)
+        if t and cur - t > SESSION_GAP: break
+        keep.append(h); cur = t or cur
+    hist = keep[::-1]
     try:
         import chat_context
         dossier = chat_context.dossier(msg.get("ctx"))   # bouton « Analyse approfondie »

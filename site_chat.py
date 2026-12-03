@@ -53,6 +53,13 @@ HTML = r"""
 #sp-chat textarea:focus{border-color:var(--acc,#95e04a)}
 #sp-chat .send{width:46px;border:0;border-radius:12px;background:var(--acc,#95e04a);color:var(--acc-ink,#0b1208);font-size:19px;cursor:pointer}
 #sp-chat .send:disabled{opacity:.4}
+#sp-chat .paste{width:46px;border:1px solid var(--line2,#2a352c);border-radius:12px;background:var(--chip,#1a221c);
+  color:var(--tx,#eef3ef);font-size:18px;cursor:pointer}
+#sp-chat .m .cp{display:block;margin-top:6px;background:none;border:0;padding:0;font:11.5px var(--mono,monospace);
+  color:var(--mu,#9aa89e);cursor:pointer}
+#sp-chat .m .cp:hover{color:var(--acc,#95e04a)}
+#sp-chat .cnt{position:absolute;right:66px;bottom:-2px;font:10.5px var(--mono,monospace);color:var(--mu,#9aa89e)}
+#sp-chat .ch-f{position:relative}
 @media (max-width:720px){
   #sp-chat-fab{right:12px;bottom:calc(140px + env(safe-area-inset-bottom,0px));width:50px;height:50px;font-size:22px}
   #sp-chat{inset:0;width:auto;height:auto;height:100dvh;border-radius:0;border:0}
@@ -67,9 +74,11 @@ HTML = r"""
     <button onclick="spChat.reset()" title="Repartir de zéro">Nouvelle</button><button class="x" onclick="spChat.toggle(false)" aria-label="Fermer">✕</button></div>
   <div class="ch-b" id="sp-chat-b"></div>
   <form class="ch-f" onsubmit="spChat.send();return false">
-    <textarea id="sp-chat-in" rows="1" placeholder="Pose ta question…" maxlength="4000"
+    <button class="paste" type="button" onclick="spChat.paste()" aria-label="Coller" title="Coller le presse-papiers">📋</button>
+    <textarea id="sp-chat-in" rows="1" placeholder="Pose ta question ou colle un texte…" maxlength="20000"
       onkeydown="if(event.key==='Enter'&&!event.shiftKey&&window.innerWidth>720){event.preventDefault();spChat.send();}"
-      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px'"></textarea>
+      oninput="spChat.grow(this)"></textarea>
+    <span class="cnt" id="sp-chat-cnt"></span>
     <button class="send" type="submit" id="sp-chat-go" aria-label="Envoyer">➤</button>
   </form>
 </div>
@@ -120,8 +129,9 @@ window.spChat = (function(){
     }
     cur.forEach(function(d){
       if(d.role === 'user') h.push('<div class="m u">' + esc(d.text || '') + '</div>');
-      else if(d.role === 'assistant') h.push('<div class="m a' + (/^Erreur du relais|^Limite de/.test(d.text || '') ? ' err' : '') + '">' + md(d.text || '')
-        + (d.perf ? '<div class="perf">' + esc(d.perf) + '</div>' : '') + '</div>');
+      else if(d.role === 'assistant') h.push('<div class="m a' + (/^Erreur du relais|^Limite de/.test(d.text || '') ? ' err' : '') + '" data-id="' + esc(d.id || '') + '">' + md(d.text || '')
+        + (d.perf ? '<div class="perf">' + esc(d.perf) + '</div>' : '')
+        + '<button type="button" class="cp" onclick="spChat.copy(this)">📋 Copier la réponse</button></div>');
     });
     var last = cur.filter(function(d){ return d.role === 'user'; }).pop();
     if(last && (last.status === 'pending' || last.status === 'thinking')){
@@ -150,6 +160,20 @@ window.spChat = (function(){
     listen();
   }, 1500);
   setInterval(function(){ if(open) render(); }, 30000);
+  // Nouvelle session = conversation vierge (Wilson, 03/12/2026 : « supprimer l'historique lors d'une nouvelle session,
+  // pas besoin de contexte, tout est dans le prompt de base ») : a la 1re ouverture du chat apres le chargement de la
+  // page, ou avant un envoi apres 1 h sans echange, on pose un marqueur « reset » (les messages restent dans Firestore,
+  // ils ne sont plus ni affiches ni relus par Claude). Jamais pendant qu'une reponse est attendue.
+  var IDLE_MS = 60 * 60 * 1000, fresh = false;
+  function current(){ var cut = -1; docs.forEach(function(d, i){ if(d.role === 'reset') cut = i; }); return docs.slice(cut + 1); }
+  function busy(cur){ var u = cur.filter(function(d){ return d.role === 'user'; }).pop();
+    return u && (u.status === 'pending' || u.status === 'thinking'); }
+  function newSession(force){
+    var cur = current(); if(!uid || !window._fb || !cur.length || busy(cur)) return Promise.resolve();
+    var lastAt = ms(cur[cur.length - 1]);
+    if(!force && Date.now() - lastAt < IDLE_MS) return Promise.resolve();
+    return window._fb.chatSend(uid, {role: 'reset', text: '', status: 'done'}).catch(function(){});
+  }
   return {
     toggle: function(v){
       open = v === undefined ? !open : v;
@@ -158,16 +182,43 @@ window.spChat = (function(){
         document.getElementById('sp-chat-fab').classList.remove('unread');
         seen = docs.filter(function(d){ return d.role === 'assistant'; }).length;
         render(true);
+        if(!fresh && uid && docs.length){ fresh = true; newSession(true); }
         if(window.innerWidth > 720) setTimeout(function(){ document.getElementById('sp-chat-in').focus(); }, 50);
       }
     },
     send: function(){
       var t = document.getElementById('sp-chat-in'), txt = (t.value || '').trim();
       if(!txt || !uid || !window._fb) return;
-      t.value = ''; t.style.height = 'auto'; window._spChatForce = true;
+      t.value = ''; this.grow(t); window._spChatForce = true; fresh = true;
       var ctx = (window._spMain || '') + ' / ' + (window._spSub || '');
-      window._fb.chatSend(uid, {role: 'user', text: txt.slice(0, 4000), status: 'pending', ctx: ctx})
-        .catch(function(e){ alert('Envoi impossible : ' + (e && e.code || e)); t.value = txt; });
+      newSession(false).then(function(){
+        return window._fb.chatSend(uid, {role: 'user', text: txt.slice(0, 20000), status: 'pending', ctx: ctx});
+      }).catch(function(e){
+        alert('Envoi impossible : ' + (e && e.code || e) + (txt.length > 4000 ? ' (texte de ' + txt.length + ' caractères : essaie en 2 fois)' : ''));
+        t.value = txt; spChat.grow(t); });
+    },
+    grow: function(t){
+      t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px';
+      var c = document.getElementById('sp-chat-cnt'); if(c) c.textContent = t.value.length > 1500 ? t.value.length + ' / 20000' : '';
+    },
+    // bouton 📋 : colle le presse-papiers a l'endroit du curseur (Wilson, 03/12/2026 : « pouvoir coller le message »)
+    paste: function(){
+      var t = document.getElementById('sp-chat-in');
+      if(!navigator.clipboard || !navigator.clipboard.readText){ t.focus(); alert('Ton navigateur ne permet pas ce bouton : appuie longuement dans la zone de texte puis « Coller ».'); return; }
+      navigator.clipboard.readText().then(function(x){
+        if(!x) return;
+        var a = t.selectionStart || 0, b = t.selectionEnd || 0;
+        t.value = (t.value.slice(0, a) + x + t.value.slice(b)).slice(0, 20000);
+        t.focus(); t.selectionStart = t.selectionEnd = Math.min(a + x.length, t.value.length); spChat.grow(t);
+      }).catch(function(){ t.focus(); alert('Accès au presse-papiers refusé : appuie longuement dans la zone de texte puis « Coller ».'); });
+    },
+    copy: function(btn){
+      var m = btn.closest('.m'), id = m && m.getAttribute('data-id'), d = docs.filter(function(x){ return x.id === id; })[0];
+      var txt = d ? d.text || '' : (m ? m.innerText.replace(/📋 Copier la réponse\s*$/, '') : '');
+      var done = function(){ btn.textContent = '✓ Copié'; setTimeout(function(){ btn.textContent = '📋 Copier la réponse'; }, 1500); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function(){ alert('Copie refusée par le navigateur.'); });
+      else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+             try { document.execCommand('copy'); done(); } catch(e) {} ta.remove(); }
     },
     ask: function(q){ document.getElementById('sp-chat-in').value = q; this.send(); },
     reset: function(){ if(uid && window._fb) window._fb.chatSend(uid, {role: 'reset', text: '', status: 'done'}); }
