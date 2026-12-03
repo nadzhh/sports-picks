@@ -1,0 +1,42 @@
+name: Post Telegram (image)
+
+# Envoie les posts ajoutes dans tg_post/ (image + legende, voir tg_post.py) au canal indique. Ne renvoie jamais un post
+# deja publie : seuls les .json AJOUTES par le push declencheur sont envoyes.
+on:
+  push:
+    branches: [master]
+    paths: ["tg_post/*.json"]
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Posts ajoutes par ce push
+        id: new
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git fetch -q --depth=1 origin "$BEFORE"
+          files=$(git diff --diff-filter=A --name-only "$BEFORE" HEAD -- 'tg_post/*.json' | tr '\n' ' ')
+          echo "posts : $files"
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+      - name: Envoi
+        if: steps.new.outputs.files != ''
+        env:
+          PYTHONIOENCODING: utf-8
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID_BANKROLL: ${{ secrets.TELEGRAM_CHAT_ID_BANKROLL }}
+        run: |
+          pip install -q requests
+          python tg_post.py ${{ steps.new.outputs.files }}
