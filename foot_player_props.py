@@ -212,8 +212,10 @@ def scan(now=None):
                 row["p_goal"] = round(FSC.cal(float(simp["p_goal"])), 4); row["p_goal_brut"] = round(float(simp["p_goal"]), 4)
             if "ast" in odds:
                 gexp = (g or {}).get("goals") or [1.45, 1.45]
-                row["p_ast"] = round(p_assist(pl, _season(aid, slug, cache), gexp[0 if pl["side"] == "home" else 1],
+                row["p_ast_brut"] = round(p_assist(pl, _season(aid, slug, cache), gexp[0 if pl["side"] == "home" else 1],
                                               (simp or {}).get("min")), 4)
+                import foot_scorer_calib as FSC   # recale sur les vraies passes quand assez de suivi (03/12)
+                row["p_ast"] = round(FSC.cal_ast(row["p_ast_brut"]), 4)
             rows[aid] = row
             for mk, lab in (("goal", f'{pl["name"]} buteur'), ("ast", f'{pl["name"]} 1+ passe décisive')):
                 pm = row.get("p_" + mk)
@@ -232,6 +234,51 @@ def scan(now=None):
     store["events"] = {k: v for k, v in store["events"].items() if now - _t(v["ko"]) < timedelta(days=3)}
     _save(PATH, store); _save(CACHE, cache)
     return cands
+
+
+TRACK = Path("data/foot_player_track.json")
+
+
+def track(now=None, max_events=6):
+    """Suivi reel de TOUS les titulaires cotes (pas seulement les paris) : probas buteur / passeur du soir contre les
+    vrais buts et passes decisives (ESPN), pour recaler les passeurs comme les buteurs (Wilson, 03/12/2026 : « les
+    stats joueurs ca rapporte tres bien, c'est juste a ajuster »). Une lecture ESPN par match, 2 h 30 apres le debut."""
+    now = now or datetime.now(timezone.utc)
+    store = _load(PATH, {"events": {}})
+    T = _load(TRACK, {"v": 1, "rows": [], "done": []})
+    done, n = set(T["done"]), 0
+    for eid, ev in sorted(store["events"].items(), key=lambda kv: kv[1]["ko"]):
+        if eid in done or now - _t(ev["ko"]) < timedelta(hours=2, minutes=30) or n >= max_events: continue
+        n += 1
+        d = _get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{ev['slug']}/summary?event={eid}")
+        st = ((((d.get("header") or {}).get("competitions") or [{}])[0].get("status") or {}).get("type") or {}).get("state")
+        if st != "post":
+            if now - _t(ev["ko"]) > timedelta(hours=12): done.add(eid)   # reporte / jamais fini : on abandonne
+            continue
+        roster = {}
+        for t in d.get("rosters") or []:
+            for p in t.get("roster") or []:
+                a_ = p.get("athlete") or {}
+                roster[str(a_.get("id"))] = p
+        scorers = []
+        for k in d.get("keyEvents") or []:
+            typ = str(((k.get("type") or {}).get("text")) or "")
+            if not k.get("scoringPlay") or "own" in typ.lower(): continue
+            parts = k.get("participants") or []
+            if parts: scorers.append((parts[0].get("athlete") or {}).get("displayName"))
+        for aid, r in (ev.get("players") or {}).items():
+            me = roster.get(str(aid))
+            if not me or not (me.get("starter") or me.get("subbedIn")): continue
+            sts = {x.get("name"): x.get("value") for x in me.get("stats") or []}
+            T["rows"].append({"eid": eid, "ko": ev["ko"], "slug": ev["slug"], "match": ev["match"], "name": r["name"],
+                              "pos": r.get("pos"), "p_goal": r.get("p_goal_brut", r.get("p_goal")), "p_ast": r.get("p_ast_brut", r.get("p_ast")),
+                              "o_goal": r.get("goal"), "o_ast": r.get("ast"),
+                              "goal": int(any(same(x, r["name"]) for x in scorers)),
+                              "ast": int((sts.get("goalAssists") or 0) >= 1)})
+        done.add(eid)
+    T["done"] = sorted(done)[-400:]
+    _save(TRACK, T)
+    return n
 
 
 def settle(res):

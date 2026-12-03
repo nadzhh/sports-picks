@@ -38,7 +38,7 @@ PUBLISHED = [FRAGMENT, R.OUT_PATH, str(R.PICKS_PATH), "data/nba_sim_history.json
              FS.FRAGMENT, str(FR.OUT_PATH), str(FB.HIST_PATH), str(EV.PATH), DIGEST_PATH, "data/telegram_picks.json",
              "data/foot_competitions.json", "data/strategy_lab.json", ST.FRAGMENT, "data/boosts.json", "data/props_edge.json", "data/sentinel.json",
              "data/espn_foot_odds.json", "data/foot_scorer_odds.json", "data/props_edge_track.json", "data/nba_results.json",
-             "data/foot_bankroll.json", "foot_bankroll.html", "data/espn_foot_props.json", "data/foot_live_alerts.json",
+             "data/foot_bankroll.json", "foot_bankroll.html", "data/espn_foot_props.json", "data/foot_player_track.json", "data/foot_live_alerts.json",
              "data/nba_live_odds.json"]
 LAZY_DIRS = ["data/replays", "lazy/simana"]   # dossiers publies en entier (lazy/simana : Basket > Analyse simu, 18/11/2026)
 # Foot (Top 5 + coupes d'Europe) : base mise a jour par tranches (premiere constitution en plusieurs
@@ -522,6 +522,11 @@ class Live:
                     foot_db.backfill_ps(budget=FOOT_PS_BUDGET)
                 except Exception as e:
                     print(f"  [!] stats joueurs foot : {type(e).__name__}: {e}")
+                try:   # buteurs / passeurs du soir contre la realite (recalage des passeurs, 03/12/2026)
+                    import foot_player_props as FP
+                    FP.track()
+                except Exception as e:
+                    print(f"  [!] suivi joueurs foot : {type(e).__name__}: {e}")
             if added or self.foot_st is None or getattr(self, "foot_ext", None) != FR.model_ext():
                 self.foot_ext = FR.model_ext()      # base etendue validee (foot_validate.py) ou non
                 self.foot_st = FR.build_state(ext=self.foot_ext)

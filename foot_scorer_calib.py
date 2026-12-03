@@ -110,6 +110,53 @@ def refit(at):
     return rep
 
 
+# ---------------------------------------------------------------- passeurs (03/12/2026)
+# Meme recalage pour la proba « 1+ passe decisive » (foot_player_props.p_assist, modele jamais verifie), appris sur
+# data/foot_player_track.json (tous les titulaires cotes, reglés sur la feuille ESPN). Inactif tant qu'il n'y a pas
+# MIN_ROWS lignes (~3 semaines), puis adopte seulement s'il bat le brut sur les semaines recentes.
+AST_PATH = Path("data/foot_assist_calib.json")
+_CA = None
+
+
+def ast_rows():
+    try:
+        T = json.loads(Path("data/foot_player_track.json").read_text(encoding="utf-8")).get("rows") or []
+    except (OSError, ValueError):
+        return []
+    return sorted((r["ko"][:10], float(r["p_ast"]), float(r["ast"])) for r in T if r.get("p_ast") is not None)
+
+
+def cal_ast(p):
+    global _CA
+    if _CA is None:
+        try:
+            d = json.loads(AST_PATH.read_text(encoding="utf-8"))
+            _CA = tuple(d["coef"]) if d.get("adopted") else ()
+        except (OSError, ValueError, KeyError):
+            _CA = ()
+    if not _CA or p is None: return p
+    return 1 / (1 + math.exp(-(_CA[0] + _CA[1] * _logit(float(p)))))
+
+
+def refit_ast(at):
+    global _CA
+    R = ast_rows()
+    rep = {"at": at, "n": len(R), "adopted": False}
+    if len(R) < MIN_ROWS:
+        rep["note"] = f"{len(R)} titulaires suivis sur {MIN_ROWS} necessaires : modele passeur garde tel quel"
+    else:
+        rep["tests"] = []
+        for frac in SPLITS:
+            c = int(len(R) * frac); w = _fit(R[:c])
+            rep["tests"].append({"depuis": R[c][0], "n": len(R) - c, "w": w, "brut": _ll(R[c:]), "recale": _ll(R[c:], w)})
+        rep["adopted"] = all(t["recale"] < t["brut"] for t in rep["tests"])
+        if rep["adopted"]: rep["coef"] = _fit(R)
+        else: rep["note"] = "ne bat pas le modele brut sur les semaines recentes : inactif"
+    AST_PATH.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+    _CA = tuple(rep["coef"]) if rep["adopted"] else ()
+    return rep
+
+
 if __name__ == "__main__":
     from datetime import datetime, timezone
     print(json.dumps(refit(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M+00:00")), ensure_ascii=False, indent=1))
