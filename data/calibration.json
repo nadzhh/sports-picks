@@ -1,6 +1,6 @@
 {
- "genere_le": "2026-12-02T02:10:50",
- "n_resolus": 3274,
+ "genere_le": "2026-12-03T00:59:43",
+ "n_resolus": 3279,
  "parametres": {
   "n_min_jugement": 20,
   "seuil_pct": 50.0,
@@ -8,14 +8,34 @@
  },
  "marches": {
   "foot/Double chance": {
-   "n": 259,
-   "wins": 205,
-   "wr": 79.2,
-   "borne_basse": 73.8,
-   "borne_haute": 83.7,
+   "n": 261,
+   "wins": 206,
+   "wr": 78.9,
+   "borne_basse": 73.6,
+   "borne_haute": 83.4,
    "statut": "RETENU",
    "cote_moyenne": 1.58,
    "n_cotes": 23
+  },
+  "foot/Tirs (total match)": {
+   "n": 159,
+   "wins": 110,
+   "wr": 69.2,
+   "borne_basse": 61.6,
+   "borne_haute": 75.8,
+   "statut": "RETENU",
+   "cote_moyenne": 1.73,
+   "n_cotes": 1
+  },
+  "foot/Victoire domicile": {
+   "n": 311,
+   "wins": 175,
+   "wr": 56.3,
+   "borne_basse": 50.7,
+   "borne_haute": 61.7,
+   "statut": "RETENU",
+   "cote_moyenne": 2.91,
+   "n_cotes": 54
   },
   "foot/Victoire extérieur": {
    "n": 273,
@@ -37,16 +57,6 @@
    "cote_moyenne": 1.73,
    "n_cotes": 48
   },
-  "foot/Tirs (total match)": {
-   "n": 158,
-   "wins": 109,
-   "wr": 69.0,
-   "borne_basse": 61.4,
-   "borne_haute": 75.7,
-   "statut": "RETENU",
-   "cote_moyenne": 1.73,
-   "n_cotes": 1
-  },
   "foot/Tirs cadrés (total)": {
    "n": 91,
    "wins": 62,
@@ -56,16 +66,6 @@
    "statut": "RETENU",
    "cote_moyenne": null,
    "n_cotes": 0
-  },
-  "foot/Victoire domicile": {
-   "n": 309,
-   "wins": 174,
-   "wr": 56.3,
-   "borne_basse": 50.7,
-   "borne_haute": 61.7,
-   "statut": "RETENU",
-   "cote_moyenne": 2.91,
-   "n_cotes": 54
   },
   "nba/AST": {
    "n": 74,
@@ -1351,8 +1351,8 @@
  "calibration": {
   "foot/Double chance": {
    "80-89": {
-    "n": 210,
-    "p": 78.6
+    "n": 212,
+    "p": 78.3
    },
    "90-99": {
     "n": 43,
@@ -1360,7 +1360,35 @@
    },
    "70-79": {
     "n": 6,
-    "p": 71.7
+    "p": 71.6
+   }
+  },
+  "foot/Tirs (total match)": {
+   "70-79": {
+    "n": 149,
+    "p": 68.5
+   },
+   "80-89": {
+    "n": 10,
+    "p": 80.0
+   }
+  },
+  "foot/Victoire domicile": {
+   "60-69": {
+    "n": 142,
+    "p": 50.7
+   },
+   "70-79": {
+    "n": 102,
+    "p": 62.7
+   },
+   "80-89": {
+    "n": 44,
+    "p": 65.9
+   },
+   "50-59": {
+    "n": 23,
+    "p": 43.5
    }
   },
   "foot/Victoire extérieur": {
@@ -1391,16 +1419,6 @@
     "p": 58.3
    }
   },
-  "foot/Tirs (total match)": {
-   "70-79": {
-    "n": 148,
-    "p": 68.2
-   },
-   "80-89": {
-    "n": 10,
-    "p": 80.0
-   }
-  },
   "foot/Tirs cadrés (total)": {
    "70-79": {
     "n": 86,
@@ -1409,24 +1427,6 @@
    "80-89": {
     "n": 5,
     "p": 74.0
-   }
-  },
-  "foot/Victoire domicile": {
-   "70-79": {
-    "n": 102,
-    "p": 62.7
-   },
-   "60-69": {
-    "n": 140,
-    "p": 50.7
-   },
-   "80-89": {
-    "n": 44,
-    "p": 65.9
-   },
-   "50-59": {
-    "n": 23,
-    "p": 43.5
    }
   },
   "nba/AST": {
