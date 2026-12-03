@@ -400,6 +400,11 @@ def nba_round(P, rep, k=4, sims=1000, workers=4, dry=False):
             R["calib"] = PC.refit(rows[(0, samples[0][0])], rows[(0, samples[-1][0])], rep["at"])
         except Exception as e:
             R["notes"].append(f"NBA : calage des props non refait ({type(e).__name__}: {e})"[:300])
+        try:   # couche « direct » (03/12) : apprise sur les vraies soirees, adoptee seulement si elle bat le calage
+            import nba_prop_calib as PC
+            R["calib_live"] = PC.refit_live(rep["at"])
+        except Exception as e:
+            R["notes"].append(f"NBA : couche directe des props non remesuree ({type(e).__name__}: {e})"[:300])
     for i, (name, v, _) in enumerate(variants[1:], 1):
         sc = {s: round(nba_score(rows[(i, s)]), 5) for s, _ in samples}
         gains = {s: round(base[s] - sc[s], 5) for s in base}

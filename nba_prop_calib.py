@@ -58,7 +58,108 @@ def p_side(stat, p_sim_over, p_mkt_over, over, x=None):
             p = None
     if p is None:
         p = p_over(stat, p_sim_over, p_mkt_over)
+    p = live_adjust(p, p_sim_over, p_mkt_over)
     return p if over else 1 - p
+
+
+# ---------------------------------------------------------------- couche « direct » (03/12/2026)
+# Le calage ci-dessus est appris sur des REJEUX de la simulation (nba_backtest --blind : sans les statuts et
+# compositions connus le jour J). Sur les vraies soirees suivies, quand la simulation du jour s'ecarte du marche de
+# 5 pts ou plus, la reussite depasse le marche de ~7 pts (879 cartes Props du soir, 17/11-03/12, stable sur les deux
+# moitiees) : la simulation en direct en sait plus que ses rejeux. Couche residuelle par-dessus le calage :
+#     logit p = logit(p_cale) + a + w x (logit p_simu - logit p_marche)
+# apprise chaque nuit (improve_bot) sur les props reelles reglees (cartes Props du soir + selections du simulateur),
+# ADOPTEE seulement si elle bat le calage sur les semaines les plus recentes pour chaque decoupage LIVE_SPLITS ;
+# sinon a = w = 0 (aucun effet). La base de l'apprentissage est toujours le calage SANS cette couche (pas de boucle).
+LIVE_PATH = Path("data/nba_prop_live.json")
+LIVE_SPLITS = (0.7, 0.8)    # appris sur les 70 % / 80 % plus anciens, juge sur le reste (le plus recent)
+LIVE_MIN = 2000
+_LIVE = None
+
+
+def live_coef():
+    global _LIVE
+    if _LIVE is None:
+        try:
+            d = json.loads(LIVE_PATH.read_text(encoding="utf-8"))
+            _LIVE = tuple(d["coef"]) if d.get("adopted") else (0.0, 0.0)
+        except (OSError, ValueError, KeyError):
+            _LIVE = (0.0, 0.0)
+    return _LIVE
+
+
+def live_adjust(p_over_base, p_sim_over, p_mkt_over):
+    a, w = live_coef()
+    if not a and not w: return p_over_base
+    z = _logit(p_over_base) + a + w * (_logit(p_sim_over) - _logit(p_mkt_over))
+    return 1 / (1 + math.exp(-z))
+
+
+def live_rows():
+    """[(date, p_sim_over, p_mkt_over, over_reel, stat)] des props reelles reglees, une fois chacune, par date."""
+    rows = {}
+    try:
+        T = json.loads(Path("data/props_edge_track.json").read_text(encoding="utf-8")).get("props") or []
+    except (OSError, ValueError):
+        T = []
+    for p in T:   # cartes « Props du soir » (lignes DraftKings ; les REB+AST deduites ont leur propre formule)
+        if p.get("type") != "dk" or p.get("result") not in ("win", "loss") or p.get("p_sim") is None \
+                or p.get("actual") is None or p["actual"] == p["line"]: continue
+        o = p["side"] == "o"
+        rows[(str(p["gid"]), str(p["id"]), p["stat"], float(p["line"]))] = (
+            p["ko"], p["p_sim"] if o else 1 - p["p_sim"], p["p_mkt"] if o else 1 - p["p_mkt"], p["actual"] > p["line"], p["stat"])
+    try:
+        S = json.loads(Path("data/nba_sim_picks.json").read_text(encoding="utf-8")).get("picks") or {}
+    except (OSError, ValueError):
+        S = {}
+    for p in S.values():   # selections du simulateur (avis a la premiere apparition)
+        if p.get("result") not in ("win", "loss") or p.get("actual") is None or p["actual"] == p["line"] \
+                or p.get("first_p_sim") is None or p.get("first_p_mkt") is None: continue
+        o = p["side"] == "o"
+        rows.setdefault((str(p["gid"]), str(p["id"]), p["stat"], float(p["line"])), (
+            p["date"], p["first_p_sim"] if o else 1 - p["first_p_sim"], p["first_p_mkt"] if o else 1 - p["first_p_mkt"],
+            p["actual"] > p["line"], p["stat"]))
+    return sorted(rows.values())
+
+
+def _fit_res(X, l2=L2):
+    import numpy as np
+    off = np.array([r[0] for r in X]); M = np.c_[np.ones(len(X)), [r[1] for r in X]]; y = np.array([r[2] for r in X])
+    w = np.zeros(2)
+    for _ in range(50):
+        q = 1 / (1 + np.exp(-(off + M @ w)))
+        w -= np.linalg.solve((M.T * (q * (1 - q))) @ M + l2 * np.eye(2), M.T @ (q - y) + l2 * w)
+    return [round(float(w[0]), 4), round(max(float(w[1]), 0.0), 4)]
+
+
+def _ll_res(X, w=(0.0, 0.0)):
+    s = 0.0
+    for off, d, y in X:
+        q = 1 / (1 + math.exp(-(off + w[0] + w[1] * d)))
+        s -= math.log(q if y else 1 - q)
+    return round(s / len(X), 5)
+
+
+def refit_live(at):
+    """Remesure de la couche directe ; ecrit data/nba_prop_live.json (adopted, coef, tests) et renvoie le rapport."""
+    global _LIVE
+    R = live_rows()
+    rep = {"at": at, "n": len(R), "adopted": False, "coef": [0.0, 0.0]}
+    if len(R) < LIVE_MIN:
+        rep["note"] = f"moins de {LIVE_MIN} props reelles reglees"
+    else:
+        X = [(_logit(p_over(st, ps, pm)), _logit(ps) - _logit(pm), float(y)) for _, ps, pm, y, st in R]
+        rep["tests"] = []
+        for frac in LIVE_SPLITS:
+            c = int(len(X) * frac); w = _fit_res(X[:c])
+            rep["tests"].append({"depuis": R[c][0][:10], "n": len(X) - c, "w": w,
+                                 "cale": _ll_res(X[c:]), "direct": _ll_res(X[c:], w)})
+        rep["adopted"] = all(t["direct"] < t["cale"] for t in rep["tests"])
+        if rep["adopted"]: rep["coef"] = _fit_res(X)
+        else: rep["note"] = "ne bat pas le calage sur les semaines recentes : couche inactive"
+    LIVE_PATH.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+    _LIVE = tuple(rep["coef"]) if rep["adopted"] else (0.0, 0.0)
+    return rep
 
 
 # ---------------------------------------------------------------- apprentissage (numpy seulement ici)
