@@ -72,54 +72,76 @@ def _load(p, default):
 
 
 # ─── Courbe ─────────────────────────────────────────────────────────────────
+def _series(nights, key):
+    """Un point par JOUR (la derniere mesure du jour) : ecart de la simulation au marche, en % d'erreur en trop,
+    mesure sur les MEMES props / matchs (Wilson 04/12 : « l'irregularite me derange »). La log-loss brute bougeait
+    chaque nuit avec l'echantillon (10 000 -> 25 000 props NBA, deux passages certains jours) : le marche bougeant
+    pareil sur le meme echantillon, l'ecart n'en garde que la part due au modele. Cible : 0 % = le marche."""
+    by, top = {}, {}
+    for n in nights:
+        p = (n.get("nba") or {}) if key == "nba" else n
+        v = {}
+        for s, x in (p.get("gap") or {}).items():
+            if not x or not x[1]: continue
+            top[s] = max(top.get(s, 0), x[2] if len(x) > 2 else 0)
+            # mesure incomplete (cotes de cloture chargees en partie : 1 066 matchs au lieu de 1 686 le 19/11) : ecartee
+            if len(x) > 2 and x[2] < 0.9 * top[s]: continue
+            v[s] = 100 * (x[0] - x[1]) / x[1]
+        if not v: continue
+        d = n["at"][:10]
+        a = p.get("adopted") or (by[d][2] if d in by else None)
+        by[d] = (n, v, a)
+    return [by[d] for d in sorted(by)]
+
+
 def _chart(nights, key, title, unit_note):
-    """Log-loss de base de chaque nuit, une ligne par saison (plus bas = meilleur) ; point plein = reglage adopte."""
-    pts = []
-    for i, n in enumerate(nights):
-        b = (n.get("nba") or {}).get("base") if key == "nba" else n.get("base")
-        a = (n.get("nba") or {}).get("adopted") if key == "nba" else n.get("adopted")
-        if b: pts.append((i, n, b, a))
+    """Ecart au marche par jour, une ligne par saison ; cible 0 % en haut ; point plein = reglage adopte."""
+    pts = _series(nights, key)
     if len(pts) < 2:
         return f'<div class="card"><h3>{title}</h3><p class="mu">Pas encore assez de nuits mesurées.</p></div>'
-    seasons = sorted({s for _, _, b, _ in pts for s in b})[:2]
-    vals = [b[s] for _, _, b, _ in pts for s in seasons if s in b]
-    lo, hi = min(vals), max(vals)
-    pad = (hi - lo) * 0.12 or 0.001
-    lo, hi = lo - pad, hi + pad
-    W, H, L, R, T, B = 640, 210, 52, 14, 14, 26
+    seasons = sorted({s for _, v, _ in pts for s in v})[:2]
+    hi = max([v[s] for _, v, _ in pts for s in seasons if s in v] + [0.1])
+    st = next(x for x in (0.25, 0.5, 1, 2, 5, 10, 25) if hi * 1.05 / x <= 4)    # graduation ronde
+    nt = max(2, -(-hi * 1.05 // st)); lo, hi = 0.0, nt * st
+    W, H, L, R, T, B = 640, 210, 52, 14, 18, 26
     xs = lambda k: L + (W - L - R) * k / (len(pts) - 1)
-    ys = lambda v: T + (H - T - B) * (v - lo) / (hi - lo)     # axe inverse : erreur faible EN HAUT, la courbe monte quand ca s'ameliore
+    ys = lambda v: T + (H - T - B) * (min(max(v, lo), hi) - lo) / (hi - lo)   # 0 % (le marche) EN HAUT
     g = ""
-    for j in range(4):   # quadrillage discret
-        v = lo + (hi - lo) * j / 3
+    for j in range(int(nt) + 1):
+        v = j * st
         g += (f'<line x1="{L}" x2="{W - R}" y1="{ys(v):.1f}" y2="{ys(v):.1f}" class="gr"/>'
-              f'<text x="{L - 6}" y="{ys(v) + 4:.1f}" class="ax" text-anchor="end">{_fr(v, 3)}</text>')
+              f'<text x="{L - 6}" y="{ys(v) + 4:.1f}" class="ax" text-anchor="end">{_fr(v, 2 if st < 1 else 0)} %</text>')
+    g += (f'<line x1="{L}" x2="{W - R}" y1="{ys(0):.1f}" y2="{ys(0):.1f}" class="tgt"/>'
+          f'<text x="{W - R - 4}" y="{ys(0) + 13:.1f}" class="ax" text-anchor="end">cible : le marché</text>')
     step = max(1, len(pts) // 6)
-    for k, (_, n, _, _) in enumerate(pts):
-        # derniere date toujours ; l'etiquette reguliere juste avant saute si elle la chevaucherait (« 02/03/12 »)
+    for k, (n, _, _) in enumerate(pts):
         if k == len(pts) - 1 or (k % step == 0 and len(pts) - 1 - k >= max(2, step // 2)):
             g += f'<text x="{xs(k):.1f}" y="{H - 6}" class="ax" text-anchor="middle">{_e(n["at"][8:10])}/{_e(n["at"][5:7])}</text>'
     for s, col in zip(seasons, (C1, C2)):
-        line = [(xs(k), ys(b[s])) for k, (_, _, b, _) in enumerate(pts) if s in b]
+        line = [(xs(k), ys(v[s])) for k, (_, v, _) in enumerate(pts) if s in v]
         g += f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in line)}" fill="none" stroke="{col}" stroke-width="2"/>'
-        for k, (_, n, b, a) in enumerate(pts):
-            if s not in b: continue
-            tip = f"{_when(n['at'])} — {s} : {_fr(b[s], 5)}" + (f" — adopté : {_lab(a['param'])} {_v(a['from'])} → {_v(a['to'])}" if a else "")
-            g += (f'<g><title>{_e(tip)}</title><circle cx="{xs(k):.1f}" cy="{ys(b[s]):.1f}" r="{5 if a else 3}" '
+        for k, (n, v, a) in enumerate(pts):
+            if s not in v: continue
+            tip = f"{_when(n['at'], False)} — {s} : {_fr(v[s], 2)} % d’erreur de plus que le marché" + (
+                f" — adopté : {_lab(a['param'])} {_v(a['from'])} → {_v(a['to'])}" if a else "")
+            g += (f'<g><title>{_e(tip)}</title><circle cx="{xs(k):.1f}" cy="{ys(v[s]):.1f}" r="{5 if a else 3}" '
                   f'fill="{col if a else "#0f172a"}" stroke="{col}" stroke-width="2"/>'
-                  f'<circle cx="{xs(k):.1f}" cy="{ys(b[s]):.1f}" r="11" fill="transparent"/></g>')
-    first, last = pts[0][2], pts[-1][2]
-    prog = [100 * (first[s] - last[s]) / first[s] for s in seasons if s in first and s in last]
-    nad = sum(1 for _, _, _, a in pts if a)
-    leg = "".join(f'<span><i style="background:{c}"></i>{_e(s)}</span>' for s, c in zip(seasons, (C1, C2)))
-    avg = sum(prog) / len(prog) if prog else 0
-    since = f'depuis le {pts[0][1]["at"][8:10]}/{pts[0][1]["at"][5:7]}'
-    head = ("" if not prog else f"✅ erreur −{_fr(avg, 2)} % {since}" if avg > 0 else f"erreur +{_fr(-avg, 2)} % {since}")
+                  f'<circle cx="{xs(k):.1f}" cy="{ys(v[s]):.1f}" r="11" fill="transparent"/></g>')
+    first, last = pts[0][1], pts[-1][1]
+    nad = sum(1 for _, _, a in pts if a)
+    leg = "".join(f'<span><i style="background:{c}"></i>{_e(s)} : {_fr(last[s], 2)} %</span>'
+                  for s, c in zip(seasons, (C1, C2)) if s in last)
+    gain = [first[s] - last[s] for s in seasons if s in first and s in last]
+    avg = sum(gain) / len(gain) if gain else 0
+    cur = sum(last[s] for s in seasons if s in last) / max(1, sum(s in last for s in seasons))
+    since = f'{pts[0][0]["at"][8:10]}/{pts[0][0]["at"][5:7]}'
+    head = (f"encore {_fr(cur, 2)} % d’erreur de plus que le marché"
+            + (f" · ✅ −{_fr(avg, 2)} pt depuis le {since}" if avg > 0.005 else f" · stable depuis le {since}"))
     return (f'<div class="card"><h3>{title} <small>{nad} réglage(s) adopté(s)</small></h3>'
             f'<div class="big">{head}</div>'
             f'<svg viewBox="0 0 {W} {H}" class="ch" role="img" aria-label="{_e(title)}">{g}</svg>'
-            f'<div class="leg">{leg}<span><i class="dot"></i>point plein = réglage adopté cette nuit</span>'
-            '<span>axe inversé : la courbe monte quand le bot progresse</span></div>'
+            f'<div class="leg">{leg}<span><i class="dot"></i>point plein = réglage adopté ce jour</span>'
+            '<span>la courbe monte vers la cible quand le bot progresse</span></div>'
             f'<p class="mu">{unit_note}</p></div>')
 
 
@@ -226,11 +248,12 @@ def build():
         nights[-1] = n
 
     charts = (_chart(nights, "nba", "🏀 Simulation NBA : erreur sur les vraies lignes de props",
-                     "Erreur (log-loss) du P(over) simulé sur ~48 000 props réels (2025-26 ESPN BET, 2026-27 DraftKings). Les "
-                     "petites variations sans point plein viennent des nouveaux matchs ajoutés chaque nuit à l’échantillon. "
-                     "Le marché sans marge est à 0,686 : c’est la cible à passer.")
+                     "Écart d’erreur (log-loss) entre le P(over) simulé et le marché sans marge, mesurés sur les MÊMES props réels "
+                     "(2025-26 ESPN BET, 2026-27 DraftKings), une mesure par jour. 0 % = aussi juste que le marché : la cible. "
+                     "Les picks utilisent en plus le calage sur le marché, qui le bat déjà de justesse.")
               + _chart(nights, "foot", "⚽ Simulation foot : erreur sur deux saisons de matchs",
-                       "Erreur de prévision (log-loss des scores) des matchs rejoués sur 2024-25 et 2025-26."))
+                       "Écart d’erreur sur le 1N2 entre la simulation et Pinnacle à la clôture (le marché le plus juste), sur les mêmes "
+                       "matchs rejoués de 2024-25 et 2025-26. 0 % = aussi juste que Pinnacle."))
 
     # en service
     hist = P.get("history") or []
@@ -271,7 +294,7 @@ def build():
 .bt h2{{font-size:19px;margin:4px 0 2px}}.bt h3{{margin:0 0 8px;font-size:15px}}.bt h3 small,.bt .mu{{color:var(--bmu);font-weight:400;font-size:12.5px}}
 .bt .card{{background:var(--bcard);border:1px solid var(--bline);border-radius:12px;padding:14px;margin:12px 0}}
 .bt .big{{font-size:17px;font-weight:700;margin:2px 0 6px}}
-.bt .ch{{width:100%;height:auto;display:block}}.bt .gr{{stroke:#1e293b;stroke-width:1}}.bt .ax{{fill:var(--bmu);font-size:11px}}
+.bt .ch{{width:100%;height:auto;display:block}}.bt .gr{{stroke:#1e293b;stroke-width:1}}.bt .tgt{{stroke:#22c55e;stroke-width:1.5;stroke-dasharray:5 4}}.bt .ax{{fill:var(--bmu);font-size:11px}}
 .bt .leg{{display:flex;flex-wrap:wrap;gap:14px;color:var(--bmu);font-size:12px;margin-top:4px}}
 .bt .leg i{{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}}
 .bt .leg i.dot{{width:9px;height:9px;border-radius:50%;background:var(--bmu)}}
