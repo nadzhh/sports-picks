@@ -193,6 +193,9 @@ def build_section(state=None, sp="foot", extra=""):
         'du capital engagé sur une même journée. Au-delà d’une cote de 2,50 la mise baisse avec la cote (×0,71 à 3,10, '
         f'×0,5 à 4,00). <b>Buteur ou passeur : {_pct(R["player_max"])} du capital au plus</b> (Wilson, 27/11 : « 19 € sur '
         '2 buteurs, il aurait fallu rester à 5 % max, 6,40 € sur 128 € ») : le tiers du barème, selon la même confiance.',
+        ('<b>Objectif à portée</b> (depuis le 04/12/2026) : les gains possibles des paris en cours ne dépassent jamais ce qui '
+         'manque pour faire x2. Le 03/12, il manquait 12,58 € au basket et 2 × 20,90 € ont été misés (−42,80 €, retour au '
+         'palier) ; avec cette règle, un seul pari de 11,40 € aurait suffi.'),
         (f'<b>Paris joueurs</b> (depuis le 26/11/2026) : buteur ou passeur décisif <b>titulaire</b>, une fois les compositions '
         f'officielles publiées (~1 h avant le match) ; au plus {R["per_day_player"]} par jour et 1 par match, cote '
         f'{R["player_odds"][0]:.2f} à {R["player_odds"][1]:.2f}, même barème de confiance. DraftKings ne donne qu’une cote '

@@ -12,7 +12,7 @@ Règles du défi :
   - chaque jour de match (jour de Paris du coup d'envoi) : au plus 2 paris simples (cote 1,80 à 3,00) et 1 combiné
     de 2-3 matchs différents (cote totale 3 à 5, coût <= 8 %), un seul pari par match ;
   - mise selon la confiance : forte 15 % (espérance >= 0 et simulation d'accord), moyenne 10 % (coût <= 3 %,
-    simulation pas contre), correcte 8 % (coût <= 6 %) ; combiné 8 % ; au plus 35 % du capital engagé par jour ;
+    simulation pas contre), correcte 5 % (coût <= 6 % ; 8 % jusqu'au 04/12/2026 : 0 sur 5 en foot) ; combiné 8 % ; au plus 35 % du capital engagé par jour ;
   - freins : sous 50 €, mises divisées par 2 ; objectif atteint (x2) -> défi gagné, plus aucun pari jusqu'à la fin
     des 10 jours ; à la fin, nouveau défi x2 à partir du solde (recharge à 100 € si la bankroll est à sec) ;
   - cotes DraftKings publiées par ESPN (marge retirée pour la probabilité juste, simulation foot sur les +/- 2,5 buts),
@@ -43,7 +43,7 @@ START = 100.0
 DAYS = 10
 RULES = {
     "single_odds": (1.80, 3.00), "per_day_single": 2, "per_day_combo": 1,
-    "stake": {"forte": 0.15, "moyenne": 0.10, "correcte": 0.08}, "combo_stake": 0.08,
+    "stake": {"forte": 0.15, "moyenne": 0.10, "correcte": 0.05}, "combo_stake": 0.08,
     "cost": {"moyenne": -0.03, "correcte": -0.06},
     "leg_odds": (1.25, 2.20), "leg_p": 0.55, "leg_ev": -0.05, "combo_odds": (3.0, 5.0), "combo_cost": -0.08,
     "day_max": 0.35, "brake_below": 50.0, "brake": 0.5, "min_stake": 0.5,
@@ -231,16 +231,28 @@ def decide(state, now=None, sp="foot"):
         ps = [x for x in cands if day_of(x["ko"], sp) == day and x.get("kind") == "player"]
         n_player = sum(1 for b in mine if b["kind"] == "player")
 
-        def room(stake):
+        rank = {"forte": 0, "moyenne": 1, "correcte": 2}
+        top = min([rank[c[0]] for x in cs if (c := _conf(x)) and RULES["single_odds"][0] <= x["price"] <= RULES["single_odds"][1]]
+                  + [rank[c[0]] for x in ps if (c := _conf(x)) and RULES["player_odds"][0] <= x["price"] <= RULES["player_odds"][1]]
+                  + [3])
+
+        def room(stake, odds, rk=3):
             # pire cas : toutes les mises en cours perdues -> jamais sous le plancher securise (paliers, 27/11/2026)
-            open_all = sum(b["stake"] for b in state["bets"] if b["status"] == "open") + sum(b["stake"] for b in placed)
+            opn = [b for b in state["bets"] if b["status"] == "open"] + placed
+            open_all = sum(b["stake"] for b in opn)
             lim = min(stake, RULES["day_max"] * eq - engaged, cash(state) - sum(b["stake"] for b in placed), eq - open_all - fl)
             if lim < RULES["min_stake"] and open_all == 0:   # coince au plancher : une petite mise
                 lim = min(stake, STUCK * eq)
-            return lim
+            # objectif a portee (Wilson 04/12/2026 : « les mises 5/10/15 %, mais faut le gerer bien mieux ») : le 03/12,
+            # a 209,12 EUR pour un objectif de 221,70, il manquait 12,58 EUR et 2 x 20,90 EUR ont ete mises (-42,80, retour
+            # au palier). Les gains possibles des paris en cours + de celui-ci ne depassent plus ce qui manque a l'objectif.
+            # Quand l'objectif limite la mise, la place revient au pari de la meilleure confiance du jour (pas au premier
+            # examine : les simples « correcte » passaient avant les props « moyenne »).
+            need = max(ch["target"] - eq - sum(b["stake"] * (b["odds"] - 1) for b in opn), 0.0) / max(odds - 1, 0.01)
+            if need < lim and rk > top: return 0.0
+            return min(lim, need)
 
         # 1. simples : la meilleure confiance d'abord, puis l'esperance
-        rank = {"forte": 0, "moyenne": 1, "correcte": 2}
         singles = []
         for x in cs:
             lo, hi = RULES["single_odds"]
@@ -249,8 +261,8 @@ def decide(state, now=None, sp="foot"):
         for _, _, x, (conf, frac) in sorted(singles, key=lambda r: (r[0], r[1])):
             if n_single >= RULES["per_day_single"]: break
             if x["match_id"] in used: continue
-            stake = _round(room(frac * brake * base * odds_factor(x["price"])))
-            if stake < RULES["min_stake"]: break
+            stake = _round(room(frac * brake * base * odds_factor(x["price"]), x["price"], rank[conf]))
+            if stake < RULES["min_stake"]: continue
             placed.append(_bet(state, placed, [_leg(x, "simple", sp)], stake, x["price"], x["p"], x["ev"], "single", conf, day, now, sp))
             used.add(x["match_id"]); n_single += 1; engaged += stake
         for _, _, x, (conf, _f) in singles:   # ecartes : suivis sans mise (« pourquoi celui-la ? », 01/12/2026)
@@ -267,10 +279,10 @@ def decide(state, now=None, sp="foot"):
             tag = {"goal": "buteur", "ast": "passeur"}.get(x.get("market"), "prop")
             if tag != "prop":
                 frac = min(frac * RULES["player_max"] / RULES["stake"]["forte"], RULES["player_max"])
-                stake = _round(room(frac * brake * base))
+                stake = _round(room(frac * brake * base, x["price"], rank[conf]))
             else:
-                stake = _round(room(frac * brake * base * odds_factor(x["price"])))
-            if stake < RULES["min_stake"]: break
+                stake = _round(room(frac * brake * base * odds_factor(x["price"]), x["price"], rank[conf]))
+            if stake < RULES["min_stake"]: continue
             placed.append(_bet(state, placed, [_leg(x, tag, sp)], stake, x["price"], x["p"], x["ev"], "player", conf, day, now, sp))
             used_pl.add(x["match_id"]); n_player += 1; engaged += stake
         for _, _, x, (conf, _f) in rows:
@@ -295,7 +307,7 @@ def decide(state, now=None, sp="foot"):
                     if best is None or (p, p * d) > (best[0], best[0] * best[1]): best = (p, d, legs)
             if best:
                 p, d, legs = best
-                stake = _round(room(RULES["combo_stake"] * brake * base * odds_factor(d)))
+                stake = _round(room(RULES["combo_stake"] * brake * base * odds_factor(d), d))
                 if stake >= RULES["min_stake"]:
                     placed.append(_bet(state, placed, [_leg(x, "combiné", sp) for x in legs], stake, round(d, 3), round(p, 4),
                                        round(p * d - 1, 4), "combine", "combiné", day, now, sp))
@@ -307,7 +319,7 @@ def decide(state, now=None, sp="foot"):
             if big:
                 p, d, legs = big
                 frac = min(max(RULES["big_k"] / d, RULES["big_stake"][0]), RULES["big_stake"][1])
-                stake = _round(room(frac * brake * base))
+                stake = _round(room(frac * brake * base, d))
                 if stake >= RULES["min_stake"]:
                     placed.append(_bet(state, placed, [_leg(x, "combiné", sp) for x in legs], stake, round(d, 3), round(p, 4),
                                        round(p * d - 1, 4), "combine", "gros", day, now, sp))
