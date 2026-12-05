@@ -1,7 +1,19 @@
 {
-  "generated_at": "2026-12-04T21:59:15.692513",
-  "n_total": 3384,
+  "generated_at": "2026-12-05T03:34:34.633599",
+  "n_total": 3391,
   "globals": {
+    "nba": {
+      "n": 394,
+      "w": 222,
+      "l": 172,
+      "push": 0,
+      "wr": 56.3,
+      "roi": 5.4,
+      "profit": 21.25,
+      "avg_cote": 1.94,
+      "break_even_wr": 51.6,
+      "wr_vs_be": 4.7
+    },
     "foot": {
       "n": 2817,
       "w": 1407,
@@ -13,18 +25,6 @@
       "avg_cote": 2.34,
       "break_even_wr": 42.8,
       "wr_vs_be": 8.8
-    },
-    "nba": {
-      "n": 387,
-      "w": 216,
-      "l": 171,
-      "push": 0,
-      "wr": 55.8,
-      "roi": 4.5,
-      "profit": 17.31,
-      "avg_cote": 1.94,
-      "break_even_wr": 51.5,
-      "wr_vs_be": 4.3
     },
     "tennis": {
       "n": 180,
@@ -40,6 +40,78 @@
     }
   },
   "calibration": {
+    "nba": {
+      "50-59": {
+        "n": 34,
+        "w": 20,
+        "l": 14,
+        "push": 0,
+        "wr": 58.8,
+        "roi": 13.3,
+        "profit": 4.51,
+        "avg_cote": 2.11,
+        "break_even_wr": 47.4,
+        "wr_vs_be": 11.4,
+        "expected_wr": 54.5,
+        "calibration_gap": 4.3
+      },
+      "60-69": {
+        "n": 176,
+        "w": 94,
+        "l": 82,
+        "push": 0,
+        "wr": 53.4,
+        "roi": 1.5,
+        "profit": 2.61,
+        "avg_cote": 2.01,
+        "break_even_wr": 49.7,
+        "wr_vs_be": 3.7,
+        "expected_wr": 64.5,
+        "calibration_gap": -11.1
+      },
+      "70-79": {
+        "n": 155,
+        "w": 92,
+        "l": 63,
+        "push": 0,
+        "wr": 59.4,
+        "roi": 9.4,
+        "profit": 14.57,
+        "avg_cote": 1.89,
+        "break_even_wr": 52.9,
+        "wr_vs_be": 6.5,
+        "expected_wr": 74.5,
+        "calibration_gap": -15.1
+      },
+      "80-89": {
+        "n": 26,
+        "w": 14,
+        "l": 12,
+        "push": 0,
+        "wr": 53.8,
+        "roi": -2.5,
+        "profit": -0.65,
+        "avg_cote": 1.81,
+        "break_even_wr": 55.4,
+        "wr_vs_be": -1.5,
+        "expected_wr": 84.5,
+        "calibration_gap": -30.7
+      },
+      "90-100": {
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "push": 0,
+        "wr": 66.7,
+        "roi": 7.0,
+        "profit": 0.21,
+        "avg_cote": 1.61,
+        "break_even_wr": 62.2,
+        "wr_vs_be": 4.4,
+        "expected_wr": 95.0,
+        "calibration_gap": -28.3
+      }
+    },
     "foot": {
       "50-59": {
         "n": 328,
@@ -110,78 +182,6 @@
         "wr_vs_be": 1.6,
         "expected_wr": 95.0,
         "calibration_gap": -26.0
-      }
-    },
-    "nba": {
-      "50-59": {
-        "n": 34,
-        "w": 20,
-        "l": 14,
-        "push": 0,
-        "wr": 58.8,
-        "roi": 13.3,
-        "profit": 4.51,
-        "avg_cote": 2.11,
-        "break_even_wr": 47.4,
-        "wr_vs_be": 11.4,
-        "expected_wr": 54.5,
-        "calibration_gap": 4.3
-      },
-      "60-69": {
-        "n": 172,
-        "w": 90,
-        "l": 82,
-        "push": 0,
-        "wr": 52.3,
-        "roi": -0.8,
-        "profit": -1.35,
-        "avg_cote": 2.01,
-        "break_even_wr": 49.7,
-        "wr_vs_be": 2.6,
-        "expected_wr": 64.5,
-        "calibration_gap": -12.2
-      },
-      "70-79": {
-        "n": 152,
-        "w": 90,
-        "l": 62,
-        "push": 0,
-        "wr": 59.2,
-        "roi": 9.6,
-        "profit": 14.59,
-        "avg_cote": 1.9,
-        "break_even_wr": 52.7,
-        "wr_vs_be": 6.5,
-        "expected_wr": 74.5,
-        "calibration_gap": -15.3
-      },
-      "80-89": {
-        "n": 26,
-        "w": 14,
-        "l": 12,
-        "push": 0,
-        "wr": 53.8,
-        "roi": -2.5,
-        "profit": -0.65,
-        "avg_cote": 1.81,
-        "break_even_wr": 55.4,
-        "wr_vs_be": -1.5,
-        "expected_wr": 84.5,
-        "calibration_gap": -30.7
-      },
-      "90-100": {
-        "n": 3,
-        "w": 2,
-        "l": 1,
-        "push": 0,
-        "wr": 66.7,
-        "roi": 7.0,
-        "profit": 0.21,
-        "avg_cote": 1.61,
-        "break_even_wr": 62.2,
-        "wr_vs_be": 4.4,
-        "expected_wr": 95.0,
-        "calibration_gap": -28.3
       }
     },
     "tennis": {
@@ -258,6 +258,92 @@
     }
   },
   "by_market": {
+    "nba": {
+      "PRA": {
+        "n": 60,
+        "w": 38,
+        "l": 22,
+        "push": 0,
+        "wr": 63.3,
+        "roi": 14.8,
+        "profit": 8.88,
+        "avg_cote": 1.86,
+        "break_even_wr": 53.6,
+        "wr_vs_be": 9.7
+      },
+      "FG3M": {
+        "n": 40,
+        "w": 24,
+        "l": 16,
+        "push": 0,
+        "wr": 60.0,
+        "roi": 16.0,
+        "profit": 6.41,
+        "avg_cote": 1.98,
+        "break_even_wr": 50.6,
+        "wr_vs_be": 9.4
+      },
+      "AST": {
+        "n": 75,
+        "w": 43,
+        "l": 32,
+        "push": 0,
+        "wr": 57.3,
+        "roi": 6.9,
+        "profit": 5.16,
+        "avg_cote": 2.0,
+        "break_even_wr": 49.9,
+        "wr_vs_be": 7.4
+      },
+      "REB": {
+        "n": 76,
+        "w": 42,
+        "l": 34,
+        "push": 0,
+        "wr": 55.3,
+        "roi": 3.1,
+        "profit": 2.37,
+        "avg_cote": 1.97,
+        "break_even_wr": 50.7,
+        "wr_vs_be": 4.5
+      },
+      "PA": {
+        "n": 54,
+        "w": 30,
+        "l": 24,
+        "push": 0,
+        "wr": 55.6,
+        "roi": 4.1,
+        "profit": 2.21,
+        "avg_cote": 1.9,
+        "break_even_wr": 52.6,
+        "wr_vs_be": 2.9
+      },
+      "PR": {
+        "n": 38,
+        "w": 21,
+        "l": 17,
+        "push": 0,
+        "wr": 55.3,
+        "roi": 3.3,
+        "profit": 1.27,
+        "avg_cote": 1.9,
+        "break_even_wr": 52.7,
+        "wr_vs_be": 2.5
+      },
+      "PTS": {
+        "n": 51,
+        "w": 24,
+        "l": 27,
+        "push": 0,
+        "wr": 47.1,
+        "roi": -9.9,
+        "profit": -5.05,
+        "avg_cote": 1.92,
+        "break_even_wr": 52.0,
+        "wr_vs_be": -4.9
+      }
+    },
     "foot": {
       "Double chance": {
         "n": 272,
@@ -644,92 +730,6 @@
         "wr_vs_be": -13.9
       }
     },
-    "nba": {
-      "PRA": {
-        "n": 60,
-        "w": 38,
-        "l": 22,
-        "push": 0,
-        "wr": 63.3,
-        "roi": 14.8,
-        "profit": 8.88,
-        "avg_cote": 1.86,
-        "break_even_wr": 53.6,
-        "wr_vs_be": 9.7
-      },
-      "FG3M": {
-        "n": 38,
-        "w": 22,
-        "l": 16,
-        "push": 0,
-        "wr": 57.9,
-        "roi": 14.3,
-        "profit": 5.43,
-        "avg_cote": 2.0,
-        "break_even_wr": 49.9,
-        "wr_vs_be": 8.0
-      },
-      "AST": {
-        "n": 74,
-        "w": 42,
-        "l": 32,
-        "push": 0,
-        "wr": 56.8,
-        "roi": 5.5,
-        "profit": 4.1,
-        "avg_cote": 2.0,
-        "break_even_wr": 50.0,
-        "wr_vs_be": 6.8
-      },
-      "PA": {
-        "n": 54,
-        "w": 30,
-        "l": 24,
-        "push": 0,
-        "wr": 55.6,
-        "roi": 4.1,
-        "profit": 2.21,
-        "avg_cote": 1.9,
-        "break_even_wr": 52.6,
-        "wr_vs_be": 2.9
-      },
-      "PR": {
-        "n": 38,
-        "w": 21,
-        "l": 17,
-        "push": 0,
-        "wr": 55.3,
-        "roi": 3.3,
-        "profit": 1.27,
-        "avg_cote": 1.9,
-        "break_even_wr": 52.7,
-        "wr_vs_be": 2.5
-      },
-      "REB": {
-        "n": 74,
-        "w": 40,
-        "l": 34,
-        "push": 0,
-        "wr": 54.1,
-        "roi": 0.5,
-        "profit": 0.34,
-        "avg_cote": 1.97,
-        "break_even_wr": 50.8,
-        "wr_vs_be": 3.3
-      },
-      "PTS": {
-        "n": 49,
-        "w": 23,
-        "l": 26,
-        "push": 0,
-        "wr": 46.9,
-        "roi": -10.0,
-        "profit": -4.92,
-        "avg_cote": 1.93,
-        "break_even_wr": 51.9,
-        "wr_vs_be": -4.9
-      }
-    },
     "tennis": {
       "tennis_total_games": {
         "n": 122,
@@ -772,6 +772,18 @@
   "by_context": {
     "nba": {
       "is_real_line": {
+        "True": {
+          "n": 244,
+          "w": 126,
+          "l": 118,
+          "push": 0,
+          "wr": 51.6,
+          "roi": -0.6,
+          "profit": -1.55,
+          "avg_cote": 1.94,
+          "break_even_wr": 51.6,
+          "wr_vs_be": 0.0
+        },
         "False": {
           "n": 150,
           "w": 96,
@@ -783,96 +795,84 @@
           "avg_cote": null,
           "break_even_wr": null,
           "wr_vs_be": null
-        },
-        "True": {
-          "n": 237,
-          "w": 120,
-          "l": 117,
-          "push": 0,
-          "wr": 50.6,
-          "roi": -2.3,
-          "profit": -5.49,
-          "avg_cote": 1.94,
-          "break_even_wr": 51.5,
-          "wr_vs_be": -0.9
         }
       },
       "side": {
         "away": {
-          "n": 228,
-          "w": 137,
-          "l": 91,
+          "n": 232,
+          "w": 140,
+          "l": 92,
           "push": 0,
-          "wr": 60.1,
-          "roi": 12.0,
-          "profit": 27.44,
+          "wr": 60.3,
+          "roi": 12.6,
+          "profit": 29.2,
           "avg_cote": 1.93,
           "break_even_wr": 51.8,
-          "wr_vs_be": 8.3
+          "wr_vs_be": 8.6
         },
         "home": {
-          "n": 159,
-          "w": 79,
+          "n": 162,
+          "w": 82,
           "l": 80,
           "push": 0,
-          "wr": 49.7,
-          "roi": -6.4,
-          "profit": -10.13,
-          "avg_cote": 1.95,
-          "break_even_wr": 51.3,
-          "wr_vs_be": -1.6
+          "wr": 50.6,
+          "roi": -4.9,
+          "profit": -7.95,
+          "avg_cote": 1.94,
+          "break_even_wr": 51.4,
+          "wr_vs_be": -0.8
         }
       },
       "trend": {
+        "hot": {
+          "n": 99,
+          "w": 49,
+          "l": 50,
+          "push": 0,
+          "wr": 49.5,
+          "roi": -7.2,
+          "profit": -7.08,
+          "avg_cote": 1.96,
+          "break_even_wr": 51.1,
+          "wr_vs_be": -1.6
+        },
         "stable": {
-          "n": 226,
-          "w": 133,
+          "n": 229,
+          "w": 136,
           "l": 93,
           "push": 0,
-          "wr": 58.8,
-          "roi": 9.8,
-          "profit": 22.22,
-          "avg_cote": 1.94,
-          "break_even_wr": 51.6,
-          "wr_vs_be": 7.2
-        },
-        "hot": {
-          "n": 96,
-          "w": 47,
-          "l": 49,
-          "push": 0,
-          "wr": 49.0,
-          "roi": -8.7,
-          "profit": -8.39,
-          "avg_cote": 1.95,
-          "break_even_wr": 51.2,
-          "wr_vs_be": -2.2
+          "wr": 59.4,
+          "roi": 10.6,
+          "profit": 24.32,
+          "avg_cote": 1.93,
+          "break_even_wr": 51.8,
+          "wr_vs_be": 7.6
         },
         "cold": {
-          "n": 65,
-          "w": 36,
+          "n": 66,
+          "w": 37,
           "l": 29,
           "push": 0,
-          "wr": 55.4,
-          "roi": 5.4,
-          "profit": 3.48,
-          "avg_cote": 1.93,
-          "break_even_wr": 51.7,
-          "wr_vs_be": 3.7
+          "wr": 56.1,
+          "roi": 6.1,
+          "profit": 4.01,
+          "avg_cote": 1.92,
+          "break_even_wr": 52.0,
+          "wr_vs_be": 4.1
         }
       },
       "direction": {
         "over": {
-          "n": 285,
-          "w": 155,
-          "l": 130,
+          "n": 292,
+          "w": 161,
+          "l": 131,
           "push": 0,
-          "wr": 54.4,
-          "roi": 1.9,
-          "profit": 5.36,
-          "avg_cote": 1.97,
-          "break_even_wr": 50.9,
-          "wr_vs_be": 3.5
+          "wr": 55.1,
+          "roi": 3.2,
+          "profit": 9.3,
+          "avg_cote": 1.96,
+          "break_even_wr": 51.0,
+          "wr_vs_be": 4.1
         },
         "under": {
           "n": 102,
@@ -2362,40 +2362,40 @@
       "severity": "medium",
       "type": "miscalibrated_overconfident",
       "scope": "nba · conf 60-69",
-      "message": "Bucket conf <b>60-69</b> (nba) : modèle annonce ~64.5% mais WR réel = 52.3% (gap -12.2pp sur 172 picks). Modèle trop confiant → relever MIN_CONF ou ajuster formule.",
+      "message": "Bucket conf <b>60-69</b> (nba) : modèle annonce ~64.5% mais WR réel = 53.4% (gap -11.1pp sur 176 picks). Modèle trop confiant → relever MIN_CONF ou ajuster formule.",
       "stats": {
-        "n": 172,
-        "w": 90,
+        "n": 176,
+        "w": 94,
         "l": 82,
         "push": 0,
-        "wr": 52.3,
-        "roi": -0.8,
-        "profit": -1.35,
+        "wr": 53.4,
+        "roi": 1.5,
+        "profit": 2.61,
         "avg_cote": 2.01,
         "break_even_wr": 49.7,
-        "wr_vs_be": 2.6,
+        "wr_vs_be": 3.7,
         "expected_wr": 64.5,
-        "calibration_gap": -12.2
+        "calibration_gap": -11.1
       }
     },
     {
       "severity": "medium",
       "type": "miscalibrated_overconfident",
       "scope": "nba · conf 70-79",
-      "message": "Bucket conf <b>70-79</b> (nba) : modèle annonce ~74.5% mais WR réel = 59.2% (gap -15.3pp sur 152 picks). Modèle trop confiant → relever MIN_CONF ou ajuster formule.",
+      "message": "Bucket conf <b>70-79</b> (nba) : modèle annonce ~74.5% mais WR réel = 59.4% (gap -15.1pp sur 155 picks). Modèle trop confiant → relever MIN_CONF ou ajuster formule.",
       "stats": {
-        "n": 152,
-        "w": 90,
-        "l": 62,
+        "n": 155,
+        "w": 92,
+        "l": 63,
         "push": 0,
-        "wr": 59.2,
-        "roi": 9.6,
-        "profit": 14.59,
-        "avg_cote": 1.9,
-        "break_even_wr": 52.7,
+        "wr": 59.4,
+        "roi": 9.4,
+        "profit": 14.57,
+        "avg_cote": 1.89,
+        "break_even_wr": 52.9,
         "wr_vs_be": 6.5,
         "expected_wr": 74.5,
-        "calibration_gap": -15.3
+        "calibration_gap": -15.1
       }
     },
     {
@@ -2458,17 +2458,17 @@
       "severity": "medium",
       "type": "watch_market",
       "scope": "nba · PTS",
-      "message": "Market <b>PTS</b> (nba) : ROI <b>-10.0%</b> sur 49 picks (WR 46.9% (break-even @ 51.9% WR), cote moy. 1.93). Marginalement non-rentable, à surveiller.",
+      "message": "Market <b>PTS</b> (nba) : ROI <b>-9.9%</b> sur 51 picks (WR 47.1% (break-even @ 52.0% WR), cote moy. 1.92). Marginalement non-rentable, à surveiller.",
       "stats": {
-        "n": 49,
-        "w": 23,
-        "l": 26,
+        "n": 51,
+        "w": 24,
+        "l": 27,
         "push": 0,
-        "wr": 46.9,
-        "roi": -10.0,
-        "profit": -4.92,
-        "avg_cote": 1.93,
-        "break_even_wr": 51.9,
+        "wr": 47.1,
+        "roi": -9.9,
+        "profit": -5.05,
+        "avg_cote": 1.92,
+        "break_even_wr": 52.0,
         "wr_vs_be": -4.9
       }
     },
@@ -2746,6 +2746,24 @@
         "avg_cote": null,
         "break_even_wr": null,
         "wr_vs_be": null
+      }
+    },
+    {
+      "severity": "info",
+      "type": "keep_market",
+      "scope": "nba · FG3M",
+      "message": "Market <b>FG3M</b> (nba) : ROI <b>+16.0%</b> sur 40 picks (WR 60.0% vs break-even 50.6%). Continuer.",
+      "stats": {
+        "n": 40,
+        "w": 24,
+        "l": 16,
+        "push": 0,
+        "wr": 60.0,
+        "roi": 16.0,
+        "profit": 6.41,
+        "avg_cote": 1.98,
+        "break_even_wr": 50.6,
+        "wr_vs_be": 9.4
       }
     },
     {
