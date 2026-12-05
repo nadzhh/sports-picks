@@ -1,12 +1,52 @@
 {
- "genere_le": "2026-12-05T03:31:37",
- "n_resolus": 3296,
+ "genere_le": "2026-12-05T12:35:43",
+ "n_resolus": 3303,
  "parametres": {
   "n_min_jugement": 20,
   "seuil_pct": 50.0,
   "pas_tranche": 10
  },
  "marches": {
+  "nba/REB": {
+   "n": 76,
+   "wins": 42,
+   "wr": 55.3,
+   "borne_basse": 44.1,
+   "borne_haute": 65.9,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 1.97,
+   "n_cotes": 40
+  },
+  "nba/PTS": {
+   "n": 51,
+   "wins": 24,
+   "wr": 47.1,
+   "borne_basse": 34.1,
+   "borne_haute": 60.5,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 1.92,
+   "n_cotes": 50
+  },
+  "nba/AST": {
+   "n": 75,
+   "wins": 43,
+   "wr": 57.3,
+   "borne_basse": 46.1,
+   "borne_haute": 67.9,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 2.0,
+   "n_cotes": 29
+  },
+  "nba/FG3M": {
+   "n": 40,
+   "wins": 24,
+   "wr": 60.0,
+   "borne_basse": 44.6,
+   "borne_haute": 73.7,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 1.98,
+   "n_cotes": 36
+  },
   "foot/Double chance": {
    "n": 264,
    "wins": 208,
@@ -66,16 +106,6 @@
    "statut": "SURVEILLE",
    "cote_moyenne": 1.73,
    "n_cotes": 48
-  },
-  "nba/AST": {
-   "n": 74,
-   "wins": 42,
-   "wr": 56.8,
-   "borne_basse": 45.4,
-   "borne_haute": 67.4,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 2.0,
-   "n_cotes": 28
   },
   "foot/Tirs (Tottenham Hotspur)": {
    "n": 3,
@@ -297,16 +327,6 @@
    "cote_moyenne": null,
    "n_cotes": 0
   },
-  "nba/REB": {
-   "n": 74,
-   "wins": 40,
-   "wr": 54.1,
-   "borne_basse": 42.8,
-   "borne_haute": 64.9,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 1.97,
-   "n_cotes": 38
-  },
   "foot/Tirs (Inter)": {
    "n": 1,
    "wins": 1,
@@ -467,16 +487,6 @@
    "cote_moyenne": 1.53,
    "n_cotes": 3
   },
-  "nba/PTS": {
-   "n": 49,
-   "wins": 23,
-   "wr": 46.9,
-   "borne_basse": 33.7,
-   "borne_haute": 60.6,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 1.93,
-   "n_cotes": 48
-  },
   "foot/Passeur": {
    "n": 21,
    "wins": 10,
@@ -486,16 +496,6 @@
    "statut": "SURVEILLE",
    "cote_moyenne": 3.87,
    "n_cotes": 6
-  },
-  "nba/FG3M": {
-   "n": 38,
-   "wins": 22,
-   "wr": 57.9,
-   "borne_basse": 42.2,
-   "borne_haute": 72.1,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 2.0,
-   "n_cotes": 34
   },
   "foot/Tirs (Le Mans)": {
    "n": 1,
@@ -1349,6 +1349,90 @@
   }
  },
  "calibration": {
+  "nba/REB": {
+   "60-69": {
+    "n": 38,
+    "p": 50.0
+   },
+   "70-79": {
+    "n": 23,
+    "p": 52.2
+   },
+   "50-59": {
+    "n": 9,
+    "p": 65.5
+   },
+   "80-89": {
+    "n": 5,
+    "p": 77.7
+   },
+   "90-99": {
+    "n": 1,
+    "p": 49.8
+   }
+  },
+  "nba/PTS": {
+   "60-69": {
+    "n": 17,
+    "p": 47.1
+   },
+   "70-79": {
+    "n": 26,
+    "p": 46.2
+   },
+   "80-89": {
+    "n": 5,
+    "p": 63.5
+   },
+   "50-59": {
+    "n": 3,
+    "p": 33.0
+   }
+  },
+  "nba/AST": {
+   "60-69": {
+    "n": 29,
+    "p": 41.4
+   },
+   "70-79": {
+    "n": 40,
+    "p": 62.5
+   },
+   "50-59": {
+    "n": 3,
+    "p": 70.1
+   },
+   "80-89": {
+    "n": 2,
+    "p": 65.8
+   },
+   "90-99": {
+    "n": 1,
+    "p": 61.6
+   }
+  },
+  "nba/FG3M": {
+   "70-79": {
+    "n": 14,
+    "p": 78.6
+   },
+   "60-69": {
+    "n": 15,
+    "p": 60.0
+   },
+   "50-59": {
+    "n": 2,
+    "p": 58.0
+   },
+   "80-89": {
+    "n": 8,
+    "p": 32.0
+   },
+   "90-99": {
+    "n": 1,
+    "p": 64.0
+   }
+  },
   "foot/Double chance": {
    "80-89": {
     "n": 215,
@@ -1427,28 +1511,6 @@
    "70-79": {
     "n": 12,
     "p": 58.3
-   }
-  },
-  "nba/AST": {
-   "70-79": {
-    "n": 40,
-    "p": 62.5
-   },
-   "60-69": {
-    "n": 28,
-    "p": 39.3
-   },
-   "50-59": {
-    "n": 3,
-    "p": 69.8
-   },
-   "80-89": {
-    "n": 2,
-    "p": 65.4
-   },
-   "90-99": {
-    "n": 1,
-    "p": 61.1
    }
   },
   "foot/Tirs (Tottenham Hotspur)": {
@@ -1615,28 +1677,6 @@
     "p": 90.0
    }
   },
-  "nba/REB": {
-   "60-69": {
-    "n": 36,
-    "p": 47.2
-   },
-   "70-79": {
-    "n": 23,
-    "p": 52.2
-   },
-   "50-59": {
-    "n": 9,
-    "p": 65.4
-   },
-   "80-89": {
-    "n": 5,
-    "p": 77.0
-   },
-   "90-99": {
-    "n": 1,
-    "p": 48.7
-   }
-  },
   "foot/Tirs (Inter)": {
    "70-79": {
     "n": 1,
@@ -1785,24 +1825,6 @@
     "p": 40.0
    }
   },
-  "nba/PTS": {
-   "60-69": {
-    "n": 16,
-    "p": 43.8
-   },
-   "70-79": {
-    "n": 25,
-    "p": 48.0
-   },
-   "80-89": {
-    "n": 5,
-    "p": 63.5
-   },
-   "50-59": {
-    "n": 3,
-    "p": 32.8
-   }
-  },
   "foot/Passeur": {
    "30-39": {
     "n": 4,
@@ -1819,28 +1841,6 @@
    "60-69": {
     "n": 7,
     "p": 64.3
-   }
-  },
-  "nba/FG3M": {
-   "60-69": {
-    "n": 15,
-    "p": 60.0
-   },
-   "70-79": {
-    "n": 12,
-    "p": 75.0
-   },
-   "50-59": {
-    "n": 2,
-    "p": 56.3
-   },
-   "80-89": {
-    "n": 8,
-    "p": 31.6
-   },
-   "90-99": {
-    "n": 1,
-    "p": 62.1
    }
   },
   "foot/Tirs (Le Mans)": {
@@ -2539,8 +2539,8 @@
   }
  },
  "replis_sport": {
+  "nba": 56.3,
   "foot": 51.6,
-  "nba": 55.8,
   "tennis": 61.7
  }
 }
