@@ -1737,6 +1737,67 @@ null
 "news": [],
 "pnl": 5.15,
 "settled_at": "2026-12-05T19:37+00:00"
+},
+{
+"legs": [
+{
+"key": "fb|93deed2cc6f80d75270abbb13437c51c|Match nul",
+"ev_key": "fb|93deed2cc6f80d75270abbb13437c51c|Match nul",
+"pj": {
+"kind": "value",
+"src": null,
+"sport": "foot",
+"match_id": "93deed2cc6f80d75270abbb13437c51c",
+"match": "Getafe - Valencia",
+"label": "Match nul",
+"price": 2.85,
+"ko": "2026-12-06T17:30:00Z",
+"res": {
+"espn": "soccer/esp.1",
+"home": "Getafe",
+"away": "Valencia",
+"commence": "2026-12-06T17:30:00Z",
+"key": [
+"h2h",
+"Draw",
+null
+]
+},
+"book": "Unibet",
+"fair_src": "Pinnacle"
+},
+"name": "Getafe - Valencia",
+"team": "LaLiga",
+"opp": "Unibet",
+"stat": "Match nul",
+"side": "",
+"line": 0,
+"dec": 2.85,
+"am": null,
+"price_fr": 2.42,
+"p_sim": 0.3292,
+"p_mkt": 0.3324,
+"date": "2026-12-06T17:30:00Z",
+"gid": "",
+"pid": "",
+"sport": "foot",
+"tag": "simple"
+}
+],
+"stake": 4.2,
+"odds": 2.85,
+"p": 0.3324,
+"ev": -0.0525,
+"kind": "single",
+"mode": "défi",
+"conf": "correcte",
+"id": "2026-12-06-f27",
+"day": "2026-12-06",
+"night": "2026-12-06",
+"challenge": 2,
+"placed_at": "2026-12-06T08:05+00:00",
+"status": "open",
+"news": []
 }
 ],
 "challenges": [
@@ -1746,12 +1807,22 @@ null
 "end_at": "2026-12-06T07:44+00:00",
 "start_eq": 100.0,
 "target": 200.0,
+"status": "terminé",
+"best": 137.18,
+"end_eq": 105.15
+},
+{
+"n": 2,
+"start_at": "2026-12-06T08:05+00:00",
+"end_at": "2026-12-16T08:05+00:00",
+"start_eq": 105.15,
+"target": 210.3,
 "status": "en cours",
-"best": 137.18
+"best": 105.15
 }
 ],
 "topups": [],
-"updated": "2026-12-05T21:41:45+00:00",
+"updated": "2026-12-06T08:05:14+00:00",
 "shadow": [
 {
 "legs": [
@@ -2592,7 +2663,11 @@ null
 ]
 },
 "book": "PMU",
-"fair_src": "Pinnacle"
+"fair_src": "Pinnacle",
+"score": [
+4,
+1
+]
 },
 "name": "Barcelona - Celta Vigo",
 "team": "LaLiga",
@@ -2609,7 +2684,8 @@ null
 "gid": "",
 "pid": "",
 "sport": "foot",
-"tag": "simple"
+"tag": "simple",
+"result": "loss"
 }
 ],
 "stake": 0.0,
@@ -2624,9 +2700,11 @@ null
 "night": "2026-12-05",
 "challenge": 1,
 "placed_at": "2026-12-05T15:43+00:00",
-"status": "open",
+"status": "lost",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": -0.0,
+"settled_at": "2026-12-06T08:05+00:00"
 },
 {
 "legs": [
