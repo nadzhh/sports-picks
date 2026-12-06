@@ -1,65 +1,79 @@
 {
- "at": "2026-12-05T07:02+00:00",
- "last_night": "2026-12-04",
+ "at": "2026-12-06T07:02+00:00",
+ "last_night": "2026-12-05",
  "veille": [
   {
    "src": "Bankroll IA",
-   "night": "2026-12-04",
-   "p": 0.5167,
+   "night": "2026-12-05",
+   "p": 0.4934,
+   "price": 1.96,
+   "win": false,
+   "kind": "player",
+   "stake": 7.3,
+   "label": "BOS @ DET -0 Payton Pritchard moins de 18.5 PRA",
+   "cause": "other",
+   "txt": ""
+  },
+  {
+   "src": "Canal Picks",
+   "night": "2026-12-05",
+   "p": 0.5125,
    "price": 1.88,
    "win": true,
-   "kind": "player",
-   "stake": 8.3,
-   "label": "PHI @ ATL -0 Joel Embiid moins de 33.5 PR"
+   "kind": "coup",
+   "stake": 0.1,
+   "label": "Jayson Tatum moins de 40.5 PRA (BOS @ DET)"
   },
   {
    "src": "Canal Picks",
-   "night": "2026-12-04",
-   "p": 0.5028,
-   "price": 1.93,
+   "night": "2026-12-05",
+   "p": 0.5217,
+   "price": 1.85,
    "win": true,
    "kind": "coup",
    "stake": 0.1,
-   "label": "Onyeka Okongwu moins de 25.5 PRA (PHI @ ATL)"
+   "label": "Cedric Coward moins de 28.5 PRA (MEM @ POR)"
   },
   {
    "src": "Canal Picks",
-   "night": "2026-12-04",
-   "p": 0.5364,
-   "price": 1.81,
-   "win": true,
-   "kind": "coup",
-   "stake": 0.1,
-   "label": "Kyrie Irving moins de 26.5 PR (SA @ DAL)"
+   "night": "2026-12-05",
+   "p": 0.5089,
+   "price": 1.85,
+   "win": false,
+   "kind": "fill",
+   "stake": 0.25,
+   "label": "Moins de 3.5 buts (Barcelona - Celta Vigo)",
+   "cause": "other",
+   "txt": "score 4-1, xG 3.3-1.0"
   }
  ],
  "causes": {
-  "other": 22,
-  "near": 24,
-  "lecture": 11,
+  "other": 24,
+  "near": 22,
   "rate": 25,
   "minutes": 7,
   "market": 1,
   "xg": 4,
+  "lecture": 12,
   "rouge": 2
  },
  "calib": {
   "Bankroll IA": {
-   "n": 69,
-   "win": 0.681,
-   "announced": 0.556,
-   "noise": 0.12,
-   "roi": 0.335
+   "n": 70,
+   "win": 0.671,
+   "announced": 0.555,
+   "noise": 0.119,
+   "roi": 0.316
   },
   "Canal Picks": {
-   "n": 173,
-   "win": 0.572,
-   "announced": 0.556,
-   "noise": 0.076,
-   "roi": 0.006
+   "n": 176,
+   "win": 0.58,
+   "announced": 0.553,
+   "noise": 0.075,
+   "roi": 0.021
   }
  },
  "lessons": [
-  "96 paris perdus en 30 jours : 30 de malchance (bonne lecture, mauvais sort), 66 d'erreur de lecture."
+  "97 paris perdus en 30 jours : 28 de malchance (bonne lecture, mauvais sort), 69 d'erreur de lecture."
  ]
 }
