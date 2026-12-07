@@ -73,7 +73,7 @@ HTML = r"""
       foot:   [['foothist2', 'Historique'], ['bot', '🤖 Bot de nuit']],
       basket: [['nbahist2', 'Historique'], ['nbares', 'Résultats 24 h'], ['bot', '🤖 Bot de nuit']],
       hockey: [['hockeyhist', 'Historique']],
-      both:   [['histboth', 'Tous les picks'], ['bot', '🤖 Bot de nuit']]}}
+      both:   [['histboth', 'Tous les picks'], ['iaduel', '🥊 Duel des IA'], ['bot', '🤖 Bot de nuit']]}}
   };
   var SPORT_LB = {foot: '⚽ Foot', basket: '🏀 Basket', hockey: '🏒 Hockey', both: {bank: 'Σ Les 2', bilan: 'Σ Tous'}};
   // sous-onglet (ou variante) -> [menu, sport, sous-onglet parent]
@@ -166,7 +166,17 @@ HTML = r"""
       .catch(function(){ if(!el.innerHTML) el.innerHTML = '<div class="eb"><div class="eb-card eb-empty">Section hockey en cours de publication : réessaie dans quelques minutes.</div></div>'; });
   }
   window.spHockeyLoad = hkLoad;
-  function hkHide(){ var e = document.getElementById('sport-hockey'); if(e) e.style.display = 'none'; }
+  // 🥊 Duel des IA (07/12/2026, ia_duel_site.py) : fragment duel.html publie par le PC de Wilson (ia_duel.py daily)
+  var duAt = 0;
+  function duLoad(){
+    var el = ensure('iaduel'); duAt = Date.now();
+    fetch('duel.html?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.text(); })
+      .then(function(h){ var m = /^<!--duel:([^>]*)-->/.exec(h);
+        if(m && m[1] !== el.getAttribute('data-v')){ el.innerHTML = h; el.setAttribute('data-v', m[1]); }
+        renderJump(); })
+      .catch(function(){ if(!el.innerHTML) el.innerHTML = '<div class="eb"><div class="eb-card eb-empty">Duel des IA en cours de publication : réessaie dans quelques minutes.</div></div>'; });
+  }
+  function hkHide(){ ['hockey', 'iaduel'].forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; }); }
   if(typeof window._hideAllSportSections === 'function' && !window._hideAllSportSections._hk){   // autres chemins (liens, recherche)
     var _h0 = window._hideAllSportSections;
     window._hideAllSportSections = function(){ hkHide(); return _h0.apply(this, arguments); };
@@ -180,8 +190,13 @@ HTML = r"""
     el.style.display = 'none'; return el;
   }
   function show(t){
-    EXTRA.concat(['hockey']).forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; });
-    if(HK[t]){
+    EXTRA.concat(['hockey', 'iaduel']).forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; });
+    if(t === 'iaduel'){
+      if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
+      document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
+      var du = ensure('iaduel'); du.style.display = 'block';
+      if(!du.getAttribute('data-v') || Date.now() - duAt > 120000) duLoad();
+    } else if(HK[t]){
       if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
       document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
       var hk = ensure('hockey'); hk.style.display = 'block'; hkView();
