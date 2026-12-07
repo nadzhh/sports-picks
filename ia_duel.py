@@ -10,7 +10,11 @@
 - `python ia_duel.py settle`           regle les paris passes (arbitre : Claude Code `claude -p`, recherche web,
                                        hors concours ; verdict + constat + source enregistres).
 - `python ia_duel.py site`             ecrit duel.html (section « Duel des IA », ia_duel_site.py).
-- `python ia_duel.py daily`            tache planifiee Windows : settle + run all + site + commit/push.
+- `python ia_duel.py daily`            tache planifiee Windows (16:00) : settle + run all + site + commit/push, puis
+                                       prepare ChatGPT (demande copiee + chatgpt.com ouvert).
+- `python ia_duel.py chatgpt`          recopie la demande du jour et rouvre chatgpt.com.
+- `python ia_duel.py import chatgpt`   importe la reponse copiee de ChatGPT (presse-papiers) et publie.
+ChatGPT est fait a la main (MANUAL) : Cloudflare refuse en boucle le Chrome pilote, et on ne contourne pas.
 
 Regles : pas de contournement anti-robot (pas de stealth, pas de captcha resolu) ; une IA qui
 bloque ou dont la page a change est notee « absente » ce jour-la, sans faire planter les autres.
@@ -40,7 +44,9 @@ SITES = {
     "chatgpt": "https://chatgpt.com/",
     "grok": "https://grok.com/",
     "gemini": "https://gemini.google.com/app",
+    "copilot": "https://copilot.microsoft.com/",   # modeles GPT d'OpenAI + Bing (ChatGPT bloque par Cloudflare)
 }
+MANUAL = {"chatgpt"}       # Cloudflare refuse le Chrome pilote : Wilson colle la demande et importe la reponse (import)
 MARKER = "FIN_DUEL_IA"
 MAX_WAIT_S = 15 * 60      # une recherche web longue peut prendre plusieurs minutes
 STABLE_S = 30             # reponse consideree finie si plus rien ne bouge pendant 30 s
@@ -51,31 +57,33 @@ JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 def build_prompt(now: datetime) -> str:
     demain = now + timedelta(days=1)
     date_txt = f"{JOURS[now.weekday()]} {now:%d/%m/%Y}"
-    return f"""Nous sommes le {date_txt}, il est {now:%H:%M} heure de Paris.
+    return f"""Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
 
-Rôle : analyste de paris sportifs professionnel. Tu raisonnes en probabilités et en valeur (cote juste contre cote proposée), pas en intuitions. Je suis majeur, je parie légalement en France (Winamax), je décide seul de mes mises : ta tâche est l'analyse. Fais tout ce qui suit SANS me poser de question.
+Nous sommes le {date_txt}, il est {now:%H:%M} heure de Paris.
+
+CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit exactement cette demande. Chaque IA engage des unités fictives sur ses pronostics ; une fois les matchs joués, on note la justesse de ses probabilités (score de Brier) et l'évolution de son capital d'unités à la cote du marché. Fais tout ce qui suit SANS me poser de question.
 
 ÉTAPE 0 — Recherche web OBLIGATOIRE
-- Fais des recherches web avant de répondre. Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés.
+- Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés : cherche-les.
 - PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le {demain:%d/%m/%Y} à 09:00 heure de Paris :
   • Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa.
   • NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris.
 - Vérifie les absents du jour (injury report NBA, gardien titulaire NHL, compositions probables en foot). Statut non confirmé = « à vérifier ».
 - N'invente aucun chiffre. Donnée introuvable = « non trouvé ».
 
-ÉTAPE 1 — Recherche de valeur
-- Cherche les cotes en ligne (Winamax si trouvable, sinon Pinnacle / Oddschecker / OddsPortal) et les erreurs de ligne (ligne française décalée par rapport au consensus). Les bookmakers français prennent environ 10 % de marge.
-- Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; privilégie les marchés dérivés (tirs, tirs cadrés, buteurs, corners) au 1N2.
+ÉTAPE 1 — Analyse
+- Si tu trouves les cotes du marché (Pinnacle, Oddschecker, OddsPortal, bookmakers), note-les : elles servent de référence. Cherche les lignes où le marché te semble se tromper.
+- Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; les marchés dérivés (tirs, tirs cadrés, buteurs, corners) sont acceptés autant que le 1N2.
 - NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
 - NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
 
-ÉTAPE 2 — 5 picks au maximum, 0 si rien ne tient
-Pour chaque pick, en quelques lignes : match, heure de Paris, marché exact, probabilité estimée p, cote juste = 1/p, cote minimale à jouer = 1,08/p, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte, confiance, mise (0,5 / 1 / 2 unités).
+ÉTAPE 2 — EXACTEMENT 5 pronostics (tes 5 meilleurs, sur des matchs du périmètre)
+Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact (le pari précis, sans ambiguïté), cote du marché, probabilité estimée p, nombre d'unités engagées (0,5 / 1 / 2 selon ta confiance), argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte.
 
 FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
 Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
 {{"date_analyse": "{now:%Y-%m-%d}", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
-  {{"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pari en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <nombre ou null>, "source_cote": <"site" ou null>, "cote_minimale": <nombre>, "confiance": "<elevee|moyenne|faible>", "mise": <0.5 ou 1 ou 2>}}
+  {{"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>", "unites": <0.5 ou 1 ou 2>}}
 ]}}
 Puis termine ta réponse par la ligne : {MARKER}"""
 
@@ -106,8 +114,16 @@ def clean_pick(p: dict) -> dict:
                                   "joueur", "selection", "pari", "source_cote", "confiance")}
     for k in ("ligne", "p", "cote_trouvee", "cote_minimale", "mise"):
         out[k] = num(p.get(k))
+    if out["mise"] is None:
+        out["mise"] = num(p.get("unites"))
+    if out["mise"] is not None:                # 0,5 / 1 / 2 unites ; 1 u = 1 € a l'affichage
+        out["mise"] = min(max(out["mise"], 0.5), 2.0)
+    if out["cote_trouvee"] is not None and not (1.01 <= out["cote_trouvee"] <= 50):
+        out["cote_trouvee"] = None             # cote americaine (-110) ou fantaisiste : ignoree
     if out["p"] and out["p"] > 1:          # « 62 » au lieu de 0.62
         out["p"] = round(out["p"] / 100, 4)
+    if out["p"] and not out["cote_minimale"]:   # plus demandee aux IA (ChatGPT refuse les « cotes a jouer ») : 1,08 / p
+        out["cote_minimale"] = round(1.08 / out["p"], 2)
     out["sport"] = (out["sport"] or "").lower().strip() or None
     out["resultat"] = None                 # rempli au reglement
     return out
@@ -149,6 +165,36 @@ def dismiss_popups(page, rounds: int = 3, escape: bool = True) -> int:
     return n
 
 
+CHALLENGE = re.compile(r"vérifiez que vous êtes humain|verify you are human|un instant|just a moment|"
+                       r"êtes-vous un robot|are you a robot|captcha", re.I)
+
+
+def wait_human_check(page, max_s: int = 300) -> bool:
+    """Verification anti-robot (Cloudflare...) : on ne la contourne PAS. Fenetre au premier plan, on attend que
+    Wilson coche la case lui-meme (5 min max). True si la page est debloquee (ou s'il n'y avait rien)."""
+    def blocked():
+        try:
+            if page.locator("iframe[src*='challenges.cloudflare.com'], iframe[title*='Cloudflare']").count():
+                return True
+            return bool(CHALLENGE.search(page.inner_text("body", timeout=3000)[:2000]))
+        except Exception:
+            return False
+    if not blocked():
+        return True
+    print("  ! verification « humain » affichee : coche la case dans la fenetre Chrome (5 min max)", flush=True)
+    try:
+        page.bring_to_front()
+    except Exception:
+        pass
+    t0 = time.time()
+    while time.time() - t0 < max_s:
+        page.wait_for_timeout(3000)
+        if not blocked():
+            page.wait_for_timeout(3000)
+            return True
+    return False
+
+
 def find_input(page):
     sel = "textarea:visible, [contenteditable='true']:visible"
     loc = page.locator(sel)
@@ -187,6 +233,8 @@ def run_one(ctx, ia: str, prompt: str) -> dict:
     try:
         page.goto(SITES[ia], wait_until="domcontentloaded", timeout=60_000)
         page.wait_for_timeout(4000)
+        if not wait_human_check(page):
+            raise RuntimeError("verification anti-robot non validee (personne n'a coche la case)")
         dismiss_popups(page)
         for essai in range(3):
             box = find_input(page)
@@ -361,7 +409,10 @@ def publish(now: datetime):
     for _ in range(3):
         git("pull", "--rebase", "--autostash", "-q")
         if not git("push", "-q").returncode:
-            print("[publication] en ligne")
+            # le site est servi par gh-pages, miroir de master (comme picks-cron.yml / la veille NBA)
+            git("fetch", "-q", "origin", "master")
+            g = git("push", "-q", "origin", "FETCH_HEAD:gh-pages", "--force")
+            print("[publication] en ligne" if not g.returncode else f"[publication] master pousse, gh-pages en echec : {g.stderr[-200:]}")
             return
         time.sleep(20)
     print("[publication] push en echec apres 3 essais (le commit local reste, il partira au prochain passage)")
@@ -369,29 +420,89 @@ def publish(now: datetime):
 
 # ---------------------------------------------------------------- commandes
 
+PROMPT_FILE = LOCAL / "demande_du_jour.json"      # la demande envoyee aux IA ce jour-la (reutilisee pour ChatGPT)
+
+
+def _ps(cmd: str, stdin: str = None) -> str:
+    cp = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], input=stdin, capture_output=True,
+                        text=True, encoding="utf-8")
+    return cp.stdout
+
+
 def cmd_daily():
-    """Tache planifiee : regler les paris passes, interroger les 4 IA, publier."""
-    now = datetime.now(PARIS)
+    """Tache planifiee (16:00) : regler les paris passes, interroger les IA automatiques, publier, puis preparer
+    ChatGPT (demande dans le presse-papiers + chatgpt.com ouvert dans le Chrome habituel)."""
     db = load_db()
-    settle(db, now)
+    settle(db, datetime.now(PARIS))
     cmd_run("all")
     publish(datetime.now(PARIS))
+    cmd_chatgpt_prompt()
+
+
+def cmd_chatgpt_prompt():
+    """ChatGPT a la main : MEME demande que les autres IA, copiee dans le presse-papiers ; chatgpt.com s'ouvre."""
+    if PROMPT_FILE.exists():
+        d = json.loads(PROMPT_FILE.read_text(encoding="utf-8"))
+    else:
+        now = datetime.now(PARIS)
+        d = {"at": now.isoformat(timespec="minutes"), "prompt": build_prompt(now)}
+    # Set-Clipboard lit l'entree standard en UTF-8 sans casser les accents
+    _ps("$t = [Console]::In.ReadToEnd(); Set-Clipboard -Value $t", d["prompt"])
+    os.startfile("https://chatgpt.com/")
+    print("Demande copiee : colle-la dans ChatGPT (Ctrl+V), puis copie sa reponse et lance « Duel IA - importer ChatGPT ».")
+
+
+def cmd_import(ia: str):
+    """Importe la reponse copiee (presse-papiers) d'une IA faite a la main, puis publie."""
+    txt = _ps("[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard -Raw")
+    payload = extract_payload(txt or "")
+    if not payload:
+        print("Aucun bloc JSON de pronostics dans le presse-papiers : copie TOUTE la reponse de ChatGPT "
+              "(bouton « Copier » sous la reponse) et relance.")
+        _ps("Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show("
+            "'Pas de pronostics trouves dans le presse-papiers. Copie toute la reponse de ChatGPT (bouton Copier) et relance.',"
+            "'Duel des IA') | Out-Null")
+        sys.exit(2)
+    at = datetime.now(PARIS)
+    if PROMPT_FILE.exists():
+        at = datetime.fromisoformat(json.loads(PROMPT_FILE.read_text(encoding="utf-8"))["at"])
+    e = save_run(load_db(), ia, at, {"status": "ok", "text": txt, "payload": payload})
+    msg = f"{NAMES_FR.get(ia, ia)} importe : {len(e['picks'])} pronostic(s)."
+    print(msg, flush=True)
+    publish(datetime.now(PARIS))
+    _ps(f"Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show('{msg} Publie sur le site.',"
+        "'Duel des IA') | Out-Null")
+
+
+NAMES_FR = {"chatgpt": "ChatGPT", "perplexity": "Perplexity", "grok": "Grok", "gemini": "Gemini", "copilot": "Copilot"}
 
 
 def cmd_login():
     PROFILE.mkdir(parents=True, exist_ok=True)
     # Chrome NORMAL (pas pilote par Playwright) : Google accepte la connexion.
-    subprocess.Popen([CHROME, f"--user-data-dir={PROFILE}", "--no-first-run", *SITES.values()])
+    subprocess.Popen([CHROME, f"--user-data-dir={PROFILE}", "--no-first-run",
+                      *[u for k, u in SITES.items() if k not in MANUAL]])
     print("Chrome ouvert sur le profil du duel. Connecte-toi a chaque IA, puis ferme Chrome.")
+
+
+def _pid_alive(pid: int) -> bool:
+    out = _ps(f"if (Get-Process -Id {pid} -ErrorAction SilentlyContinue) {{ 'oui' }}")
+    return "oui" in out
 
 
 def cmd_run(which: str):
     from playwright.sync_api import sync_playwright
-    # un seul Chrome a la fois sur le profil : un 2e lancement attend (verrou de plus de 45 min = abandonne, ignore)
+    # un seul Chrome a la fois sur le profil : un 2e lancement attend que le 1er finisse
+    # (verrou d'un processus mort, ou de plus de 45 min : ignore)
     lock = LOCAL / "run.lock"
     LOCAL.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     while lock.exists() and time.time() - lock.stat().st_mtime < 45 * 60 and time.time() - t0 < 45 * 60:
+        try:
+            if not _pid_alive(int(lock.read_text().strip() or 0)):
+                break
+        except ValueError:
+            break
         time.sleep(30)
     lock.write_text(str(os.getpid()))
     try:
@@ -401,20 +512,31 @@ def cmd_run(which: str):
 
 
 def _run(which: str, sync_playwright):
-    ias = list(SITES) if which == "all" else [which]
+    ias = [k for k in SITES if k not in MANUAL] if which == "all" else [which]
     now = datetime.now(PARIS)
     prompt = build_prompt(now)
+    if which == "all":
+        PROMPT_FILE.write_text(json.dumps({"at": now.isoformat(timespec="minutes"), "prompt": prompt},
+                                          ensure_ascii=False), encoding="utf-8")
     db = load_db()
     with sync_playwright() as pw:
         ctx = pw.chromium.launch_persistent_context(
             str(PROFILE), channel="chrome", headless=False, viewport={"width": 1280, "height": 900})
         try:
-            for ia in ias:
-                print(f"[{ia}] envoi...", flush=True)
-                res = run_one(ctx, ia, prompt)
-                e = save_run(db, ia, now, res)
-                print(f"[{ia}] {e['status']} - {len(e['picks'])} pick(s) - web={e['recherche_web']}"
-                      + (f" - {e.get('error')}" if e.get("error") else ""), flush=True)
+            failed = []
+            for passe, liste in ((1, ias), (2, None)):
+                if passe == 2:                       # une 2e chance, apres les autres, pour celles qui ont echoue
+                    liste = failed
+                    if liste:
+                        print(f"2e essai : {', '.join(liste)}", flush=True)
+                for ia in liste:
+                    print(f"[{ia}] envoi...", flush=True)
+                    res = run_one(ctx, ia, prompt)
+                    e = save_run(db, ia, now, res)
+                    print(f"[{ia}] {e['status']} - {len(e['picks'])} pick(s) - web={e['recherche_web']}"
+                          + (f" - {e.get('error')}" if e.get("error") else ""), flush=True)
+                    if passe == 1 and e["status"] == "absente":
+                        failed.append(ia)
         finally:
             ctx.close()
 
@@ -430,6 +552,10 @@ if __name__ == "__main__":
         import ia_duel_site
         ia_duel_site.write_fragment()
         print("duel.html ecrit")
+    elif len(sys.argv) >= 2 and sys.argv[1] == "chatgpt":
+        cmd_chatgpt_prompt()
+    elif len(sys.argv) >= 3 and sys.argv[1] == "import" and sys.argv[2] in SITES:
+        cmd_import(sys.argv[2])
     elif len(sys.argv) >= 3 and sys.argv[1] == "run" and (sys.argv[2] in SITES or sys.argv[2] == "all"):
         cmd_run(sys.argv[2])
     else:

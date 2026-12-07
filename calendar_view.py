@@ -1,7 +1,7 @@
 """
 calendar_view.py — Calendrier mensuel du bilan jour par jour (Wilson, 01/12/2026 : « j'aime beaucoup la façon de voir le
 bilan du jour, de la veille »). Un mois à la fois (flèches ‹ ›), chaque jour en vert (gagnant) ou rouge (perdant), total
-du mois en haut. Sert aux Bankroll IA (en euros) et aux historiques des picks (en unités).
+du mois en haut. Sert aux Bankroll IA (en euros) et aux historiques des picks (1 u = 1 €, affichés en euros depuis le 07/12/2026).
 
 Pas de script global : les flèches portent leur propre code (les fragments rechargés par innerHTML n'exécutent pas les
 <script>), et pas de style= en ligne (optimize_html les fige en classes dans index.html).
@@ -21,7 +21,8 @@ def _fmt(v, unit, short=False):
     if unit == "€":   # 01/12/2026 (Wilson) : « € » aussi dans les cases du calendrier
         s = f"{v:+.0f}" if short and abs(v) >= 10 else f"{v:+.2f}" if not short else f"{v:+.1f}"
         return s.replace(".", ",").replace("-", "−") + (" €" if short else " €")
-    return (f"{v:+.1f}" if short else f"{v:+.2f}").replace(".", ",").replace("-", "−") + " u"
+    # picks (unit « u ») : affiches en euros, 1 u = 1 € (Wilson, 07/12/2026 : « je préfère que tu parles en € »)
+    return (f"{v:+.1f}" if short else f"{v:+.2f}").replace(".", ",").replace("-", "−") + (" €" if short else " €")
 
 
 def card(daily, unit="u", title="Calendrier", sub="", note="", today=None, src=""):

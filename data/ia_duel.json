@@ -109,17 +109,6 @@
   {
    "date": "2026-12-07",
    "at": "2026-12-07T16:43+01:00",
-   "ia": "chatgpt",
-   "status": "absente",
-   "recherche_web": null,
-   "matchs_analyses": null,
-   "picks": [],
-   "raw": "data/ia_duel_raw/2026-12-07_chatgpt.txt",
-   "error": "TimeoutError: Locator.wait_for: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"textarea:visible, [contenteditable='true']:visible\").first to be visible\n"
-  },
-  {
-   "date": "2026-12-07",
-   "at": "2026-12-07T16:43+01:00",
    "ia": "grok",
    "status": "ok",
    "recherche_web": true,
@@ -328,7 +317,29 @@
     }
    ],
    "raw": "data/ia_duel_raw/2026-12-07_gemini.txt"
+  },
+  {
+   "date": "2026-12-07",
+   "at": "2026-12-07T16:50+01:00",
+   "ia": "chatgpt",
+   "status": "absente",
+   "recherche_web": null,
+   "matchs_analyses": null,
+   "picks": [],
+   "raw": "data/ia_duel_raw/2026-12-07_chatgpt.txt",
+   "error": "TimeoutError: Locator.wait_for: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"textarea:visible, [contenteditable='true']:visible\").first to be visible\n    - waiting for\" https://chatgpt.com/\" navigation to finish...\n    - navigated to \"https://chatgpt.com/\"\n"
+  },
+  {
+   "date": "2026-12-07",
+   "at": "2026-12-07T16:55+01:00",
+   "ia": "copilot",
+   "status": "absente",
+   "recherche_web": null,
+   "matchs_analyses": null,
+   "picks": [],
+   "raw": "data/ia_duel_raw/2026-12-07_copilot.txt",
+   "error": "RuntimeError: impossible d'ecrire la demande (fenetre genante ou page changee)"
   }
  ],
- "updated_at": "2026-12-07T16:43+01:00"
+ "updated_at": "2026-12-07T16:55+01:00"
 }

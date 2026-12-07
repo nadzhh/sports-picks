@@ -60,12 +60,12 @@ def _e(s):
 def _bet_tag(b):
     if not b.get("result"): return ""
     return (f'<span class="eb-tag acc">gagné {_su(b["units"])}</span>' if b["result"] == "win"
-            else '<span class="eb-tag neg">perdu −1 u</span>')
+            else '<span class="eb-tag neg">perdu −1 €</span>')
 
 
 def _su(x, d=1):
-    """Unites signees a la francaise : +2,4 u / −1,0 u."""
-    return f"{x:+.{d}f}".replace(".", ",").replace("-", "−") + " u"
+    """Unites signees a la francaise, affichees en euros (1 u = 1 €) : +2,4 € / −1,0 €."""
+    return f"{x:+.{d}f}".replace(".", ",").replace("-", "−") + " €"
 
 
 def _pct(x, d=0):
@@ -751,7 +751,7 @@ def _history_view():
                 f'<td>{_bet_tag(b)}</td></tr>'
                 for g, b in B)
             srcs = sorted({g.get("odds_src") or "" for g, _ in B} - {""})
-            bets_html = (f'<div class="eb-card"><h3 class="eb-h">Paris du simulateur <small>1 u chacun · '
+            bets_html = (f'<div class="eb-card"><h3 class="eb-h">Paris du simulateur <small>1 € chacun · '
                          + (f'{bs["w"]}-{bs["l"]}, {_su(bs["units"])}' if bs else "à venir") + '</small></h3>'
                          f'<div class="eb-scroll"><table class="eb-tbl eb-cards"><tr><th>Match</th><th>Pari</th><th>Cote</th>'
                          f'<th>Simu</th><th>Espérance</th><th>Score</th><th>Résultat</th></tr>{brow}</table></div>'
@@ -763,8 +763,8 @@ def _history_view():
         pu = sum(p.get("units", 0) / (p.get("stake") or 1) for p in dpk)
         facts = (f'<ul class="eb-why-l">'
                  + (f'<li>Picks du jour : <b>{pw}-{len(dpk) - pw}</b>, <b class="{"eb-acc" if pu >= 0 else "eb-neg"}">'
-                    f'{_su(pu)}</b> (1 u par pick, à la cote prise).</li>' if dpk else "")
-                 + (f'<li>Paris du simulateur : <b>{bs["w"]}-{bs["l"]}, {_su(bs["units"])}</b> (1 u par pari) ; '
+                    f'{_su(pu)}</b> (1 € par pick, à la cote prise).</li>' if dpk else "")
+                 + (f'<li>Paris du simulateur : <b>{bs["w"]}-{bs["l"]}, {_su(bs["units"])}</b> (1 € par pari) ; '
                     f'depuis le début : {allb["w"]}-{allb["l"]}, {_su(allb["units"])} (ROI {_su(100 * allb["roi"], 0)[:-2]} %).</li>'
                     if bs and allb else "")
                  + f'<li>Favori du simulateur trouvé <b>{sm["hit"]} fois sur {sm["n"]}</b> ; probabilité '
@@ -786,7 +786,7 @@ def _history_view():
     try:   # calendrier jour par jour des picks foot envoyes (Wilson, 01/12/2026)
         import calendar_view as CV
         cal = CV.card(CV.picks_daily("foot"), "u", "Picks du jour, jour par jour",
-                      "les picks envoyés (onglet Picks, Telegram) · 1 u par pick à la cote prise", src="picks-foot")
+                      "les picks envoyés (onglet Picks, Telegram) · 1 € par pick à la cote prise", src="picks-foot")
     except Exception as e:
         print(f"  [!] calendrier picks foot : {type(e).__name__}: {e}")
         cal = ""

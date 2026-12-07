@@ -149,7 +149,7 @@ def state_summary():
         dec = lambda a: 1 + (a / 100 if a > 0 else 100 / -a)
         u = sum(dec(p["first_price"]) - 1 if p["result"] == "win" else -1 for p in done)
         w = sum(p["result"] == "win" for p in done)
-        out.append(f"Selection du simulateur NBA (suivi reel) : {w}-{len(done) - w}, {u:+.1f} u sur {len(done)} picks.")
+        out.append(f"Selection du simulateur NBA (suivi reel) : {w}-{len(done) - w}, {u:+.1f} € sur {len(done)} picks (1 € par pick).")
     except Exception:
         pass
     # bilans des deux dernieres soirees NBA terminees (sans la liste des picks) et du simulateur foot

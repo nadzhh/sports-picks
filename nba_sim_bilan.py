@@ -243,7 +243,7 @@ def insights(rep, cum):
     n = c["n"]
     if n < 200:
         out.append(f"Échantillon : {n} pick{'s' if n > 1 else ''} réglé{'s' if n > 1 else ''} depuis le début. "
-                   f"Sur 100 picks, le hasard seul fait varier le résultat d'environ ±{math.sqrt(100):.0f} unités : "
+                   f"Sur 100 picks, le hasard seul fait varier le résultat d'environ ±{math.sqrt(100):.0f} € (à 1 € par pick) : "
                    "le gain ou la perte d'une soirée ne prouve rien. Le juge rapide, c'est la CLV (le marché va-t-il dans notre sens ?).")
     if c["with_us"] is not None and c["n_moved"] >= 10:
         ok = c["with_us"] >= 0.6
@@ -305,7 +305,7 @@ def text_report(night=None):
     rep, cum = night_report(night, hist, picks), cumulative(hist, picks)
     s = rep["sum"]
     L = [f"=== Bilan de la soirée NBA du {night} ({rep['done']}/{rep['total']} matchs terminés) ===",
-         f"Picks : {s['w']}-{s['l']}" + (f"-{s['p']}" if s["p"] else "") + f" · {s['units']:+.2f} u"
+         f"Picks : {s['w']}-{s['l']}" + (f"-{s['p']}" if s["p"] else "") + f" · {s['units']:+.2f} €"
          + (f" (ROI {100 * s['roi']:+.1f} %)" if s["roi"] is not None else "")
          + (f" · CLV {100 * s['clv']:+.1f} %" if s["clv"] is not None else "")
          + (f" · {s['void']} remboursé(s)" if s["void"] else "") + (f" · {s['pending']} en attente" if s["pending"] else "")]

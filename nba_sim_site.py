@@ -547,8 +547,8 @@ def _track(picks):
     clv = [r["last_p_mkt"] * _dec(r["first_price"]) - 1 for r in done if r.get("last_p_mkt") is not None]
     clv_txt = f' · CLV {100 * sum(clv) / len(clv):+.1f} %' if clv else ""
     return (f'<span class="eb-meta">Suivi réel depuis le 27/10, tous matchs : <b>{w}-{l}</b> · '
-            f'<b class="{"eb-acc" if profit >= 0 else "eb-neg"}">{profit:+.1f} u</b> '
-            f'({100 * profit / len(done):+.1f} % sur {len(done)} picks, 1 u par pick, première cote proposée){clv_txt}</span>')
+            f'<b class="{"eb-acc" if profit >= 0 else "eb-neg"}">{profit:+.1f} €</b> '
+            f'({100 * profit / len(done):+.1f} % sur {len(done)} picks, 1 € par pick, première cote proposée){clv_txt}</span>')
 
 
 def _selection(g, picks):
@@ -1046,7 +1046,7 @@ def _sgn(x, d=1):
 
 
 def _u(x):
-    return _sgn(x) + " u"
+    return _sgn(x) + " €"
 
 
 def _record(s):
@@ -1080,7 +1080,7 @@ def _night_facts(rep):
         parts = [f'{UNIT.get(k, k)} {by[k][0]}-{by[k][1]}' for k in PICK_STATS if k in by]
         ou = [f'{lab} {by[k][0]}-{by[k][1]}' for k, lab in (("over", "overs"), ("under", "unders")) if k in by]
         items.append(f'<b>{s["w"]} gagnés, {s["l"]} perdus</b>' + (f', {s["p"]} nul{"s" if s["p"] > 1 else ""}' if s["p"] else "")
-                     + f' : <b>{_u(s["units"])}</b> à la première cote proposée (1 u par pick). '
+                     + f' : <b>{_u(s["units"])}</b> à la première cote proposée (1 € par pick). '
                      f'Par stat : {", ".join(parts)} · {", ".join(ou)}.')
     if s["void"]:
         items.append(f'{s["void"]} pick{"s" if s["void"] > 1 else ""} remboursé{"s" if s["void"] > 1 else ""} : joueur absent.')
@@ -1244,7 +1244,7 @@ def _picks_calendar():
     try:
         import calendar_view as CV
         return CV.card(CV.picks_daily("nba"), "u", "Picks du soir, jour par jour",
-                       "les picks envoyés (onglet Picks, Telegram) · 1 u par pick à la cote prise",
+                       "les picks envoyés (onglet Picks, Telegram) · 1 € par pick à la cote prise",
                        "Date de la soirée américaine (les matchs finissent dans la nuit, heure de Paris).", src="picks-nba")
     except Exception as e:
         print(f"  [!] calendrier picks NBA : {type(e).__name__}: {e}")

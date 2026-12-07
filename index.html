@@ -10497,7 +10497,7 @@ window.spChat = (function(){
     else s = short ? v.toFixed(1) : v.toFixed(2);
     if(parseFloat(s) >= 0 && s.charAt(0) !== '-') s = '+' + s;
     s = s.replace('.', ',').replace('-', '−');
-    return s + (unit === '€' ? (short ? ' €' : ' €') : ' u');
+    return s + (short ? ' €' : ' €');   // 07/12/2026 (Wilson) : picks aussi affiches en euros, 1 u = 1 €
   }
   var CNAV = "var c=this.closest('.cal'),m=c.querySelectorAll('.cal-m'),i=[].indexOf.call(m,c.querySelector('.cal-m.on'))+D;if(i<0||i>=m.length)return;m.forEach(function(x){x.classList.remove('on')});m[i].classList.add('on');";
   function pl(n, w){ return n + ' ' + w + (n > 1 ? 's' : ''); }
@@ -10571,7 +10571,7 @@ window.spChat = (function(){
     } else {
       var pf = cal('picks-foot'), pn = cal('picks-nba'), ph = cal('picks-nhl');
       if(!document.getElementById('sport-hockey') && window.spHockeyLoad) spHockeyLoad(function(){ renderBoth(t); });
-      setHTML(el, '<p class="spn-both-note">Tous les picks envoyés (onglet Picks, Telegram), foot, NBA et hockey additionnés : 1 u par pick à la cote prise.'
+      setHTML(el, '<p class="spn-both-note">Tous les picks envoyés (onglet Picks, Telegram), foot, NBA et hockey additionnés : 1 € par pick à la cote prise.'
         + (pf && pn ? '' : ' <b>Un des historiques est encore en chargement.</b>') + '</p>'
         + calCard(merge(merge(pf, pn), ph), 'u', 'Tous les picks, jour par jour', 'foot + NBA + hockey'));
     }
@@ -10637,7 +10637,7 @@ window.spChat = (function(){
     }).join('');
     var yd = new Date(t.getTime() - 864e5);
     setHTML(el, '<div class="eb-card"><div class="hi-t"><h3 class="eb-h">Hier · ' + yd.getDate() + ' ' + MOIS[yd.getMonth()] + '</h3>'
-      + '<small class="eb-meta">picks en unités (1 u par pick) · bankrolls en euros · touche une case pour le détail'
+      + '<small class="eb-meta">picks à 1 € par pick · bankrolls en euros · touche une case pour le détail'
       + (any ? '' : ' · aucun pari réglé hier') + '</small></div><div class="hi-g">' + h + '</div></div>');
   }
 

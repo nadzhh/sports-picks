@@ -40,7 +40,7 @@ def build_ev_card(sport):
         f'<td class="n"><b>{p["price"]:.2f}</b></td><td class="n">{1 / p["fair"]:.2f}</td>'
         f'<td class="n eb-acc">+{100 * p["ev"]:.1f} %</td></tr>' for p in picks)
     sm = ev_scan.summary(st)
-    track = (f'Suivi : {sm["n"]} value bets réglés ({sm["w"]}-{sm["l"]}, {sm["units"]:+.1f} u)'
+    track = (f'Suivi : {sm["n"]} value bets réglés ({sm["w"]}-{sm["l"]}, {sm["units"]:+.1f} €)'
              + (f', CLV {100 * sm["clv"]:+.1f} %' if sm["clv"] is not None else "") + "." if sm["n"] else
              "Suivi : aucun value bet réglé pour l’instant.").replace(".", ",", 0)
     table = (f'<div class="eb-scroll"><table class="eb-tbl"><tr><th>Coup d’envoi</th><th>Match</th><th>Pari</th><th>Bookmaker</th>'

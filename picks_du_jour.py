@@ -589,8 +589,8 @@ def message(picks, now):
     head = f"🎯 <b>Picks du jour</b> · {_paris(now):%d/%m}"
     s = stats()
     foot = (f"\n\n<i>Suivi du canal depuis le {s['since'][8:]}/{s['since'][5:7]} : {s['w']}-{s['n'] - s['w']}, "
-            f"{s['units']:+.1f} u (ROI {100 * s['roi']:+.0f} %)"
-            + (f", au prix français estimé {s['units_fr']:+.1f} u (ROI {100 * s['roi_fr']:+.0f} %)" if s["units_fr"] != s["units"] else "")
+            f"{s['units']:+.1f} € (ROI {100 * s['roi']:+.0f} %)"
+            + (f", au prix français estimé {s['units_fr']:+.1f} € (ROI {100 * s['roi_fr']:+.0f} %)" if s["units_fr"] != s["units"] else "")
             + ".</i>" if s else
             "\n\n<i>Chaque pick posté est suivi : le bilan du canal s'affichera ici.</i>")
     best = [x for x in picks if x["kind"] == "best"]
@@ -603,7 +603,7 @@ def message(picks, now):
 
     def mise(x):
         k = x.get("stake", 1.0)
-        return f" · mise <b>{(f'{k:g}').replace('.', ',')} u</b>"
+        return f" · mise <b>{(f'{k:g}').replace('.', ',')} €</b>"
     if not picks and not best and not safe and not boost and not filler and not coups and not hockey:
         return (head + "\n\nAucun pari ne bat la marge du bookmaker pour les 24 prochaines heures. "
                 "Je préfère ne rien poster que poster un pari perdant sur la durée." + foot)
@@ -634,7 +634,7 @@ def message(picks, now):
         sc = stats(("coup",))
         if sc:
             lines.append(f"<i>Bons coups depuis le {sc['since'][8:]}/{sc['since'][5:7]} : {sc['w']}-{sc['n'] - sc['w']}, "
-                         f"{sc['units']:+.1f} u (ROI {100 * sc['roi']:+.0f} %).</i>")
+                         f"{sc['units']:+.1f} € (ROI {100 * sc['roi']:+.0f} %).</i>")
     if boost:
         lines.append("\n⚡ <b>Cotes boostées rentables</b> — boost au-dessus de sa cote juste (modèle calé sur Pinnacle, "
                      "vérifié sur 2 548 matchs), espérance ≥ +5 %.")
@@ -658,7 +658,7 @@ def message(picks, now):
         ss = stats(("safe",))
         if ss:
             lines.append(f"<i>Palier safe depuis le {ss['since'][8:]}/{ss['since'][5:7]} : {ss['w']}-{ss['n'] - ss['w']}, "
-                         f"{ss['units']:+.1f} u (ROI {100 * ss['roi']:+.0f} %).</i>")
+                         f"{ss['units']:+.1f} € (ROI {100 * ss['roi']:+.0f} %).</i>")
     if best:
         m = fr_margin()
         lines.append("\n💡 <b>Meilleurs prix du jour</b> — pas de la value : les paris où la marge du bookmaker est la plus "
@@ -672,7 +672,7 @@ def message(picks, now):
         sb = stats(("best",))
         if sb:
             lines.append(f"<i>Palier meilleur prix depuis le {sb['since'][8:]}/{sb['since'][5:7]} : {sb['w']}-{sb['n'] - sb['w']}, "
-                         f"{sb['units']:+.1f} u (ROI {100 * sb['roi']:+.0f} %).</i>")
+                         f"{sb['units']:+.1f} € (ROI {100 * sb['roi']:+.0f} %).</i>")
     if filler:
         lines.append("\n➕ <b>Complément du soir</b> — pas de la value : les paris les moins chers du moment, à mise réduite "
                      "pour limiter le coût.")
@@ -684,7 +684,7 @@ def message(picks, now):
         sf = stats(("fill",))
         if sf:
             lines.append(f"<i>Complément depuis le {sf['since'][8:]}/{sf['since'][5:7]} : {sf['w']}-{sf['n'] - sf['w']}, "
-                         f"{sf['units']:+.1f} u (ROI {100 * sf['roi']:+.0f} %).</i>")
+                         f"{sf['units']:+.1f} € (ROI {100 * sf['roi']:+.0f} %).</i>")
     if hockey:
         lines.append("\n🏒 <b>Hockey NHL</b> — les issues les plus probables du soir (cote DraftKings sans sa marge, pas de "
                      "simulation hockey) : pas de la value, petite mise, suivi à part.")
@@ -694,7 +694,7 @@ def message(picks, now):
         sh = stats(("hockey",))
         if sh:
             lines.append(f"<i>Hockey depuis le {sh['since'][8:]}/{sh['since'][5:7]} : {sh['w']}-{sh['n'] - sh['w']}, "
-                         f"{sh['units']:+.1f} u (ROI {100 * sh['roi']:+.0f} %).</i>")
+                         f"{sh['units']:+.1f} € (ROI {100 * sh['roi']:+.0f} %).</i>")
     try:   # props NBA facon PropsEdge : a prendre seulement si la cote francaise atteint le seuil
         import nba_props_edge as PE
         pe = PE.candidates(now)[:3]

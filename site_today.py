@@ -91,7 +91,7 @@ def _units(x):
 
 
 def _stake(x):
-    return f" · mise <b>{_units(x)} u</b>"
+    return f" · mise <b>{_units(x)} €</b>"
 
 
 ICO = {"foot": "⚽", "nba": "🏀", "nhl": "🏒"}
@@ -120,7 +120,7 @@ def _tier_stats(kinds):
     if not s: return '<p class="eb-note">Bilan affiché dès les premiers paris réglés.</p>'
     u = _fr(s["units"], 1)
     return (f'<p class="eb-note">Bilan depuis le {s["since"][8:]}/{s["since"][5:7]} : {s["w"]}-{s["n"] - s["w"]}, '
-            f'{u if s["units"] < 0 else "+" + u} u (ROI {100 * s["roi"]:+.0f} %).</p>')
+            f'{u if s["units"] < 0 else "+" + u} € (ROI {100 * s["roi"]:+.0f} %).</p>')
 
 
 _TIERS = {}
@@ -244,7 +244,7 @@ def picks_table(sport):
                  f'<span class="eb-tag {cls}">{lab}</span></td><td>{_e(x["book"])}</td><td class="n"><b>{_fr(x["price"])}</b>'
                  + (f'<br><span class="eb-dim">≈ {_fr(fr)} FR</span>' if (fr := PJ.fr_est(x)) else "") + '</td>'
                  f'<td class="n">{_pc(x["p"])}</td><td class="n">{ev}</td>'
-                 f'<td class="n">{_units(x)} u</td></tr>'
+                 f'<td class="n">{_units(x)} €</td></tr>'
                  + (f'<tr class="pk-det"><td colspan="8">{det}</td></tr>' if det else ""))
     table = (f'<div class="eb-scroll"><table class="eb-tbl eb-cards"><tr><th>Heure</th><th>Match</th><th>Pari</th>'
              f'<th>Bookmaker</th><th>Cote</th><th>Gagné</th><th>Espérance</th><th>Mise</th></tr>{rows}</table></div>' if rows else
@@ -253,9 +253,9 @@ def picks_table(sport):
     return (PK_CSS + '<div class="eb-card"><h3 class="eb-h">🎯 Picks du jour <small>value · boosts · safe · meilleur prix · '
             'complément · cliquer une ligne pour l’analyse</small></h3>' + table +
             '<p class="eb-note">Les mêmes que l’onglet Aujourd’hui et le canal Telegram. Value = espérance positive contre la '
-            'cote juste Pinnacle (1 u) ; boost = cote boostée Winamax au-dessus de sa cote juste (1 u) ; safe = cote ≥ 1,40 '
-            'gagnée au moins 2 fois sur 3 (0,5 u) ; meilleur prix et complément = pas de la value, les paris les moins chers '
-            'du soir (0,25 u). Seules ces lignes déclenchent la notification « nouveaux picks ».</p></div>')
+            'cote juste Pinnacle (1 €) ; boost = cote boostée Winamax au-dessus de sa cote juste (1 €) ; safe = cote ≥ 1,40 '
+            'gagnée au moins 2 fois sur 3 (0,5 €) ; meilleur prix et complément = pas de la value, les paris les moins chers '
+            'du soir (0,25 €). Seules ces lignes déclenchent la notification « nouveaux picks ».</p></div>')
 
 
 def _picks_card(now, sims, nba):
@@ -263,36 +263,36 @@ def _picks_card(now, sims, nba):
     n = sum(len(L) for L in T.values())
     out = ('<div class="eb-card"><h3 class="eb-h">🎯 Picks du soir <small>' + (f"{n} pari{'s' if n > 1 else ''} · " if n else "")
            + 'classés du meilleur au moins bon, mise adaptée</small></h3>')
-    out += '<div class="td-tier">Value <span class="eb-tag acc">espérance positive · 1 u</span></div>'
+    out += '<div class="td-tier">Value <span class="eb-tag acc">espérance positive · 1 €</span></div>'
     out += ("".join(_pick_row(x, sims, nba) for x in T["value"]) if T["value"] else
             '<p class="td-none">Aucun pari ne bat la marge du bookmaker en ce moment.</p>')
     out += _tier_stats(("value", "prop"))
     if T["coup"]:
-        out += ('<div class="td-tier">🔥 Bons coups <span class="eb-tag acc">analyse très favorable · 0,5 u</span></div>'
+        out += ('<div class="td-tier">🔥 Bons coups <span class="eb-tag acc">analyse très favorable · 0,5 €</span></div>'
                 + "".join(_pick_row(x, sims, nba) for x in T["coup"])
                 + f'<p class="eb-note">L’analyse avant le prix : au moins {PJ.COUP_MIN_PRO} faits pour et {PJ.COUP_MIN_NET} de '
                   'plus que contre, simulation d’accord, objection principale avec une réponse. Ils peuvent coûter un peu '
                   '(coût affiché) ; leur bilan est suivi à part pour vérifier que l’analyse paie.</p>' + _tier_stats(("coup",)))
     if T["boost"]:
-        out += ('<div class="td-tier">⚡ Cotes boostées <span class="eb-tag acc">au-dessus de leur cote juste · 1 u</span></div>'
+        out += ('<div class="td-tier">⚡ Cotes boostées <span class="eb-tag acc">au-dessus de leur cote juste · 1 €</span></div>'
                 + "".join(_pick_row(x, sims, nba) for x in T["boost"]) + _tier_stats(("boost",)))
     if T["safe"]:
-        out += ('<div class="td-tier">🛡️ Safe <span class="eb-tag">cote ≥ 1,40 · gagné ≥ 2 fois sur 3 · 0,5 u</span></div>'
+        out += ('<div class="td-tier">🛡️ Safe <span class="eb-tag">cote ≥ 1,40 · gagné ≥ 2 fois sur 3 · 0,5 €</span></div>'
                 + "".join(_pick_row(x, sims, nba) for x in T["safe"])
                 + '<p class="eb-note">Safe ne veut pas dire sûr : ils se perdent environ 1 fois sur 3.</p>' + _tier_stats(("safe",)))
     if T["best"]:
         m = PJ.fr_margin()
-        out += ('<div class="td-tier">💡 Meilleurs prix <span class="eb-tag">pas de la value · simulation d’accord · 0,25 u</span></div>'
+        out += ('<div class="td-tier">💡 Meilleurs prix <span class="eb-tag">pas de la value · simulation d’accord · 0,25 €</span></div>'
                 + "".join(_pick_row(x, sims, nba) for x in T["best"])
                 + (f'<p class="eb-note">Un pari français moyen coûte {_fr(100 * -m, 1)} % aujourd’hui ; ceux-ci coûtent '
                    'moins.</p>' if m else "") + _tier_stats(("best",)))
     if T["fill"]:
-        out += ('<div class="td-tier">➕ Complément du soir <span class="eb-tag">les moins chers · 0,25 u</span></div>'
+        out += ('<div class="td-tier">➕ Complément du soir <span class="eb-tag">les moins chers · 0,25 €</span></div>'
                 + "".join(_pick_row(x, sims, nba) for x in T["fill"])
                 + '<p class="eb-note">Pas de la value : ils coûtent un peu (coût affiché), d’où la mise réduite. Ils complètent '
                   'la soirée jusqu’à 5 paris ; leur bilan est suivi à part.</p>' + _tier_stats(("fill",)))
     if T["hockey"]:
-        out += ('<div class="td-tier">🏒 Hockey NHL <span class="eb-tag">les plus probables · ' + _units(T["hockey"][0]) + ' u</span></div>'
+        out += ('<div class="td-tier">🏒 Hockey NHL <span class="eb-tag">les plus probables · ' + _units(T["hockey"][0]) + ' €</span></div>'
                 + "".join(_pick_row(x, sims, nba) for x in T["hockey"])
                 + '<p class="eb-note">Pas de simulation hockey : probabilité de la cote DraftKings sans sa marge, donc pas de '
                   'value (coût affiché). Au plus ' + str(PJ.HOCKEY_MAX) + ' par soir, en plus des picks foot et NBA ; '
@@ -556,7 +556,7 @@ def _bilan_card():
         s = PJ.stats(kinds)
         if L: lines.append((lab, col, L))
         legend += (f'<span class="td-lg"><i style="background:{col}"></i>{lab} : ' + (
-            f'{s["w"]}-{s["n"] - s["w"]}, <b>{"+" if s["units"] >= 0 else ""}{_fr(s["units"], 1)} u</b> '
+            f'{s["w"]}-{s["n"] - s["w"]}, <b>{"+" if s["units"] >= 0 else ""}{_fr(s["units"], 1)} €</b> '
             f'(ROI {100 * s["roi"]:+.0f} %)' + (f' · CLV {100 * s["clv"]:+.1f} %'.replace(".", ",") if s.get("clv") is not None else "")
             if s else '<span class="eb-dim">pas encore de pari réglé</span>') + '</span>')
     curve = (_curve_svg(lines) if lines else

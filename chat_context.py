@@ -72,7 +72,7 @@ def reliability(now):
         ps = sum(p["first_p_sim"] for p in P) / len(P); pm = sum(p["first_p_mkt"] for p in P) / len(P)
         clv = [p["last_p_mkt"] * _dec(p["first_price"]) - 1 for p in P if p.get("last_p_mkt") is not None]
         out.append(f"- Sélection du simulateur NBA (props passes / 3 pts / interceptions / contres, 1re cote DraftKings) : "
-                   f"{w}-{len(P) - w}, {u:+.1f} u sur {len(P)} ({100 * u / len(P):+.1f} %) ; le simulateur annonçait {_pc(ps)}, "
+                   f"{w}-{len(P) - w}, {u:+.1f} € sur {len(P)} ({100 * u / len(P):+.1f} %) ; le simulateur annonçait {_pc(ps)}, "
                    f"réussite réelle {_pc(w / len(P))}, marché sans marge {_pc(pm)}"
                    + (f" ; CLV {100 * sum(clv) / len(clv):+.1f} %" if clv else "") + " → le simulateur seul ne bat pas la marge.")
         g = defaultdict(list)
@@ -94,7 +94,7 @@ def reliability(now):
             w = sum(p["result"] == "WIN" for p in H)
             u = sum(p["real_cote"] - 1 if p["result"] == "WIN" else -1 for p in H)
             out.append(f"- Picks NBA « high value » (moteur props, cotes réelles FanDuel / DraftKings, 45 j) : "
-                       f"{w}-{len(H) - w}, {u:+.1f} u sur {len(H)} ({100 * u / len(H):+.1f} %).")
+                       f"{w}-{len(H) - w}, {u:+.1f} € sur {len(H)} ({100 * u / len(H):+.1f} %).")
         F = []
         for p in (list((_load("data/picks_history.json", {}) or {}).values()) or [[]])[0]:
             if p.get("result") not in ("WIN", "LOSS") or (p.get("date") or "") < "2026-10-01": continue
@@ -108,7 +108,7 @@ def reliability(now):
             w = sum(p["result"] == "WIN" for p, _ in F)
             u = sum(c - 1 if p["result"] == "WIN" else -1 for p, c in F)
             out.append(f"- Picks foot « high value » (critères du récap Telegram, cote bookmaker réelle, depuis le 01/10) : "
-                       f"{w}-{len(F) - w}, {u:+.1f} u sur {len(F)} ({100 * u / len(F):+.1f} %).")
+                       f"{w}-{len(F) - w}, {u:+.1f} € sur {len(F)} ({100 * u / len(F):+.1f} %).")
     except Exception:
         pass
     # Calibration des marches foot (moteur picks)
@@ -132,7 +132,7 @@ def reliability(now):
         import picks_du_jour
         s_ = picks_du_jour.stats()
         out.append(f"- Canal Telegram « Picks » (mes picks postés à Wilson depuis le {s_['since']}) : {s_['w']}-{s_['n'] - s_['w']}, "
-                   f"{s_['units']:+.1f} u ({100 * s_['roi']:+.1f} %)." if s_ else
+                   f"{s_['units']:+.1f} € ({100 * s_['roi']:+.1f} %)." if s_ else
                    "- Canal Telegram « Picks » : pas encore de pick posté réglé (filtre : espérance > 0 en probabilité recalée).")
     except Exception:
         pass
@@ -152,7 +152,7 @@ def reliability(now):
     if R:
         w = sum(p["result"] == "win" for p in R)
         u = sum(p["price"] - 1 if p["result"] == "win" else -1 for p in R)
-        out.append(f"- Value bets (cote FR > cote juste Pinnacle) : {w}-{len(R) - w}, {u:+.1f} u sur {len(R)}.")
+        out.append(f"- Value bets (cote FR > cote juste Pinnacle) : {w}-{len(R) - w}, {u:+.1f} € sur {len(R)}.")
     else:
         out.append("- Value bets (cote FR > cote juste Pinnacle) : seul avantage validé sur l'historique (CLV +6 à +9 % "
                    "sur les plus/moins 2,5 buts, 2 saisons) ; pas encore de résultat réel suivi.")

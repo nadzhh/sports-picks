@@ -35,7 +35,7 @@ def _fr(x, d=2):
 
 
 def _u(x):
-    return (f"{x:+.2f}".replace(".", ",").replace("-", "−")) + " u"
+    return (f"{x:+.2f}".replace(".", ",").replace("-", "−")) + " €"
 
 
 def _t(iso):
@@ -78,7 +78,7 @@ def _picks_view(now):
     rule = (f'<div class="eb-card"><h3 class="eb-h">Comment sont choisis les picks hockey</h3><p class="eb-note">'
             f'Pas de simulation hockey : la probabilité vient de la cote DraftKings dont on retire la marge. Je garde les issues '
             f'gagnées au moins {round(100 * PJ.HOCKEY_MIN_P)} % du temps, à une cote d’au moins {_fr(PJ.HOCKEY_MIN_ODDS)}, '
-            f'un pari par match, {PJ.HOCKEY_MAX} au plus par soir, mise {f'{PJ.STAKE["hockey"]:g}'.replace('.', ',')} u (celle du palier Complément). Ce n’est pas de la value : '
+            f'un pari par match, {PJ.HOCKEY_MAX} au plus par soir, mise {f'{PJ.STAKE["hockey"]:g}'.replace('.', ',')} € (celle du palier Complément). Ce n’est pas de la value : '
             'chaque pari coûte la marge DraftKings (environ 4 %), davantage en France. Le bilan '
             '(Bilan › Hockey) dira si ça vaut la peine d’aller plus loin.</p></div>')
     return site_today.picks_table("nhl") + _games_card(now) + rule
@@ -114,7 +114,7 @@ def _hist_view():
     try:
         import calendar_view as CV
         cal = CV.card(CV.picks_daily("nhl"), "u", "Picks hockey, nuit par nuit",
-                      "gain ou perte des picks réglés, en unités, à la cote prise", src="picks-nhl")
+                      "gain ou perte des picks réglés, 1 € par pick à la cote prise", src="picks-nhl")
     except Exception as e:
         print(f"  [!] hockey, calendrier : {type(e).__name__}: {e}")
     by = {}

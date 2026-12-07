@@ -3440,8 +3440,8 @@ def build_tennis_history(history_data):
             n_betted += 1
             roi_units += (cote - 1) if p.get("result") == "WIN" else -1
         roi_pct = (roi_units / n_betted * 100) if n_betted else 0
-        roi_titre = "ROI (1u/pick)"
-        roi_val = "%+.2fu" % roi_units
+        roi_titre = "ROI (1 €/pick)"
+        roi_val = "%+.2f €" % roi_units
         roi_sous = "%+.1f%% sur %d" % (roi_pct, n_betted)
 
     wr_color  = "#22c55e" if wr >= 55 else ("#84cc16" if wr >= 50 else "#ef4444")
@@ -4307,8 +4307,8 @@ def build_foot_history(history_data):
             n_betted += 1
             roi_units += (cote - 1) if p.get("result") == "WIN" else -1
         roi_pct = (roi_units / n_betted * 100) if n_betted else 0
-        roi_titre = "ROI (1u/pick)"
-        roi_val = "%+.2fu" % roi_units
+        roi_titre = "ROI (1 €/pick)"
+        roi_val = "%+.2f €" % roi_units
         roi_sous = "%+.1f%% sur %d bets" % (roi_pct, n_betted)
 
     wr_color = "#22c55e" if wr >= 55 else ("#84cc16" if wr >= 50 else "#ef4444")
@@ -4527,7 +4527,7 @@ def build_nba_history(history_data):
         f'<div style="color:{wr_color};font-size:22px;font-weight:800">{wr:.1f}%</div>'
         f'<div style="color:#64748b;font-size:10px">{wins}W · {losses}L · {pushes}P</div></div>'
         f'<div><div style="color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:1px">ROI</div>'
-        f'<div style="color:{roi_color};font-size:22px;font-weight:800">{roi_units:+.2f}u</div>'
+        f'<div style="color:{roi_color};font-size:22px;font-weight:800">{roi_units:+.2f} €</div>'
         f'<div style="color:#64748b;font-size:10px">{roi_pct:+.1f}% sur {n_betted} bets</div></div>'
         f'<div><div style="color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:1px">DNP</div>'
         f'<div style="color:#94a3b8;font-size:22px;font-weight:800">{dnp}</div></div>'
@@ -7140,7 +7140,7 @@ def build_html(matches, team_ai, player_ai, pstats_data, nba_picks=None, nba_his
   <div id="sport-nbahist" style="display:none">
     <div class="legend">
       <b>🏆 Historique NBA</b> — Picks NBA résolus automatiquement via stats.nba.com après FT ·
-      <b>Win Rate</b> = % succès sur picks décidés · <b>ROI</b> = profit/perte cumulé (mise 1u/pick aux cotes réelles) ·
+      <b>Win Rate</b> = % succès sur picks décidés · <b>ROI</b> = profit/perte cumulé (mise 1 €/pick aux cotes réelles) ·
       <span style="color:#22c55e">✓</span> gagné · <span style="color:#ef4444">✗</span> perdu · DNP = joueur absent
     </div>
     {nba_hist_html}

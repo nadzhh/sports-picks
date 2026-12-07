@@ -70,7 +70,7 @@ def _choices(state):
         w = sum(b["status"] == "won" for b in bs)
         u = sum((b["odds"] - 1) if b["status"] == "won" else -1 for b in bs)
         us = f"{u:+.2f}".replace(".", ",").replace("-", "−")
-        return (f'<b>{w}-{len(bs) - w}</b> ({_pct(w / len(bs))}) · <b class="{"eb-acc" if u >= 0 else "eb-neg"}">{us} u</b>')
+        return (f'<b>{w}-{len(bs) - w}</b> ({_pct(w / len(bs))}) · <b class="{"eb-acc" if u >= 0 else "eb-neg"}">{us} €</b>')
 
     rows = ""
     for d in reversed(days[-5:]):
@@ -84,7 +84,7 @@ def _choices(state):
                 f'esp. {_pct(b["ev"], True)}</span>' for b in sorted(bs, key=lambda b: -b["ev"])[:6]) or "–"
         rows += f'<tr><td class="n eb-dim">{d[8:]}/{d[5:7]}</td><td>{cell(ch)}</td><td>{cell(ex)}</td></tr>'
     return ('<div class="eb-card"><h3 class="eb-h">Mes choix vs les paris écartés <small>depuis le '
-            f'{since[8:]}/{since[5:7]} · 1 u par pari</small></h3>'
+            f'{since[8:]}/{since[5:7]} · 1 € par pari</small></h3>'
             f'<div class="eb-stats">{_stat("Mes paris", line(mine), "simples et joueurs")}'
             f'{_stat("Écartés", line(sh), "réglés sans mise")}</div>'
             '<div class="eb-scroll"><table class="eb-tbl eb-cards"><tr><th>Jour</th><th>Pris</th><th>Écartés</th></tr>'

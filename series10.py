@@ -107,7 +107,7 @@ CSS = """<style>
 def card_html():
     s = summary()
     return (CSS + '<div class="eb-card"><h3 class="eb-h">🔟 Séries de 10 paris <small>l’objectif : le plus de séries '
-            'positives possible</small></h3>' + _block("Canal Picks", s["canal"], "u") + _block("Bankroll IA", s["bankroll"], "€")
+            'positives possible</small></h3>' + _block("Canal Picks", s["canal"], "€") + _block("Bankroll IA", s["bankroll"], "€")
             + '<p class="eb-note">Chaque pastille = 10 paris réglés à la suite (verte : gain, rouge : perte). « Attendu » : '
               'la chance qu’une série soit positive d’après les probabilités et les cotes de ses paris. Même des paris à '
               '+10 % d’espérance perdent environ une série de 10 sur quatre ; sur la durée, c’est la part de séries positives '
@@ -117,7 +117,7 @@ def card_html():
 def text():
     """Ligne de resume (bot d'amelioration, Telegram)."""
     s = summary(); out = []
-    for k, lab, u in (("canal", "canal Picks", "u"), ("bankroll", "Bankroll IA", "€")):
+    for k, lab, u in (("canal", "canal Picks", "€"), ("bankroll", "Bankroll IA", "€")):
         R = s[k]
         if R["done"]:
             out.append(f"{lab} : {R['pos']}/{len(R['done'])} séries de 10 positives (attendu {round(100 * R['expected'])} %)")

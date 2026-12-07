@@ -167,10 +167,10 @@ def adjust_stakes(params):
         s = PJ.stats(kinds)
         if not s or s.get("clv") is None or s.get("clv_n", 0) < STAKE_MIN_N: continue
         if s["clv"] < STAKE_CUT and cur[key] > 0.1:
-            new = max(0.1, round(cur[key] / 2, 2)); notes.append(f"{key} : CLV {100 * s['clv']:+.1f} % sur {s['clv_n']} -> mise {cur[key]:g} -> {new:g} u")
+            new = max(0.1, round(cur[key] / 2, 2)); notes.append(f"{key} : CLV {100 * s['clv']:+.1f} % sur {s['clv_n']} -> mise {cur[key]:g} -> {new:g} €")
             cur[key] = new
         elif s["clv"] >= 0 and cur[key] < base[key]:
-            notes.append(f"{key} : CLV {100 * s['clv']:+.1f} % -> mise rendue a {base[key]:g} u"); cur[key] = base[key]
+            notes.append(f"{key} : CLV {100 * s['clv']:+.1f} % -> mise rendue a {base[key]:g} €"); cur[key] = base[key]
     if "value" in cur: cur["prop"] = cur["value"]
     params["stakes"] = {k: v for k, v in cur.items() if v != base[k]}
     return notes
