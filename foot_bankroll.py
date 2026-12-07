@@ -42,15 +42,15 @@ PATH = Path("data/foot_bankroll.json")
 START = 100.0
 DAYS = 10
 RULES = {
-    "single_odds": (1.50, 3.00), "per_day_single": 2, "per_day_combo": 2,
+    "single_odds": (1.25, 2.00), "per_day_single": 2, "per_day_combo": 2,
     "stake": {"forte": 0.15, "moyenne": 0.10, "correcte": 0.05}, "combo_stake": 0.08,
-    "cost": {"moyenne": -0.03, "correcte": -0.06},
-    "leg_odds": (1.25, 2.20), "leg_p": 0.55, "leg_ev": -0.05, "combo_odds": (2.0, 4.0), "combo_cost": -0.08,
+    "cost": {"moyenne": -0.12, "correcte": -0.12},   # 07/12 : la marge ne compte plus (Wilson)
+    "leg_odds": (1.10, 1.60), "leg_p": 0.60, "leg_ev": -0.15, "combo_odds": (2.0, 4.5), "combo_cost": -1.0,
     "day_max": 0.35, "brake_below": 50.0, "brake": 0.5, "min_stake": 0.5,
     "lead_min": 25, "horizon_h": 16, "first_hour": 9,
     # 26/11/2026 (Wilson : « buteurs titulaires, passes décisives », mises normales) : paris joueurs, compositions
     # officielles publiees (foot_player_props), 2 par jour, 1 par match, cote 1,80 a 5,00
-    "per_day_player": 2, "player_odds": (1.80, 5.00), "player_max": 0.05, "odds_ref": 2.5,
+    "per_day_player": 2, "player_odds": (1.25, 5.00), "player_max": 0.05, "odds_ref": 2.5,
     # 30/11/2026 (Wilson : « mises de 0,5 % a 15 %, tu peux faire des gros combines jusqu'a 10 matchs pour cumuler des
     # cotes, en gardant la gestion du foot ») : 1 gros combine par jour, 4 a 10 matchs, cote 5 a 30 ; la marge se
     # multiplie a chaque match (mesure 30/11 : -5 a -7 % de CLV par jambe courte -> ~-40 % sur 10) : cout <= 25 % selon
@@ -165,9 +165,18 @@ def odds_factor(d):
 # reussite pour 27 % annonces par le marche, ROI -14 % ; buteurs / passeurs joues 2 sur 14, -50,40 EUR ; labo :
 # « simu_recale », qui joue ces ecarts, -10 % sur 319 paris). Quand ils sont d'accord et que c'est probable, ca passe
 # (defis : ecart -3..+7 pts et marche >= 45 % -> 56 % de reussite, +6 % sur 57 ; labo « consensus » 63 %, +4,8 % sur 314).
-ACCORD = (-0.03, 0.07)        # ecart simulation - marche accepte
-P_TIER = (("forte", 0.55), ("moyenne", 0.50), ("correcte", 0.45))   # probabilite du marche (sans marge) mini par niveau
-COMBO_WINDOWS = ((2.0, 3.0), (3.0, 4.0))   # cotes totales des 2 combines du jour
+# 07/12/2026, 2e temps (Wilson : « 3 matchs avec 1 vainqueur a 1,25, je m'en fous, en combine ca fait une tres belle cote ;
+# Sengun -35,5 PRA finit a 55, Getafe-Valencia nul -> Valencia gagne 3-0 : mauvaises analyses ; tu te fies trop a la marge
+# bookmaker, je m'en branle de la marge, je veux des paris gagnants ») : on joue ce qui PASSE. Probabilite du marche
+# d'abord (la plus juste mesuree) ; ma simulation ne sert plus que de veto (elle voit un danger -> pas de pari) ; la
+# marge n'entre plus dans le choix. Combines faits de gros favoris (>= 65 %, cote 1,10-1,60), 2 a 4 matchs.
+ACCORD = (-0.10, 1.0)         # paris simples : simulation pas plus de 10 pts sous le marche (veto)
+# Jambes de combines (favoris >= 65 %) : PAS de veto. Mesure (69 favoris de l'historique, clôture Pinnacle) : la simulation
+# ne repere pas ceux qui tombent (11 sur 11 gagnes quand elle etait 10 pts et plus SOUS le marche).
+LEG_ACCORD = (-1.0, 1.0)
+P_TIER = (("forte", 0.70), ("moyenne", 0.62), ("correcte", 0.55))   # probabilite du marche (sans marge) mini par niveau
+COMBO_WINDOWS = ((2.0, 3.0), (3.0, 4.5))   # cotes totales des 2 combines du jour
+COMBO_STAKES = (0.10, 0.05)                # mise de chacun (part du capital)
 
 
 def _conf(x):
@@ -183,9 +192,9 @@ def _conf(x):
 def candidates(now, sp="foot"):
     import picks_du_jour as PJ
     c = CFG[sp]
-    pool = PJ.value_candidates(now, max(c["horizon_h"], 1), min_ev=-0.08)
+    pool = PJ.value_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15)
     if sp == "nba":   # props NBA = paris joueurs du defi
-        pool += [dict(x, kind="player", market="prop") for x in PJ.prop_candidates(now, max(c["horizon_h"], 1), min_ev=-0.08)]
+        pool += [dict(x, kind="player", market="prop") for x in PJ.prop_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15)]
     out = []
     for x in pool:
         if x.get("sport") != c["sport"]: continue
@@ -304,24 +313,25 @@ def decide(state, now=None, sp="foot"):
             if n_combo >= RULES["per_day_combo"]: break
             if k_c < n_combo: continue      # fenetre deja jouee plus tot dans la journee
             pool = sorted((x for x in cs + (ps if cf["combo_players"] else []) if x["match_id"] not in used | used_pl
-                           and lo <= x["price"] <= hi and x["p"] >= RULES["leg_p"] and x["ev"] >= RULES["leg_ev"]
+                           and lo <= x["price"] <= hi and (x.get("p_fair") or x["p"]) >= RULES["leg_p"]
+                           and x["ev"] >= RULES["leg_ev"]
                            and (x.get("p_sim") is None
-                                or ACCORD[0] <= x["p_sim"] - (x.get("p_fair") or x["p"]) <= ACCORD[1])),
+                                or LEG_ACCORD[0] <= x["p_sim"] - (x.get("p_fair") or x["p"]) <= LEG_ACCORD[1])),
                           key=lambda x: -x["p"])
             best_per_match = {}
             for x in pool: best_per_match.setdefault(x["match_id"], x)
             pool = list(best_per_match.values())[:10]
             best = None
-            for k in (2, 3):
+            for k in (2, 3, 4):
                 for legs in combinations(pool, k):
                     d = math.prod(x["price"] for x in legs)
                     if not c_lo <= d <= c_hi: continue
-                    p = math.prod(x["p"] for x in legs)
+                    p = math.prod(x.get("p_fair") or x["p"] for x in legs)
                     if p * d - 1 < RULES["combo_cost"]: continue   # la marge se multiplie a chaque match ajoute
                     if best is None or (p, p * d) > (best[0], best[0] * best[1]): best = (p, d, legs)
             if best:
                 p, d, legs = best
-                stake = _round(room(RULES["combo_stake"] * brake * base * odds_factor(d), d))
+                stake = _round(room(COMBO_STAKES[k_c] * brake * base, d))
                 if stake >= RULES["min_stake"]:
                     placed.append(_bet(state, placed, [_leg(x, "combiné", sp) for x in legs], stake, round(d, 3), round(p, 4),
                                        round(p * d - 1, 4), "combine", "combiné", day, now, sp))
@@ -362,7 +372,7 @@ def pick_big(cands):
     une par match, ajoutees de la plus probable a la moins probable ; le plus long prefixe valide."""
     lo, hi = RULES["big_leg_odds"]
     pool = sorted((x for x in cands if lo <= x["price"] <= hi and x["p"] >= RULES["big_leg_p"] and x["ev"] >= RULES["leg_ev"]
-                   and (x.get("p_sim") is None or ACCORD[0] <= x["p_sim"] - (x.get("p_fair") or x["p"]) <= ACCORD[1])),
+                   and (x.get("p_sim") is None or LEG_ACCORD[0] <= x["p_sim"] - (x.get("p_fair") or x["p"]) <= LEG_ACCORD[1])),
                   key=lambda x: -x["p"])
     legs, seen, best = [], set(), None
     for x in pool:

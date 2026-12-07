@@ -187,14 +187,16 @@ def build_section(state=None, sp="foot", extra=""):
         'multiplie à chaque match ajouté (mesuré le 30/11 : −5 à −7 % par pari court, soit environ −40 % sur 10 matchs) : la '
         f'mise est donc petite et baisse avec la cote ({_pct(R["big_stake"][1])} à une cote de 4, {_pct(R["big_stake"][0])} '
         'au-delà de 12). Mises du défi : de 0,5 % (gros combiné) à 15 % (pari simple en forte confiance).',
-        ('<b>Changement du 07/12/2026 : je joue ce qui est probable, pas mes désaccords avec le marché</b>. Quand ma '
-         'simulation dépasse le bookmaker de plus de 10 points, c’est lui qui avait raison : 25 % de réussite pour 27 % '
-         'annoncés par le marché (ROI −14 %), buteurs et passeurs joués 2 sur 14 (−50,40 €). Quand les deux sont d’accord '
-         'et que c’est probable, ça passe : 56 % de réussite et +6 % sur 57 paris, 63 % et +4,8 % sur 314 paris du labo. '
-         'Un pari n’est donc retenu que si ma simulation est entre 3 points en dessous et 7 points au-dessus du marché.'),
-        f'<b>Mise selon la probabilité</b> (marché sans marge, simulation d’accord) : forte {_pct(R["stake"]["forte"])} du '
-        f'capital (55 % et plus), moyenne {_pct(R["stake"]["moyenne"])} (50 à 55 %), correcte '
-        f'{_pct(R["stake"]["correcte"])} (45 à 50 %), coût ≤ 6 % ; combiné {_pct(R["combo_stake"])}. Au plus {_pct(R["day_max"])} '
+        ('<b>Depuis le 07/12/2026 : des paris qui passent</b> (Wilson : « je veux des paris gagnants, la marge je m’en '
+         'fous ; 3 vainqueurs à 1,25 en combiné, ça fait une belle cote »). Je classe par <b>probabilité</b> (celle du '
+         'marché sans marge, la plus juste mesurée), plus par écart avec le bookmaker : Getafe-Valencia nul (35 %) ou '
+         'Sengun moins de 35,5 PRA (50 %) ne sont plus jouables. Ma simulation ne sert que de veto sur les paris simples '
+         '(10 points sous le marché) ; aucun veto sur les favoris des combinés : sur 69 favoris passés, elle ne voyait pas '
+         'ceux qui tombent.'),
+        f'<b>Mise selon la probabilité</b> : forte {_pct(R["stake"]["forte"])} du capital (70 % et plus), moyenne '
+        f'{_pct(R["stake"]["moyenne"])} (62 à 70 %), correcte {_pct(R["stake"]["correcte"])} (55 à 62 %). <b>Combinés</b> '
+        f'de 2 à 4 favoris (≥ {R["leg_p"] * 100:.0f} %, cote {f"{R['leg_odds'][0]:.2f}".replace(".", ",")} à {f"{R['leg_odds'][1]:.2f}".replace(".", ",")} chacun) : un à '
+        f'cote totale 2 à 3 (10 %), un à 3 à 4,5 (5 %). Au plus {_pct(R["day_max"])} '
         'du capital engagé sur une même journée. Au-delà d’une cote de 2,50 la mise baisse avec la cote (×0,71 à 3,10, '
         f'×0,5 à 4,00). <b>Buteur ou passeur : {_pct(R["player_max"])} du capital au plus</b> (Wilson, 27/11 : « 19 € sur '
         '2 buteurs, il aurait fallu rester à 5 % max, 6,40 € sur 128 € ») : le tiers du barème, selon la même confiance.',
