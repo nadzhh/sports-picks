@@ -1,79 +1,115 @@
 {
- "at": "2026-12-06T07:02+00:00",
- "last_night": "2026-12-05",
+ "at": "2026-12-07T07:11+00:00",
+ "last_night": "2026-12-06",
  "veille": [
   {
    "src": "Bankroll IA",
-   "night": "2026-12-05",
-   "p": 0.4934,
-   "price": 1.96,
+   "night": "2026-12-06",
+   "p": 0.5013,
+   "price": 1.93,
    "win": false,
    "kind": "player",
-   "stake": 7.3,
-   "label": "BOS @ DET -0 Payton Pritchard moins de 18.5 PRA",
+   "stake": 8.3,
+   "label": "PHX @ HOU -0 Alperen Sengun moins de 35.5 PRA",
+   "cause": "other",
+   "txt": ""
+  },
+  {
+   "src": "Bankroll IA",
+   "night": "2026-12-06",
+   "p": 0.3528,
+   "price": 2.78,
+   "win": false,
+   "kind": "player",
+   "stake": 13.3,
+   "label": "SAC @ DEN -0 Aaron Gordon plus de 1.5 paniers à 3 pts",
    "cause": "other",
    "txt": ""
   },
   {
    "src": "Canal Picks",
-   "night": "2026-12-05",
-   "p": 0.5125,
-   "price": 1.88,
+   "night": "2026-12-06",
+   "p": 0.5026,
+   "price": 1.92,
    "win": true,
    "kind": "coup",
    "stake": 0.1,
-   "label": "Jayson Tatum moins de 40.5 PRA (BOS @ DET)"
+   "label": "Jaylon Tyson moins de 16.5 PRA (ORL @ CLE)"
   },
   {
    "src": "Canal Picks",
-   "night": "2026-12-05",
-   "p": 0.5217,
-   "price": 1.85,
-   "win": true,
+   "night": "2026-12-06",
+   "p": 0.5177,
+   "price": 1.84,
+   "win": false,
    "kind": "coup",
    "stake": 0.1,
-   "label": "Cedric Coward moins de 28.5 PRA (MEM @ POR)"
+   "label": "Kris Dunn moins de 0.5 paniers à 3 pts (LAC @ MIN)",
+   "cause": "near",
+   "txt": "1 pour une ligne à 0.5"
   },
   {
    "src": "Canal Picks",
-   "night": "2026-12-05",
-   "p": 0.5089,
-   "price": 1.85,
+   "night": "2026-12-06",
+   "p": 0.6181,
+   "price": 1.53,
+   "win": false,
+   "kind": "coup",
+   "stake": 0.1,
+   "label": "Shai Gilgeous-Alexander plus de 1.5 paniers à 3 pts (LAL @ OKC)",
+   "cause": "near",
+   "txt": "1 pour une ligne à 1.5"
+  },
+  {
+   "src": "Canal Picks",
+   "night": "2026-12-06",
+   "p": 0.5001,
+   "price": 1.93,
+   "win": true,
+   "kind": "fill",
+   "stake": 0.12,
+   "label": "Alex Sarr moins de 15.5 PRA (WSH @ NY)"
+  },
+  {
+   "src": "Canal Picks",
+   "night": "2026-12-06",
+   "p": 0.4138,
+   "price": 2.35,
    "win": false,
    "kind": "fill",
-   "stake": 0.25,
-   "label": "Moins de 3.5 buts (Barcelona - Celta Vigo)",
-   "cause": "other",
-   "txt": "score 4-1, xG 3.3-1.0"
+   "stake": 0.12,
+   "label": "Christian Braun plus de 1.5 paniers à 3 pts (SAC @ DEN)",
+   "cause": "near",
+   "txt": "1 pour une ligne à 1.5"
   }
  ],
  "causes": {
-  "other": 24,
+  "other": 25,
+  "rate": 24,
   "near": 22,
-  "rate": 25,
   "minutes": 7,
   "market": 1,
   "xg": 4,
-  "lecture": 12,
-  "rouge": 2
+  "lecture": 13,
+  "rouge": 3
  },
  "calib": {
   "Bankroll IA": {
    "n": 70,
-   "win": 0.671,
-   "announced": 0.555,
+   "win": 0.657,
+   "announced": 0.549,
    "noise": 0.119,
-   "roi": 0.316
+   "roi": 0.295
   },
   "Canal Picks": {
-   "n": 176,
-   "win": 0.58,
-   "announced": 0.553,
+   "n": 178,
+   "win": 0.579,
+   "announced": 0.551,
    "noise": 0.075,
-   "roi": 0.021
+   "roi": 0.023
   }
  },
  "lessons": [
-  "97 paris perdus en 30 jours : 28 de malchance (bonne lecture, mauvais sort), 69 d'erreur de lecture."
+  "99 paris perdus en 30 jours : 29 de malchance (bonne lecture, mauvais sort), 70 d'erreur de lecture."
  ]
 }
