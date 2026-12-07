@@ -284,11 +284,12 @@ def typical_index(res, gid=None):
         u = (int(gid) * 2654435761 % 2 ** 32) / 2 ** 32
         p1, px = float(np.mean(sign == 1)), float(np.mean(sign == 0))
         k = 1 if u < p1 else (0 if u < p1 + px else -1)
-    # Score representatif : frequence x proximite des buts attendus. Le score le plus frequent seul donnait
-    # presque toujours 1-0 (le mode d'une loi de Poisson est bas) meme pour 2,5-3 buts attendus (28/10).
-    eh, ea = H.mean(), A.mean()
+    # Score montre : le plus frequent des simulations de CE resultat. Du 28/10 au 07/12/2026 : frequence x proximite
+    # des buts attendus, qui tombait mecaniquement sur 2-1 / 1-2 (79 % des videos ; reel : 7-10 % par score) - Wilson,
+    # 07/12 : « presque tous les matchs finissent en 2-1 ». Mesure sur 287 matchs joues : score exact juste 10,8 %
+    # contre 11,5 % (2 matchs d'ecart, bruit), scores montres varies (2-1 30 %, 1-2 19 %, 1-0 18 %, 0-1 14 %, 2-0 12 %).
     cnt = Counter(zip(H[sign == k].tolist(), A[sign == k].tolist()))
-    best = max(cnt, key=lambda sc: cnt[sc] * np.exp(-((sc[0] - eh) ** 2 + (sc[1] - ea) ** 2)))
+    best = max(cnt, key=cnt.get)
     h, a = H[:LOG_SIMS], A[:LOG_SIMS]
     cand = np.nonzero((h == best[0]) & (a == best[1]))[0]
     if not len(cand): cand = np.nonzero(np.sign(h - a) == k)[0]
