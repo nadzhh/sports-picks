@@ -46,6 +46,13 @@ TARGET_PICKS, FILL_MIN_EV = 5, -0.08   # 05/11 : les cotes FR coutent ~11 % ; a 
 # gain de 0,02 u pour un cout de 8 %). Le palier safe garde son seuil de 1,40.
 SMALL_MIN_ODDS = 1.50
 STAKE = {"value": 1.0, "prop": 1.0, "boost": 1.0, "safe": 0.5, "best": 0.25, "fill": 0.25, "coup": 0.5}
+# 🏒 Hockey NHL (Wilson, 07/12/2026 : « vas-y pour le hockey, rajoute juste les picks avec un suivi comme foot / basket ») :
+# palier a part, hors des 5 picks foot / NBA. Cotes DraftKings via ESPN (espn_nhl_odds, gratuit : AUCUN credit The Odds
+# API), marge retiree ; pas de simulation NHL -> probabilite du marche seule, donc pas d'avantage annonce : coute la
+# marge DraftKings de l'issue (mesure du 07/12 : 4,0 a 4,3 % sur les 16 issues du soir). Choix des paris qui passent le plus souvent (Wilson 07/12 : « des paris
+# gagnants ») : gagne >= HOCKEY_MIN_P, cote >= HOCKEY_MIN_ODDS (pas de 1,20 inutile), un pari par match, HOCKEY_MAX par soir,
+# mise du palier Complement (meme nature : pas de value, cout affiche ; suit donc les baisses decidees par improve_bot). Suivi a part (stats(("hockey",))) : le bilan dira si ca vaut la peine d'aller plus loin (simulateur).
+HOCKEY_MAX, HOCKEY_MIN_P, HOCKEY_MIN_ODDS = 3, 0.55, 1.50
 # 🔥 Bons coups (Wilson, 17/11/2026 : « le côté bon coup doit peser plus que le rendement ; une analyse vraiment
 # conséquente et favorable, même si le ROI est négatif, faudrait le prendre ») : props NBA dont l'argumentaire
 # (nba_argument) compte au moins COUP_MIN_PRO faits pour et COUP_MIN_NET de plus que contre, simulation d'accord,
@@ -55,6 +62,7 @@ try:   # mises ajustees par improve_bot : un palier dont la CLV reelle est negat
     STAKE.update(json.loads(Path("data/model_params.json").read_text(encoding="utf-8")).get("stakes") or {})
 except (OSError, ValueError):
     pass
+STAKE.setdefault("hockey", STAKE["fill"])   # 🏒 : mise du Complement (voir HOCKEY_*)
 # Cotes US -> France (Wilson, 09/11/2026 : « les cotes FR sont plus basses, 1,80 book US > 1,60 book FR ») : aucune
 # source automatique des lignes FR de props (The Odds API region fr : 0 book sur les props NBA ; flux Kambi refuse),
 # donc le prix FR d'une prop DraftKings est ESTIME a 85 % du prix US (meme ordre que la marge FR mesuree le 05/11 sur
@@ -371,6 +379,43 @@ def bons_coups(now, taken=(), hours=WINDOW_H):
     return sorted(out, key=lambda x: x["ko"])
 
 
+def nhl_candidates(now, hours=WINDOW_H):
+    """Lignes NHL (vainqueur prolongation et tirs au but compris, total de buts) : DraftKings via ESPN, marge retiree.
+    Partage avec la Bankroll IA basket (foot_bankroll.nhl_candidates). Aucun appel reseau : lit data/espn_nhl_odds.json."""
+    try:
+        import espn_nhl_odds as NHL
+        fair = NHL.fair_entries()
+    except Exception as e:
+        print(f"  [!] cotes NHL : {type(e).__name__}: {e}")
+        return []
+    out = []
+    for eid, v in fair.items():
+        ko = _t(v["commence"])
+        if not timedelta(0) < ko - now <= timedelta(hours=hours): continue
+        for lab, fair_odds in v.get("lines") or []:
+            fr = (v.get("fr") or {}).get(lab)
+            if not fr or not fair_odds: continue
+            p = 1 / fair_odds
+            out.append({"kind": "value", "sport": "nhl", "match_id": eid, "match": f"{v['home']} - {v['away']}", "league": "NHL",
+                        "ko": v["commence"], "label": lab, "price": fr[0], "book": fr[1], "p": round(p, 4), "p_fair": round(p, 4),
+                        "p_sim": None, "ev": round(p * fr[0] - 1, 4), "fair_src": "DraftKings",
+                        "res": {"espn": v["espn"], "home": v["home"], "away": v["away"], "commence": v["commence"],
+                                "key": (v.get("keys") or {}).get(lab)}})
+    return out
+
+
+def hockey_picks(now, hours=WINDOW_H):
+    """Palier 🏒 Hockey : voir HOCKEY_*. Les plus probables d'abord, un pari par match."""
+    c = [dict(x, kind="hockey", src="value") for x in _keep(nhl_candidates(now, hours))
+         if x["p"] >= HOCKEY_MIN_P and x["price"] >= HOCKEY_MIN_ODDS and (x.get("res") or {}).get("key")]
+    out, seen = [], set()
+    for x in sorted(c, key=lambda x: (-x["p"], -x["ev"])):
+        if x["match_id"] in seen: continue
+        out.append(x); seen.add(x["match_id"])
+        if len(out) >= HOCKEY_MAX: break
+    return sorted(out, key=lambda x: x["ko"])
+
+
 def fill(now, taken=(), have=0, hours=WINDOW_H):
     """Complement jusqu'a TARGET_PICKS (au plus un pari par match) : les paris les moins chers du moment, boosts
     compris, esperance >= FILL_MIN_EV. Jamais plus de picks que de matchs dans la fenetre."""
@@ -424,7 +469,7 @@ def record(picks, now):
 def settle_pick(p, box=None):
     """Resultat d'un pick termine ('win' / 'loss' / 'push' / None si pas encore connu) : value / meilleur prix /
     complement -> score ESPN ; prop -> feuille de match ; boost -> score et mi-temps. Partage avec la Bankroll IA."""
-    kind = p.get("src") if p["kind"] in ("safe", "fill", "coup") else p["kind"]
+    kind = p.get("src") if p["kind"] in ("safe", "fill", "coup", "hockey") else p["kind"]
     if kind == "boost" or p.get("src") == "boost":
         import boosts as BO
         return BO.settle((p.get("res") or {}).get("boost") or {})
@@ -472,7 +517,7 @@ def update_close(now=None):
     todo = [p for p in st["picks"] if not p.get("result") and _t(p["ko"]) > now]
     if not todo: return 0
     cur = {(x["match_id"], x["label"]): x["p_fair"]
-           for x in value_candidates(now, 48, min_ev=-9) + prop_candidates(now, 48, min_ev=-9)}
+           for x in value_candidates(now, 48, min_ev=-9) + prop_candidates(now, 48, min_ev=-9) + nhl_candidates(now, 48)}
     n = 0
     for p in todo:
         q = cur.get((p["match_id"], p["label"]))
@@ -553,12 +598,13 @@ def message(picks, now):
     boost = [x for x in picks if x["kind"] == "boost"]
     filler = [x for x in picks if x["kind"] == "fill"]
     coups = [x for x in picks if x["kind"] == "coup"]
-    picks = [x for x in picks if x["kind"] not in ("best", "safe", "boost", "fill", "coup")]
+    hockey = [x for x in picks if x["kind"] == "hockey"]
+    picks = [x for x in picks if x["kind"] not in ("best", "safe", "boost", "fill", "coup", "hockey")]
 
     def mise(x):
         k = x.get("stake", 1.0)
         return f" · mise <b>{(f'{k:g}').replace('.', ',')} u</b>"
-    if not picks and not best and not safe and not boost and not filler and not coups:
+    if not picks and not best and not safe and not boost and not filler and not coups and not hockey:
         return (head + "\n\nAucun pari ne bat la marge du bookmaker pour les 24 prochaines heures. "
                 "Je préfère ne rien poster que poster un pari perdant sur la durée." + foot)
     lines = [head, (f"{len(picks)} pick{'s' if len(picks) > 1 else ''}, classés par heure · probabilités recalées sur les résultats réels"
@@ -639,6 +685,16 @@ def message(picks, now):
         if sf:
             lines.append(f"<i>Complément depuis le {sf['since'][8:]}/{sf['since'][5:7]} : {sf['w']}-{sf['n'] - sf['w']}, "
                          f"{sf['units']:+.1f} u (ROI {100 * sf['roi']:+.0f} %).</i>")
+    if hockey:
+        lines.append("\n🏒 <b>Hockey NHL</b> — les issues les plus probables du soir (cote DraftKings sans sa marge, pas de "
+                     "simulation hockey) : pas de la value, petite mise, suivi à part.")
+        for x in hockey:
+            lines.append(f"🏒 <b>{x['match']}</b> · {_hm(_t(x['ko']))}\n"
+                         f"• <b>{x['label']}</b> — {_px(x)} · gagné {round(100 * x['p'])} %" + mise(x))
+        sh = stats(("hockey",))
+        if sh:
+            lines.append(f"<i>Hockey depuis le {sh['since'][8:]}/{sh['since'][5:7]} : {sh['w']}-{sh['n'] - sh['w']}, "
+                         f"{sh['units']:+.1f} u (ROI {100 * sh['roi']:+.0f} %).</i>")
     try:   # props NBA facon PropsEdge : a prendre seulement si la cote francaise atteint le seuil
         import nba_props_edge as PE
         pe = PE.candidates(now)[:3]
@@ -669,6 +725,7 @@ def all_picks(now=None):
     picks += safe_picks(now, taken={x["match_id"] for x in picks})
     picks += best_price(now, taken={x["match_id"] for x in picks})
     picks += fill(now, taken={x["match_id"] for x in picks}, have=len(picks))
+    picks += hockey_picks(now)   # a part : ne prend pas la place des picks foot / NBA (07/12/2026)
     for x in picks:
         x["stake"] = STAKE.get(x["kind"], 0.25)
         if fr_est(x): x["price_fr"] = fr_est(x)

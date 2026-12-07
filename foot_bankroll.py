@@ -218,27 +218,10 @@ def _conf(x):
 
 def nhl_candidates(now, hours):
     """Lignes NHL (DraftKings via ESPN, marge retiree) pour la Bankroll IA basket (Wilson 07/12/2026 : « ajoute le NHL
-    dans les paris, pas dans l'interface »). Pas de simulation NHL : probabilite du marche seule, comme les favoris."""
-    try:
-        import espn_nhl_odds as NHL
-        fair = NHL.fair_entries()
-    except Exception as e:
-        print(f"  [!] cotes NHL : {type(e).__name__}: {e}")
-        return []
-    out = []
-    for eid, v in fair.items():
-        ko = _t(v["commence"])
-        if not timedelta(0) < ko - now <= timedelta(hours=hours): continue
-        for lab, fair_odds in v.get("lines") or []:
-            fr = (v.get("fr") or {}).get(lab)
-            if not fr or not fair_odds: continue
-            p = 1 / fair_odds
-            out.append({"kind": "value", "sport": "nhl", "match_id": eid, "match": f"{v['home']} - {v['away']}", "league": "NHL",
-                        "ko": v["commence"], "label": lab, "price": fr[0], "book": fr[1], "p": round(p, 4), "p_fair": round(p, 4),
-                        "p_sim": None, "ev": round(p * fr[0] - 1, 4), "fair_src": "DraftKings",
-                        "res": {"espn": v["espn"], "home": v["home"], "away": v["away"], "commence": v["commence"],
-                                "key": (v.get("keys") or {}).get(lab)}})
-    return out
+    dans les paris, pas dans l'interface »). Pas de simulation NHL : probabilite du marche seule, comme les favoris.
+    Meme liste que le palier 🏒 Hockey des picks du jour (picks_du_jour.nhl_candidates)."""
+    import picks_du_jour as PJ
+    return PJ.nhl_candidates(now, hours)
 
 
 def candidates(now, sp="foot"):

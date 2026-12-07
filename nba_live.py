@@ -39,7 +39,7 @@ PUBLISHED = [FRAGMENT, R.OUT_PATH, str(R.PICKS_PATH), "data/nba_sim_history.json
              "data/foot_competitions.json", "data/strategy_lab.json", ST.FRAGMENT, "data/boosts.json", "data/props_edge.json", "data/sentinel.json",
              "data/espn_foot_odds.json", "data/espn_nhl_odds.json", "data/foot_scorer_odds.json", "data/props_edge_track.json", "data/nba_results.json",
              "data/foot_bankroll.json", "foot_bankroll.html", "data/espn_foot_props.json", "data/foot_player_track.json", "data/foot_live_alerts.json",
-             "data/nba_live_odds.json"]
+             "data/nba_live_odds.json", "hockey.html"]
 LAZY_DIRS = ["data/replays", "lazy/simana"]   # dossiers publies en entier (lazy/simana : Basket > Analyse simu, 18/11/2026)
 # Foot (Top 5 + coupes d'Europe) : base mise a jour par tranches (premiere constitution en plusieurs
 # passages), simulation toutes les 30 min, a chaque cycle quand un match approche (composition officielle)
@@ -134,6 +134,11 @@ def publish(msg):
         ST.write_fragment()
     except Exception as e:
         print(f"  [!] today.html non ecrit : {type(e).__name__}: {e}")
+    try:   # Hockey (07/12/2026) : picks du palier 🏒 et leur historique, charges par site_nav a l'ouverture
+        import hockey_site
+        hockey_site.write_fragment()
+    except Exception as e:
+        print(f"  [!] hockey.html non ecrit : {type(e).__name__}: {e}")
     _git("add", "-f", *[f for f in PUBLISHED if os.path.exists(f)])
     _git("add", "-A", "-f", *[d for d in LAZY_DIRS if os.path.exists(d)])
     if not _git("diff", "--cached", "--quiet", check=False).returncode:

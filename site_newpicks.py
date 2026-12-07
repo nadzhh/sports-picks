@@ -31,7 +31,7 @@ JS = r"""<script>
   function rows(){ return [].slice.call(document.querySelectorAll('tr[data-np]')); }
   function where(el){   // onglet ou se trouve la ligne
     var b = el.closest('[data-eb]'), k = b ? b.getAttribute('data-eb') : '';
-    return k === 'footpick' ? ['foot', 'footpicks'] : ['basket', 'nbapicks'];
+    return k === 'footpick' ? ['foot', 'footpicks'] : k === 'hkpick' ? ['matchs', 'hockeypicks'] : ['basket', 'nbapicks'];
   }
   function toast(){
     var n = Object.keys(NEW).length, t = document.getElementById('sp-np-toast');

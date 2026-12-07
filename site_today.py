@@ -67,6 +67,7 @@ def _link(x, sims, nba):
         ko = _t(x["ko"])
         if x["kind"] == "prop" or x.get("src") == "prop":
             return ("nba", x["match_id"])
+        if x["sport"] not in ("foot", "nba"): return None   # NHL : pas de fiche de match
         home, away = (x["res"] or {}).get("home"), (x["res"] or {}).get("away")
         if x["sport"] == "foot":
             g = next((g for g in sims if abs(_t(g["ko"]) - ko) <= timedelta(hours=3)
@@ -93,9 +94,12 @@ def _stake(x):
     return f" · mise <b>{_units(x)} u</b>"
 
 
+ICO = {"foot": "⚽", "nba": "🏀", "nhl": "🏒"}
+
+
 def _pick_row(x, sims, nba):
-    ico = "⚽" if x["sport"] == "foot" else "🏀"
-    kind = x.get("src") if x["kind"] in ("safe", "fill", "coup") else x["kind"]
+    ico = ICO.get(x["sport"], "🏀")
+    kind = x.get("src") if x["kind"] in ("safe", "fill", "coup", "hockey") else x["kind"]
     ref = ("juste " + _fr(1 / x["p"]) + " (modèle calé sur Pinnacle)" if kind == "boost" else
            f"juste {x.get('fair_src', 'Pinnacle')} {_fr(1 / x['p_fair'])}" if kind in ("value", "best") else f"marché {_pc(x['p_fair'])}")
     if x.get("p_sim") is not None: ref += f" · ma simu {_pc(x['p_sim'])}"
@@ -121,14 +125,15 @@ def _tier_stats(kinds):
 
 def _tiers(now):
     """{palier: [picks]} de la selection du soir (picks_du_jour.all_picks : meme liste que le canal Telegram)."""
-    T = {"value": [], "coup": [], "boost": [], "safe": [], "best": [], "fill": []}
+    T = {"value": [], "coup": [], "boost": [], "safe": [], "best": [], "fill": [], "hockey": []}
     for x in PJ.all_picks(now):
         T["value" if x["kind"] in ("value", "prop") else x["kind"]].append(x)
     return T
 
 
 TIER_TAG = {"value": ("Value", "acc"), "prop": ("Value", "acc"), "boost": ("⚡ Boost", "acc"), "safe": ("🛡️ Safe", "acc"),
-            "best": ("💡 Meilleur prix", "warn"), "fill": ("➕ Complément", ""), "coup": ("🔥 Bon coup", "acc")}
+            "best": ("💡 Meilleur prix", "warn"), "fill": ("➕ Complément", ""), "coup": ("🔥 Bon coup", "acc"),
+            "hockey": ("🏒 Hockey", "")}
 
 
 def _detail(x, sims, nba):
@@ -173,7 +178,7 @@ def picks_table(sport):
     except Exception as e:
         print(f"  [!] picks du jour ({sport}) : {type(e).__name__}: {e}")
         return ""
-    ico = "⚽" if sport == "foot" else "🏀"
+    ico = ICO.get(sport, "🏀")
     rows = ""
     sims, nba = _games()
     for x in sorted((x for L in T.values() for x in L if x["sport"] == sport), key=lambda x: x["ko"]):
@@ -235,6 +240,12 @@ def _picks_card(now, sims, nba):
                 + "".join(_pick_row(x, sims, nba) for x in T["fill"])
                 + '<p class="eb-note">Pas de la value : ils coûtent un peu (coût affiché), d’où la mise réduite. Ils complètent '
                   'la soirée jusqu’à 5 paris ; leur bilan est suivi à part.</p>' + _tier_stats(("fill",)))
+    if T["hockey"]:
+        out += ('<div class="td-tier">🏒 Hockey NHL <span class="eb-tag">les plus probables · ' + _units(T["hockey"][0]) + ' u</span></div>'
+                + "".join(_pick_row(x, sims, nba) for x in T["hockey"])
+                + '<p class="eb-note">Pas de simulation hockey : probabilité de la cote DraftKings sans sa marge, donc pas de '
+                  'value (coût affiché). Au plus ' + str(PJ.HOCKEY_MAX) + ' par soir, en plus des picks foot et NBA ; '
+                  'bilan suivi à part (Bilan › Hockey).</p>' + _tier_stats(("hockey",)))
     return out + ('<p class="eb-note">Recalculés à chaque mise à jour avec les cotes du moment ; le canal Telegram poste '
                   'la sélection de 20 h. Vérifie la cote chez ton bookmaker avant de jouer.</p></div>')
 

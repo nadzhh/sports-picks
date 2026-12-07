@@ -161,7 +161,7 @@ CSS = """<style>
 def picks_daily(sport):
     """{jour: (unites, n)} des picks envoyes (onglet Picks / Telegram), 1 u par pick a la cote prise."""
     import picks_du_jour as PJ
-    if sport == "nba":
+    if sport in ("nba", "nhl"):   # NHL : meme nuit americaine que la NBA (07/12/2026)
         from nba_sim_bilan import night_of as day
     else:
         from foot_sim_bilan import day_of as day

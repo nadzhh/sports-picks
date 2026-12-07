@@ -9993,7 +9993,7 @@ tr.sp-np-flash{animation:spNpFlash 2s ease-out}
   function rows(){ return [].slice.call(document.querySelectorAll('tr[data-np]')); }
   function where(el){   // onglet ou se trouve la ligne
     var b = el.closest('[data-eb]'), k = b ? b.getAttribute('data-eb') : '';
-    return k === 'footpick' ? ['foot', 'footpicks'] : ['basket', 'nbapicks'];
+    return k === 'footpick' ? ['foot', 'footpicks'] : k === 'hkpick' ? ['matchs', 'hockeypicks'] : ['basket', 'nbapicks'];
   }
   function toast(){
     var n = Object.keys(NEW).length, t = document.getElementById('sp-np-toast');
@@ -10328,15 +10328,17 @@ window.spChat = (function(){
     today:  {ic: '🎯', lb: 'Aujourd’hui', items: {all: [['today', 'Aujourd’hui']]}},
     matchs: {ic: '🏟️', lb: 'Matchs', items: {
       foot:   [['footsim', 'Simulation'], ['footanalyse', 'Analyse'], ['footpicks', 'Picks']],
-      basket: [['nbasim', 'Simulation'], ['analyse', 'Analyse', [['analyse', 'Matchs réels'], ['nbasimana', 'Matchs simulés']]], ['nbapicks', 'Picks']]}},
+      basket: [['nbasim', 'Simulation'], ['analyse', 'Analyse', [['analyse', 'Matchs réels'], ['nbasimana', 'Matchs simulés']]], ['nbapicks', 'Picks']],
+      hockey: [['hockeypicks', 'Picks']]}},
     bank:   {ic: '💰', lb: 'Bankroll IA', items: {
       foot: [['footbank', 'Bankroll foot']], basket: [['iabank', 'Bankroll basket']], both: [['bankboth', 'Les 2 bankrolls']]}},
     bilan:  {ic: '📅', lb: 'Bilan', items: {
       foot:   [['foothist2', 'Historique'], ['bot', '🤖 Bot de nuit']],
       basket: [['nbahist2', 'Historique'], ['nbares', 'Résultats 24 h'], ['bot', '🤖 Bot de nuit']],
+      hockey: [['hockeyhist', 'Historique']],
       both:   [['histboth', 'Tous les picks'], ['bot', '🤖 Bot de nuit']]}}
   };
-  var SPORT_LB = {foot: '⚽ Foot', basket: '🏀 Basket', both: {bank: 'Σ Les 2', bilan: 'Σ Tous'}};
+  var SPORT_LB = {foot: '⚽ Foot', basket: '🏀 Basket', hockey: '🏒 Hockey', both: {bank: 'Σ Les 2', bilan: 'Σ Tous'}};
   // sous-onglet (ou variante) -> [menu, sport, sous-onglet parent]
   var MAP = {};
   Object.keys(NAV).forEach(function(m){ Object.keys(NAV[m].items).forEach(function(sp){
@@ -10412,6 +10414,27 @@ window.spChat = (function(){
 
   // ── affichage d'une section ──
   var EXTRA = ['bankboth', 'histboth'];
+  // 🏒 Hockey (07/12/2026, hockey_site.py) : une section chargee a la premiere ouverture depuis hockey.html (publie par
+  // la veille), deux vues comme les sections foot / basket ; rien dans index.html ni dans generate_site.
+  var HK = {hockeypicks: 'picks', hockeyhist: 'hist'}, hkAt = 0;
+  function hkView(){ var v = HK[window._spSub] || 'picks', el = document.getElementById('sport-hockey'); if(!el) return;
+    el.querySelectorAll('.eb-view').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-view') === v); }); }
+  function hkLoad(cb){
+    var el = ensure('hockey'); hkAt = Date.now();
+    fetch('hockey.html?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.text(); })
+      .then(function(h){ var m = /^<!--hockey:([^>]*)-->/.exec(h);
+        if(m && m[1] !== el.getAttribute('data-v')){ el.innerHTML = h; el.setAttribute('data-v', m[1]);
+          el.querySelectorAll('script').forEach(function(s){ var n = document.createElement('script'); n.textContent = s.textContent; s.parentNode.replaceChild(n, s); }); }
+        hkView(); renderJump(); if(cb) cb(); })
+      .catch(function(){ if(!el.innerHTML) el.innerHTML = '<div class="eb"><div class="eb-card eb-empty">Section hockey en cours de publication : réessaie dans quelques minutes.</div></div>'; });
+  }
+  window.spHockeyLoad = hkLoad;
+  function hkHide(){ var e = document.getElementById('sport-hockey'); if(e) e.style.display = 'none'; }
+  if(typeof window._hideAllSportSections === 'function' && !window._hideAllSportSections._hk){   // autres chemins (liens, recherche)
+    var _h0 = window._hideAllSportSections;
+    window._hideAllSportSections = function(){ hkHide(); return _h0.apply(this, arguments); };
+    window._hideAllSportSections._hk = 1;
+  }
   function ensure(id){
     var el = document.getElementById('sport-' + id); if(el) return el;
     el = document.createElement('div'); el.id = 'sport-' + id; el.className = 'eb';
@@ -10420,8 +10443,13 @@ window.spChat = (function(){
     el.style.display = 'none'; return el;
   }
   function show(t){
-    EXTRA.forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; });
-    if(EXTRA.indexOf(t) >= 0){
+    EXTRA.concat(['hockey']).forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; });
+    if(HK[t]){
+      if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
+      document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
+      var hk = ensure('hockey'); hk.style.display = 'block'; hkView();
+      if(!hk.getAttribute('data-v') || Date.now() - hkAt > 120000) hkLoad();
+    } else if(EXTRA.indexOf(t) >= 0){
       if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
       document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
       var el = ensure(t); el.style.display = 'block'; renderBoth(t);
@@ -10430,6 +10458,8 @@ window.spChat = (function(){
   }
   window.spInit = function(){
     buildMenu();
+    // section hockey chargee en fond (5 ko) : notification « nouveaux picks » et vue « Tous » sans ouvrir l'onglet
+    setTimeout(function(){ if(!document.getElementById('sport-hockey') || !document.getElementById('sport-hockey').getAttribute('data-v')) hkLoad(); }, 2000);
     if(location.hash === '#bot'){ spNav('bilan', 'bot'); return; }
     spNav(NAV[st.main] ? st.main : 'today');
   };
@@ -10524,10 +10554,11 @@ window.spChat = (function(){
         + '(foot + basket). Le détail est dans chaque bankroll.' + (f && b ? '' : ' <b>Une des deux bankrolls est encore en chargement.</b>') + '</p>'
         + calCard(merge(f, b), '€', 'Les 2 bankrolls, jour par jour', 'Bankroll IA foot + Bankroll IA basket'));
     } else {
-      var pf = cal('picks-foot'), pn = cal('picks-nba');
-      setHTML(el, '<p class="spn-both-note">Tous les picks envoyés (onglet Picks, Telegram), foot et NBA additionnés : 1 u par pick à la cote prise.'
-        + (pf && pn ? '' : ' <b>Un des deux historiques est encore en chargement.</b>') + '</p>'
-        + calCard(merge(pf, pn), 'u', 'Tous les picks, jour par jour', 'foot + NBA'));
+      var pf = cal('picks-foot'), pn = cal('picks-nba'), ph = cal('picks-nhl');
+      if(!document.getElementById('sport-hockey') && window.spHockeyLoad) spHockeyLoad(function(){ renderBoth(t); });
+      setHTML(el, '<p class="spn-both-note">Tous les picks envoyés (onglet Picks, Telegram), foot, NBA et hockey additionnés : 1 u par pick à la cote prise.'
+        + (pf && pn ? '' : ' <b>Un des historiques est encore en chargement.</b>') + '</p>'
+        + calCard(merge(merge(pf, pn), ph), 'u', 'Tous les picks, jour par jour', 'foot + NBA + hockey'));
     }
   }
 
