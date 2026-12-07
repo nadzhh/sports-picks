@@ -199,7 +199,9 @@ def build_section(state=None, sp="foot", extra=""):
         f'cote totale 2 à 3 (10 %), un à 3 à 4,5 (5 %). Au plus {_pct(R["day_max"])} '
         'du capital engagé sur une même journée. Au-delà d’une cote de 2,50 la mise baisse avec la cote (×0,71 à 3,10, '
         f'×0,5 à 4,00). <b>Buteur ou passeur : {_pct(R["player_max"])} du capital au plus</b> (Wilson, 27/11 : « 19 € sur '
-        '2 buteurs, il aurait fallu rester à 5 % max, 6,40 € sur 128 € ») : le tiers du barème, selon la même confiance.',
+        '2 buteurs, il aurait fallu rester à 5 % max, 6,40 € sur 128 € »). Depuis le 07/12 (Wilson : « je ne veux pas que tu '
+        'écartes les buteurs / passeurs, il faut juste adapter la mise ») : jamais écartés, les plus probables d’abord, '
+        'mise selon leur probabilité : 5 % à 40 % et plus, 3,5 % de 30 à 40 %, 2 % de 18 à 30 %.',
         ('<b>Objectif à portée</b> (depuis le 04/12/2026) : les gains possibles des paris en cours ne dépassent jamais ce qui '
          'manque pour faire x2. Le 03/12, il manquait 12,58 € au basket et 2 × 20,90 € ont été misés (−42,80 €, retour au '
          'palier) ; avec cette règle, un seul pari de 11,40 € aurait suffi.'),

@@ -177,12 +177,20 @@ LEG_ACCORD = (-1.0, 1.0)
 P_TIER = (("forte", 0.70), ("moyenne", 0.62), ("correcte", 0.55))   # probabilite du marche (sans marge) mini par niveau
 COMBO_WINDOWS = ((2.0, 3.0), (3.0, 4.5))   # cotes totales des 2 combines du jour
 COMBO_STAKES = (0.10, 0.05)                # mise de chacun (part du capital)
+# buteur / passeur (probabilite du marche) : 5 % au plus, toujours sous les paris simples
+SCORER_TIER = (("forte", 0.40, 0.05), ("moyenne", 0.30, 0.035), ("correcte", 0.18, 0.02))
 
 
 def _conf(x):
     """(niveau, part du capital) ou None : accord simulation / marche, puis probabilite du marche."""
     ps, pm = x.get("p_sim"), x.get("p_fair") or x["p"]
     if ps is not None and not ACCORD[0] <= ps - pm <= ACCORD[1]: return None
+    if x.get("market") in ("goal", "ast"):
+        # buteur / passeur : jamais ecartes, mise adaptee (Wilson 07/12 : « je ne veux pas que tu ecartes les buteurs /
+        # passeurs, il faut juste adapter la mise, max 5 % ») ; les plus probables d'abord (rows trie par p_fair)
+        for lvl, pmin, frac in SCORER_TIER:
+            if pm >= pmin: return lvl, frac
+        return None
     if x["ev"] < RULES["cost"]["correcte"]: return None
     for lvl, pmin in P_TIER:
         if pm >= pmin: return lvl, RULES["stake"][lvl]
@@ -297,8 +305,7 @@ def decide(state, now=None, sp="foot"):
             if x["match_id"] in used_pl: continue
             tag = {"goal": "buteur", "ast": "passeur"}.get(x.get("market"), "prop")
             if tag != "prop":
-                frac = min(frac * RULES["player_max"] / RULES["stake"]["forte"], RULES["player_max"])
-                stake = _round(room(frac * brake * base, x["price"], rank[conf]))
+                stake = _round(room(min(frac, RULES["player_max"]) * brake * base, x["price"], rank[conf]))
             else:
                 stake = _round(room(frac * brake * base * odds_factor(x["price"]), x["price"], rank[conf]))
             if stake < RULES["min_stake"]: continue
