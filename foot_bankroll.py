@@ -67,7 +67,7 @@ CFG = {
              "night": False, "prefix": "f", "key": "fb", "combo_players": False},
     "nba": {"path": Path("data/nba_bankroll.json"), "sport": "nba", "label": "NBA", "ico": "🏀", "first_hour": 0,
             "horizon_h": 2.5, "lead_min": 15, "night": True, "prefix": "n", "key": "nb", "combo_players": True,
-            "sports": ("nba", "nhl")},   # NHL ajoutee le 07/12/2026 (meme nuit US)
+            "sports": ("nba",)},   # NHL : ajoutee puis retiree le 07/12/2026 (Wilson : « pas dans les bankroll pour l'instant »)
 }
 
 try:
@@ -230,7 +230,9 @@ def candidates(now, sp="foot"):
     pool = PJ.value_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15)
     if sp == "nba":   # props NBA = paris joueurs du defi
         pool += [dict(x, kind="player", market="prop") for x in PJ.prop_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15)]
-        pool += nhl_candidates(now, max(c["horizon_h"], 1))
+        # NHL retiree le 07/12/2026 (Wilson : picks Telegram + branche Hockey du site, « pas dans les bankroll pour
+        # l'instant ») ; pour la remettre : decommenter et ajouter "nhl" a CFG["nba"]["sports"]
+        # pool += nhl_candidates(now, max(c["horizon_h"], 1))
     out = []
     for x in pool:
         if x.get("sport") not in c.get("sports", (c["sport"],)): continue
