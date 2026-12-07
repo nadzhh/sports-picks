@@ -89,7 +89,7 @@ def _choices(state):
             f'{_stat("Écartés", line(sh), "réglés sans mise")}</div>'
             '<div class="eb-scroll"><table class="eb-tbl eb-cards"><tr><th>Jour</th><th>Pris</th><th>Écartés</th></tr>'
             f'{rows}</table></div><p class="eb-note">Je classe les candidats par confiance (forte, moyenne, correcte), puis par '
-            'espérance, et je ne garde que les premiers (2 simples et 2 joueurs par jour, un par match). Si les écartés '
+            'probabilité, et je ne garde que les premiers (2 simples et 2 joueurs par jour, un par match). Si les écartés '
             'gagnent plus souvent que mes choix sur la durée, mon classement est à revoir : je le mesurerai à partir de 50 '
             'paris de chaque côté.</p></div>')
 
@@ -178,8 +178,8 @@ def build_section(state=None, sp="foot", extra=""):
         f'Coincé au plancher : une seule petite mise ({_pct(F.STUCK)}) quand rien n’est en cours. Chiffré (Monte Carlo) : '
         'chances de doubler 7,8 % → 5,2 %, risque de finir sous la moitié 23 % → 0 %.',
         f'<b>Chaque jour de match</b> : au plus {R["per_day_single"]} paris simples (cote {R["single_odds"][0]:.2f} à '
-        f'{R["single_odds"][1]:.2f}) et {R["per_day_combo"]} combiné de 2 ou 3 matchs différents (cote totale '
-        f'{R["combo_odds"][0]:g} à {R["combo_odds"][1]:g}, coût ≤ {_pct(-R["combo_cost"])}), un seul pari par match.',
+        f'{R["single_odds"][1]:.2f}) et {R["per_day_combo"]} combinés de 2 ou 3 matchs différents (un à cote totale 2 à 3, '
+        f'un à 3 à 4, coût ≤ {_pct(-R["combo_cost"])}), faits des issues les plus probables, un seul pari par match.',
         f'<b>Gros combiné</b> (Wilson, 30/11/2026 : « jusqu’à 10 matchs à ta guise pour cumuler des cotes ») : 1 par jour, '
         f'{R["big_legs"][0]} à {R["big_legs"][1]} matchs, cote totale {R["big_odds"][0]:g} à {R["big_odds"][1]:g}. J’ajoute les '
         f'paris les plus probables (au moins {_pct(R["big_leg_p"])}, cote {R["big_leg_odds"][0]:.2f} à {R["big_leg_odds"][1]:.2f}, '
@@ -187,9 +187,14 @@ def build_section(state=None, sp="foot", extra=""):
         'multiplie à chaque match ajouté (mesuré le 30/11 : −5 à −7 % par pari court, soit environ −40 % sur 10 matchs) : la '
         f'mise est donc petite et baisse avec la cote ({_pct(R["big_stake"][1])} à une cote de 4, {_pct(R["big_stake"][0])} '
         'au-delà de 12). Mises du défi : de 0,5 % (gros combiné) à 15 % (pari simple en forte confiance).',
-        f'<b>Mise selon ma confiance</b> : forte {_pct(R["stake"]["forte"])} du capital (espérance positive et ma simulation '
-        f'd’accord), moyenne {_pct(R["stake"]["moyenne"])} (coût ≤ 3 %, simulation pas contre), correcte '
-        f'{_pct(R["stake"]["correcte"])} (coût ≤ 6 %) ; combiné {_pct(R["combo_stake"])}. Au plus {_pct(R["day_max"])} '
+        ('<b>Changement du 07/12/2026 : je joue ce qui est probable, pas mes désaccords avec le marché</b>. Quand ma '
+         'simulation dépasse le bookmaker de plus de 10 points, c’est lui qui avait raison : 25 % de réussite pour 27 % '
+         'annoncés par le marché (ROI −14 %), buteurs et passeurs joués 2 sur 14 (−50,40 €). Quand les deux sont d’accord '
+         'et que c’est probable, ça passe : 56 % de réussite et +6 % sur 57 paris, 63 % et +4,8 % sur 314 paris du labo. '
+         'Un pari n’est donc retenu que si ma simulation est entre 3 points en dessous et 7 points au-dessus du marché.'),
+        f'<b>Mise selon la probabilité</b> (marché sans marge, simulation d’accord) : forte {_pct(R["stake"]["forte"])} du '
+        f'capital (55 % et plus), moyenne {_pct(R["stake"]["moyenne"])} (50 à 55 %), correcte '
+        f'{_pct(R["stake"]["correcte"])} (45 à 50 %), coût ≤ 6 % ; combiné {_pct(R["combo_stake"])}. Au plus {_pct(R["day_max"])} '
         'du capital engagé sur une même journée. Au-delà d’une cote de 2,50 la mise baisse avec la cote (×0,71 à 3,10, '
         f'×0,5 à 4,00). <b>Buteur ou passeur : {_pct(R["player_max"])} du capital au plus</b> (Wilson, 27/11 : « 19 € sur '
         '2 buteurs, il aurait fallu rester à 5 % max, 6,40 € sur 128 € ») : le tiers du barème, selon la même confiance.',
