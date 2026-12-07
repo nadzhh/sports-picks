@@ -118,14 +118,32 @@ def cash(state):
     return equity(state) - sum(b["stake"] for b in state["bets"] if b["status"] == "open")
 
 
-def challenge(state, now=None):
+RESET = Path("data/defi_reset.json")   # {"foot": iso, "nba": iso} : relance demandee par Wilson (appliquee par la veille)
+
+
+def _reset_at(sp):
+    try:
+        return json.loads(RESET.read_text(encoding="utf-8")).get(sp)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def challenge(state, now=None, sp=None):
     """Défi en cours (créé / clôturé / déclaré gagné au passage). Renvoie le défi actif."""
     now = now or datetime.now(timezone.utc)
     chs = state.setdefault("challenges", [])
     ch = chs[-1] if chs else None
     eq = equity(state)
+    # 07/12/2026 (Wilson : « nouveau defi pour les 2 : x2 en 10 j, on passe le premier defi en echec ») : un defi commence
+    # avant la relance demandee -> clos en « échec » tout de suite (paris en cours compris), nouveau defi depuis le capital
+    rs = _reset_at(sp) if sp else None
+    if ch and rs and ch.get("status") == "en cours" and ch["start_at"] < rs and now >= _t(rs):
+        ch.update(status="gagné" if ch.get("won_at") else "échec", end_eq=round(eq, 2), closed_at=now.isoformat(timespec="minutes"))
+        for c in chs:
+            if c.get("status") == "terminé": c["status"] = "échec"
+        ch = None
     if ch and now >= _t(ch["end_at"]) and not any(b["status"] == "open" for b in state["bets"]):
-        ch.update(status="gagné" if ch.get("won_at") else "terminé", end_eq=round(eq, 2))
+        ch.update(status="gagné" if ch.get("won_at") else "échec", end_eq=round(eq, 2))
         ch = None
     if ch is None or ch.get("status") != "en cours":
         if eq < 1.0:   # bankroll a sec : recharge a 100 EUR, notee a part (le defi suivant repart de la)
@@ -252,7 +270,7 @@ def decide(state, now=None, sp="foot"):
     """Place les paris du défi pour les matchs des prochaines heures. Renvoie la liste des paris placés."""
     now = now or datetime.now(timezone.utc)
     cf = CFG[sp]
-    ch = challenge(state, now)
+    ch = challenge(state, now, sp)
     if ch.get("won_at"): return []                       # objectif atteint : on fige jusqu'a la fin du defi
     if now.astimezone(TZ).hour < cf["first_hour"]: return []
     eq = equity(state)
@@ -461,7 +479,7 @@ def settle(state, box=None, now=None, sp="foot"):
                 r = None
             res.append({"push": "void"}.get(r, r))
         if BK.settle_bet(b, res) and not b.get("shadow"): done.append(b)
-    if done: challenge(state, now)
+    challenge(state, now, sp)
     return done
 
 

@@ -342,9 +342,11 @@ class Live:
                 print(f"  [!] alertes live foot : {type(e).__name__}: {e}")
             st = FBK.load()
             fresh_state = not Path(str(FBK.PATH)).exists()
+            sig = [c.get("status") for c in st.get("challenges") or []]   # relance de defi (data/defi_reset.json)
             settled = FBK.settle(st)
             placed = FBK.decide(st)
-            if not (settled or placed or fresh_state or msg or not Path(FBS.FRAGMENT).exists()): return ""
+            new_ch = sig != [c.get("status") for c in st.get("challenges") or []]
+            if not (settled or placed or fresh_state or new_ch or msg or not Path(FBS.FRAGMENT).exists()): return ""
             chart = self.bank_chart(st, "foot", settled) if settled else None
             FBK.save(st); FBS.write_fragment()
             self.telegram(FBK.telegram_placed(placed, st) if placed else None,
@@ -386,9 +388,11 @@ class Live:
                 print(f"  [!] labo (reglement) : {type(e).__name__}: {e}")
             # 27/11/2026 : la bankroll NBA passe au moteur de defi (foot_bankroll, sp="nba", paliers securises)
             import foot_bankroll as FBK
+            sig = [c.get("status") for c in st.get("challenges") or []]   # relance de defi (data/defi_reset.json)
             d_set = FBK.settle(st, box, sp="nba")
             placed = FBK.decide(st, sp="nba")
-            if not (n_set or d_set or placed or not Path(BS.FRAGMENT).exists()): return ""
+            new_ch = sig != [c.get("status") for c in st.get("challenges") or []]
+            if not (n_set or d_set or placed or new_ch or not Path(BS.FRAGMENT).exists()): return ""
             chart = self.bank_chart(st, "nba", d_set) if d_set else None
             BK.save(st); BS.write_fragment()
             settled = [b for b in st["bets"] if b["id"] in before and b["status"] != "open" and b.get("mode") != "défi"]

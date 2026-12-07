@@ -41,7 +41,7 @@ def _history(state):
     rows = ""
     for ch in reversed(state.get("challenges") or []):
         st = ch.get("status", "en cours")
-        cls = {"gagné": "acc", "terminé": "neg"}.get(st, "")
+        cls = {"gagné": "acc", "terminé": "neg", "échec": "neg"}.get(st, "")
         end = ch.get("end_eq")
         rows += (f'<tr><td><b>n°{ch["n"]}</b></td><td class="eb-dim">{_when(ch["start_at"])[:5]} → {_when(ch["end_at"])[:5]}</td>'
                  f'<td class="n">{_eur(ch["start_eq"])}</td><td class="n">{_eur(ch["target"])}</td>'
