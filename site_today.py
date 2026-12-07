@@ -123,12 +123,63 @@ def _tier_stats(kinds):
             f'{u if s["units"] < 0 else "+" + u} u (ROI {100 * s["roi"]:+.0f} %).</p>')
 
 
+_TIERS = {}
+
+
 def _tiers(now):
-    """{palier: [picks]} de la selection du soir (picks_du_jour.all_picks : meme liste que le canal Telegram)."""
+    """{palier: [picks]} de la selection du soir (picks_du_jour.all_picks : meme liste que le canal Telegram).
+    Gardee pour le meme instant (~2 s de calcul) : la carte « A surveiller » en a besoin juste apres."""
+    if now in _TIERS: return _TIERS[now]
     T = {"value": [], "coup": [], "boost": [], "safe": [], "best": [], "fill": [], "hockey": []}
     for x in PJ.all_picks(now):
         T["value" if x["kind"] in ("value", "prop") else x["kind"]].append(x)
+    _TIERS.clear(); _TIERS[now] = T
     return T
+
+
+# 👀 A surveiller (Wilson, 07/12/2026, a la place du « mode volume » : le Complement, palier qui accepte le moins
+# d'avantage, est a 14-31 et -4,8 u sur 45 paris) : les autres paris probables du soir, SANS mise, hors bilan et hors
+# Telegram, pour choisir soi-meme. Au plus WATCH_PER_MATCH paris par match et jamais deux fois le meme joueur (ses points
+# et ses PRA sont lies) ; seul le pari exact deja en pick est exclu (exclure tout le match ne laissait qu'1 ligne le 07/12).
+WATCH_MAX, WATCH_PER_MATCH, WATCH_MIN_P, WATCH_MIN_ODDS, WATCH_MIN_EV = 10, 2, 0.55, 1.40, -0.10
+
+
+def watch_list(now):
+    T = _tiers(now)
+    taken = {(x["match_id"], x["label"]) for L in T.values() for x in L}
+    c = [x for x in PJ.value_candidates(now, PJ.WINDOW_H, min_ev=WATCH_MIN_EV) + PJ.prop_candidates(now, PJ.WINDOW_H, min_ev=WATCH_MIN_EV)
+         + PJ.nhl_candidates(now) if (x["match_id"], x["label"]) not in taken and x["p"] >= WATCH_MIN_P and x["price"] >= WATCH_MIN_ODDS
+         and x["ev"] >= WATCH_MIN_EV and (x.get("p_sim") is None or x["p_sim"] >= x["p"] - 0.05)]
+    out, per = [], {}
+    players = {(x.get("res") or {}).get("pid") for L in T.values() for x in L} - {None}   # joueur deja en pick : non plus
+    for x in sorted(c, key=lambda x: (-x["p"], -x["ev"])):
+        pid = (x.get("res") or {}).get("pid")
+        if per.get(x["match_id"], 0) >= WATCH_PER_MATCH or (pid and pid in players): continue
+        out.append(x); per[x["match_id"]] = per.get(x["match_id"], 0) + 1
+        if pid: players.add(pid)
+        if len(out) >= WATCH_MAX: break
+    return sorted(out, key=lambda x: x["ko"])
+
+
+def _watch_card(now, sims, nba):
+    L = watch_list(now)
+    if not L: return ""
+    rows = ""
+    for x in L:
+        ev = (f'<span class="eb-acc">+{_fr(100 * x["ev"], 1)} %</span>' if x["ev"] >= 0
+              else f'<span class="eb-dim">coût {_fr(100 * -x["ev"], 1)} %</span>')
+        fr = PJ.fr_est(x)
+        rows += (f'<tr><td><b>{_e(x["label"])}</b><br><span class="eb-dim">{ICO.get(x["sport"], "🏀")} {_e(x["match"])} · '
+                 f'{_e(x["league"])} · {_day(x["ko"], now)}{_hm(x["ko"])}</span></td><td class="n"><b>{_fr(x["price"])}</b>'
+                 + (f'<br><span class="eb-dim">≈ {_fr(fr)} FR</span>' if fr else "") + f'</td>'
+                 f'<td class="n">{_pc(x["p"])}</td><td class="n">{ev}</td><td>{_go(_link(x, sims, nba), "")}</td></tr>')
+    return ('<div class="eb-card"><h3 class="eb-h">👀 À surveiller <small>autres paris probables du soir · sans mise · '
+            'hors bilan</small></h3><div class="eb-scroll"><table class="eb-tbl eb-cards"><tr>'
+            f'<th>Pari</th><th>Cote</th><th>Chance</th><th>Espérance</th><th></th></tr>{rows}</table></div>'
+            f'<p class="eb-note">Ce ne sont pas des picks : ni mise, ni suivi, ni Telegram. Les paris gagnés au moins '
+            f'{round(100 * WATCH_MIN_P)} % du temps selon ma probabilité retenue, à une cote d’au moins {_fr(WATCH_MIN_ODDS)}, '
+            f'coût au plus {round(-100 * WATCH_MIN_EV)} %, {WATCH_PER_MATCH} par match au plus, un seul pari par joueur, hors picks. Pour choisir '
+            'toi-même : vérifie la cote chez ton bookmaker.</p></div>')
 
 
 TIER_TAG = {"value": ("Value", "acc"), "prop": ("Value", "acc"), "boost": ("⚡ Boost", "acc"), "safe": ("🛡️ Safe", "acc"),
@@ -616,7 +667,7 @@ def build_today_section(now=None):
     return _dedupe(f'<!--today:{stamp}--><!--eb:start--><div class="eb">'
             f'<div class="td-head"><h2>{JOURS[loc.weekday()].capitalize()} {loc.day} {MOIS[loc.month - 1]}</h2>'
             f'<span class="eb-meta">mis à jour à {loc:%H:%M}</span></div>'
-            f'<div class="td-grid"><div class="td-col">{picks}{_safe(_props_card)}{_bank_card()}{_safe(_bilan_card)}{_safe(_series_card)}{_safe(_bot_card)}</div>'
+            f'<div class="td-grid"><div class="td-col">{picks}{_safe(lambda: _watch_card(now, sims, nba))}{_safe(_props_card)}{_bank_card()}{_safe(_bilan_card)}{_safe(_series_card)}{_safe(_bot_card)}</div>'
             f'<div class="td-col">{_safe(lambda: _boosts_card(now))}{_matches_card(now, sims, nba)}</div></div></div>'
             + CSS + SCRIPT + '<!--eb:end-->')
 
