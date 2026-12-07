@@ -10298,7 +10298,25 @@ window.spChat = (function(){
 #sp-hier .hi-c b{font-size:19px;font-weight:800;white-space:nowrap}
 #sp-hier .hi-c small{font-size:11.5px;color:var(--mu,#9aa89e)}
 .spn-both-note{font-size:12.5px;color:var(--mu,#9aa89e);margin:4px 2px 12px}
+/* Aller a : raccourcis vers les cartes de la page + bouton retour en haut (Wilson, 07/12/2026) */
+#sp-jump{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+#sp-jump.on{display:flex}
+#sp-jump .spj-l{font-size:12px;color:var(--mu,#9aa89e);margin-right:2px;white-space:nowrap}
+#sp-jump button{background:var(--chip,rgba(148,163,184,.07));border:1px solid var(--line,#1f2a22);color:var(--tx,#eef3ef);border-radius:999px;
+  padding:5px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap;font-family:inherit}
+#sp-jump button:hover{border-color:var(--acc,#22c55e);color:var(--acc,#22c55e)}
+.eb-card,[id^="sport-"] h2,[id^="sport-"] h3{scroll-margin-top:12px}
+#sp-totop{position:fixed;left:18px;bottom:18px;z-index:10003;width:46px;height:46px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line2,#2a352c);background:rgba(15,20,17,.94);color:var(--tx,#eef3ef);font-size:20px;line-height:1;
+  display:none;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:inherit}
+#sp-totop.on{display:flex}
+#sp-totop:hover{border-color:var(--acc,#22c55e);color:var(--acc,#22c55e)}
 @media (max-width:720px){
+  #sp-jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-4px -10px 12px;padding:0 10px}
+  #sp-jump::-webkit-scrollbar{display:none}
+  #sp-jump button{padding:7px 12px;font-size:13px}
+  .eb-card,[id^="sport-"] h2,[id^="sport-"] h3{scroll-margin-top:64px}
+  #sp-totop{left:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:44px;height:44px}
   .sp-nav{grid-template-columns:repeat(4,1fr)!important}
   #sp-hier .hi-g{grid-template-columns:repeat(2,minmax(0,1fr))}
   .spn-seg{margin-right:4px}
@@ -10371,6 +10389,7 @@ window.spChat = (function(){
     window._spMain = main; window._spSub = target;
     renderBar(main, sport, items, sub, item, target);
     show(target);
+    renderJump();
     document.querySelectorAll('.sp-nav .sport-btn').forEach(function(x){ x.classList.toggle('active', x.id === 'nav-' + main); });
   };
   function btn(on, js, lb){ return '<button class="sub-tg' + (on ? ' active' : '') + '" onclick="' + js + '">' + lb + '</button>'; }
@@ -10512,6 +10531,48 @@ window.spChat = (function(){
     }
   }
 
+  // ── « Aller à » : un raccourci par carte visible (titres h2/h3 de la section affichee) + bouton ↑ ──
+  // Wilson, 07/12/2026 : « je dois trop descendre pour arriver aux défis ; un truc en haut, je clique et j'arrive
+  // direct au bon endroit, et pouvoir remonter tout en haut ». Construit depuis les titres : rien a maintenir quand
+  // une carte est ajoutee. Barre cachee sous 3 titres.
+  var J = [];
+  function label(h){
+    var c = h.cloneNode(true);
+    c.querySelectorAll('small,.eb-meta,button,select,input').forEach(function(x){ x.remove(); });
+    var t = c.textContent.replace(/\s+/g, ' ').trim();
+    return t.length > 30 ? t.slice(0, 29).trim() + '…' : t;
+  }
+  function renderJump(){
+    var bar = document.getElementById('sp-subnav'); if(!bar || !bar.parentNode) return;
+    var el = document.getElementById('sp-jump');
+    if(!el){ el = document.createElement('div'); el.id = 'sp-jump'; bar.parentNode.insertBefore(el, bar.nextSibling); }
+    var seen = {}, hs = [];
+    document.querySelectorAll('[id^="sport-"] h2, [id^="sport-"] h3').forEach(function(h){
+      if(hs.length >= 16 || h.offsetParent === null) return;
+      var t = label(h); if(!t || seen[t]) return;
+      seen[t] = 1; hs.push([h, t]);
+    });
+    J = hs.map(function(x){ return x[0]; });
+    var html = hs.length < 3 ? '' : '<span class="spj-l">Aller à</span>' + hs.map(function(x, i){
+      return '<button onclick="spJump(' + i + ')">' + esc(x[1]) + '</button>'; }).join('');
+    setHTML(el, html);
+    el.classList.toggle('on', !!html);
+  }
+  window.spJump = function(i){
+    var h = J[i]; if(!h) return;
+    var c = h.closest('.eb-card');   // la carte entiere si c'est son titre, sinon le sous-titre lui-meme
+    (c && c.querySelector('h2,h3') === h ? c : h).scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+  var top = document.createElement('button');
+  top.id = 'sp-totop'; top.textContent = '↑'; top.title = 'Remonter en haut'; top.setAttribute('aria-label', 'Remonter en haut');
+  top.onclick = function(){ window.scrollTo({top: 0, behavior: 'smooth'}); };
+  function onScroll(){ top.classList.toggle('on', window.scrollY > 600); }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  function addTop(){ if(document.body && !top.parentNode){ document.body.appendChild(top); onScroll(); } }
+  if(document.body) addTop(); else document.addEventListener('DOMContentLoaded', addTop);
+  // vues internes (match choisi, onglets d'une carte) : les titres changent sans ajout au DOM
+  document.addEventListener('click', function(){ setTimeout(renderJump, 350); }, true);
+
   // ── bandeau « Hier » de la page Aujourd'hui ──
   function renderHier(){
     var host = document.getElementById('sport-today'); if(!host || host.style.display === 'none') return;
@@ -10539,7 +10600,7 @@ window.spChat = (function(){
   var pend = false;
   new MutationObserver(function(){
     if(pend) return; pend = true;
-    setTimeout(function(){ pend = false; renderHier(); EXTRA.forEach(renderBoth); }, 400);
+    setTimeout(function(){ pend = false; renderHier(); EXTRA.forEach(renderBoth); renderJump(); }, 400);
   }).observe(document.documentElement, {childList: true, subtree: true});
   buildMenu();
 })();
