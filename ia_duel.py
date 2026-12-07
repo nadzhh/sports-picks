@@ -46,6 +46,7 @@ SITES = {
     "gemini": "https://gemini.google.com/app",
     "copilot": "https://copilot.microsoft.com/",   # modeles GPT d'OpenAI + Bing (ChatGPT bloque par Cloudflare)
 }
+PAUSED = {"copilot"}       # 07/12 : Copilot renvoie vers Microsoft 365 (compte a eclaircir avec Wilson) -> repris plus tard
 MANUAL = {"chatgpt"}       # Cloudflare refuse le Chrome pilote : Wilson colle la demande et importe la reponse (import)
 MARKER = "FIN_DUEL_IA"
 MAX_WAIT_S = 15 * 60      # une recherche web longue peut prendre plusieurs minutes
@@ -228,6 +229,47 @@ def wait_answer(page, prompt: str) -> str:
     return last
 
 
+# Mode prive / temporaire (Wilson 07/12 : « faut pas que quelqu'un puisse les voir ») : (bouton qui l'active,
+# signe qu'il est actif). Releves sur les sites le 07/12/2026. Pas de mode prive confirme = rien n'est envoye.
+PRIVATE = {
+    "perplexity": (r"navigation privée|incognito", r"quitter le mode navigation privée|exit incognito"),
+    "grok": (r"basculer vers le chat privé|switch to private", r"chat privé activé|quitter le chat privé|basculer vers le chat normal|private chat on|exit private"),
+    "gemini": (r"activer les discussions temporaires|temporary chat", r"désactiver la discussion temporaire|turn off temporary"),
+}
+
+
+def _find_control(page, pattern: str):
+    rx = re.compile(pattern, re.I)
+    for b in page.locator("button,[role=button],[role=switch],a").all()[:150]:
+        try:
+            if not b.is_visible():
+                continue
+            t = f"{b.get_attribute('aria-label') or ''} {b.inner_text(timeout=500) or ''}"
+            if rx.search(t):
+                return b
+        except Exception:
+            continue
+    return None
+
+
+def ensure_private(page, ia: str) -> bool:
+    if ia not in PRIVATE:
+        return True                     # pas de mode prive connu pour ce site (ChatGPT : URL temporaire, a la main)
+    on, active = PRIVATE[ia]
+    for _ in range(10):                 # la page peut mettre quelques secondes a afficher le bouton
+        if _find_control(page, active):
+            return True                 # deja actif (Perplexity le garde d'une session a l'autre)
+        b = _find_control(page, on)
+        if b:
+            b.click(timeout=5000)
+            page.wait_for_timeout(2500)
+            ok = bool(_find_control(page, active)) or (ia == "grok" and not _find_control(page, on))
+            print(f"  [{ia}] mode prive {'active' if ok else 'NON confirme'}", flush=True)
+            return ok
+        page.wait_for_timeout(1500)
+    return False
+
+
 def run_one(ctx, ia: str, prompt: str) -> dict:
     page = ctx.new_page()
     try:
@@ -236,6 +278,8 @@ def run_one(ctx, ia: str, prompt: str) -> dict:
         if not wait_human_check(page):
             raise RuntimeError("verification anti-robot non validee (personne n'a coche la case)")
         dismiss_popups(page)
+        if not ensure_private(page, ia):
+            raise RuntimeError("mode prive / temporaire introuvable : demande NON envoyee (historique de Wilson protege)")
         for essai in range(3):
             box = find_input(page)
             try:
@@ -448,7 +492,7 @@ def cmd_chatgpt_prompt():
         d = {"at": now.isoformat(timespec="minutes"), "prompt": build_prompt(now)}
     # Set-Clipboard lit l'entree standard en UTF-8 sans casser les accents
     _ps("$t = [Console]::In.ReadToEnd(); Set-Clipboard -Value $t", d["prompt"])
-    os.startfile("https://chatgpt.com/")
+    os.startfile("https://chatgpt.com/?temporary-chat=true")   # discussion temporaire : hors historique
     print("Demande copiee : colle-la dans ChatGPT (Ctrl+V), puis copie sa reponse et lance « Duel IA - importer ChatGPT ».")
 
 
@@ -512,7 +556,7 @@ def cmd_run(which: str):
 
 
 def _run(which: str, sync_playwright):
-    ias = [k for k in SITES if k not in MANUAL] if which == "all" else [which]
+    ias = [k for k in SITES if k not in MANUAL | PAUSED] if which == "all" else [which]
     now = datetime.now(PARIS)
     prompt = build_prompt(now)
     if which == "all":

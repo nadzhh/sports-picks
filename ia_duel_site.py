@@ -413,8 +413,8 @@ def build_section():
     out += ('<p class="eb-note">Cote mini = 1,08 / probabilité annoncée : ne jouer que si la cote Winamax est au moins égale. '
             'Chaque IA reçoit la même demande, présentée comme un concours de pronostics (recherche web obligatoire, '
             'foot Top 5 + C1/C3, NBA et NHL de la nuit suivante, exactement 5 pronostics avec probabilité, cote et unités) '
-            'via son site gratuit. Perplexity, Grok, Gemini et Copilot sont interrogés automatiquement ; ChatGPT à la main '
-            '(sa protection anti-robot bloque l’automatisation).</p>')
+            'via son site gratuit, en mode privé (rien dans l’historique). Perplexity, Grok et Gemini sont interrogés '
+            'automatiquement ; ChatGPT et Copilot arrivent bientôt.</p>')
     try:
         import bank_charts as BC
         css = BC.CSS
