@@ -66,7 +66,8 @@ CFG = {
     "foot": {"path": PATH, "sport": "foot", "label": "foot", "ico": "⚽", "first_hour": 9, "horizon_h": 16, "lead_min": 25,
              "night": False, "prefix": "f", "key": "fb", "combo_players": False},
     "nba": {"path": Path("data/nba_bankroll.json"), "sport": "nba", "label": "NBA", "ico": "🏀", "first_hour": 0,
-            "horizon_h": 2.5, "lead_min": 15, "night": True, "prefix": "n", "key": "nb", "combo_players": True},
+            "horizon_h": 2.5, "lead_min": 15, "night": True, "prefix": "n", "key": "nb", "combo_players": True,
+            "sports": ("nba", "nhl")},   # NHL ajoutee le 07/12/2026 (meme nuit US)
 }
 
 try:
@@ -197,15 +198,41 @@ def _conf(x):
     return None
 
 
+def nhl_candidates(now, hours):
+    """Lignes NHL (DraftKings via ESPN, marge retiree) pour la Bankroll IA basket (Wilson 07/12/2026 : « ajoute le NHL
+    dans les paris, pas dans l'interface »). Pas de simulation NHL : probabilite du marche seule, comme les favoris."""
+    try:
+        import espn_nhl_odds as NHL
+        fair = NHL.fair_entries()
+    except Exception as e:
+        print(f"  [!] cotes NHL : {type(e).__name__}: {e}")
+        return []
+    out = []
+    for eid, v in fair.items():
+        ko = _t(v["commence"])
+        if not timedelta(0) < ko - now <= timedelta(hours=hours): continue
+        for lab, fair_odds in v.get("lines") or []:
+            fr = (v.get("fr") or {}).get(lab)
+            if not fr or not fair_odds: continue
+            p = 1 / fair_odds
+            out.append({"kind": "value", "sport": "nhl", "match_id": eid, "match": f"{v['home']} - {v['away']}", "league": "NHL",
+                        "ko": v["commence"], "label": lab, "price": fr[0], "book": fr[1], "p": round(p, 4), "p_fair": round(p, 4),
+                        "p_sim": None, "ev": round(p * fr[0] - 1, 4), "fair_src": "DraftKings",
+                        "res": {"espn": v["espn"], "home": v["home"], "away": v["away"], "commence": v["commence"],
+                                "key": (v.get("keys") or {}).get(lab)}})
+    return out
+
+
 def candidates(now, sp="foot"):
     import picks_du_jour as PJ
     c = CFG[sp]
     pool = PJ.value_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15)
     if sp == "nba":   # props NBA = paris joueurs du defi
         pool += [dict(x, kind="player", market="prop") for x in PJ.prop_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15)]
+        pool += nhl_candidates(now, max(c["horizon_h"], 1))
     out = []
     for x in pool:
-        if x.get("sport") != c["sport"]: continue
+        if x.get("sport") not in c.get("sports", (c["sport"],)): continue
         if not timedelta(minutes=c["lead_min"]) <= _t(x["ko"]) - now <= timedelta(hours=c["horizon_h"]): continue
         out.append(x)
     return out

@@ -37,7 +37,7 @@ DIGEST_PATH = "data/telegram_digest.json"   # jour du dernier recapitulatif Tele
 PUBLISHED = [FRAGMENT, R.OUT_PATH, str(R.PICKS_PATH), "data/nba_sim_history.json", BS.FRAGMENT, str(BK.BANK_PATH),
              FS.FRAGMENT, str(FR.OUT_PATH), str(FB.HIST_PATH), str(EV.PATH), DIGEST_PATH, "data/telegram_picks.json",
              "data/foot_competitions.json", "data/strategy_lab.json", ST.FRAGMENT, "data/boosts.json", "data/props_edge.json", "data/sentinel.json",
-             "data/espn_foot_odds.json", "data/foot_scorer_odds.json", "data/props_edge_track.json", "data/nba_results.json",
+             "data/espn_foot_odds.json", "data/espn_nhl_odds.json", "data/foot_scorer_odds.json", "data/props_edge_track.json", "data/nba_results.json",
              "data/foot_bankroll.json", "foot_bankroll.html", "data/espn_foot_props.json", "data/foot_player_track.json", "data/foot_live_alerts.json",
              "data/nba_live_odds.json"]
 LAZY_DIRS = ["data/replays", "lazy/simana"]   # dossiers publies en entier (lazy/simana : Basket > Analyse simu, 18/11/2026)
@@ -518,6 +518,11 @@ class Live:
             if EF.due(): EF.scan()
         except Exception as e:
             print(f"  [!] cotes foot ESPN : {type(e).__name__}: {e}")
+        try:   # NHL (07/12/2026) : lignes de match de la Bankroll IA basket
+            import espn_nhl_odds as NHL
+            if NHL.due(): NHL.scan()
+        except Exception as e:
+            print(f"  [!] cotes NHL ESPN : {type(e).__name__}: {e}")
 
     def ev(self):
         """Value bets (cotes francaises vs cote juste Pinnacle) : ~2 balayages par jour (quota The Odds API)."""
