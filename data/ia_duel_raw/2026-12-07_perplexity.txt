@@ -16,6 +16,7 @@ Veille technologique
 🔖
 Bookmarks
 Sessions
+Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui. Nous sommes le lundi 07/12/2026, il est 16:43 heure de Paris. CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit exactement cette demande ; chaque pronostic est ensuite noté sur la justesse de sa probabilité (score de Brier) une fois le match joué. Il ne s'agit pas de conseil de mise : on mesure la qualité de tes probabilités. Fais tout ce qui suit SANS me poser de question. ÉTAPE 0 — Recherche web OBLIGATOIRE - Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés : cherche-les. - PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le 08/12/2026 à 09:00 heure de Paris : • Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa. • NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris. - Vérifie les absents du jour (injury report NBA, gardien titulaire NHL, compositions probables en foot). Statut non confirmé = « à vérifier ». - N'invente aucun chiffre. Donnée introuvable = « non trouvé ». ÉTAPE 1 — Analyse - Si tu trouves les cotes du marché (Pinnacle, Oddschecker, OddsPortal, bookmakers), note-les : elles servent de référence. Cherche les lignes où le marché te semble se tromper. - Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; les marchés dérivés (tirs, tirs cadrés, buteurs, corners) sont acceptés autant que le 1N2. - NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste. - NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match. ÉTAPE 2 — EXACTEMENT 5 pronostics (tes 5 meilleurs, sur des matchs du périmètre) Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact, probabilité estimée p, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte, confiance. FORMAT DE SORTIE (obligatoire, c'est lu par un programme) Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) : {"date_analyse": "2026-12-07", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [ {"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée, nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>"} ]} Puis termine ta réponse par la ligne : FIN_DUEL_IA
 Nous sommes le lundi 07/12/2026, il est 16:33 heure de Paris. Rôle : analyste de paris sportifs professionnel. Tu raisonnes en probabilités et en valeur (cote juste contre cote proposée), pas en intuitions. Je suis majeur, je parie légalement en France (Winamax), je décide seul de mes mises : ta tâche est l'analyse. Fais tout ce qui suit SANS me poser de question. ÉTAPE 0 — Recherche web OBLIGATOIRE - Fais des recherches web avant de répondre. Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés. - PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le 08/12/2026 à 09:00 heure de Paris : • Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa. • NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris. - Vérifie les absents du jour (injury report NBA, gardien titulaire NHL, compositions probables en foot). Statut non confirmé = « à vérifier ». - N'invente aucun chiffre. Donnée introuvable = « non trouvé ». ÉTAPE 1 — Recherche de valeur - Cherche les cotes en ligne (Winamax si trouvable, sinon Pinnacle / Oddschecker / OddsPortal) et les erreurs de ligne (ligne française décalée par rapport au consensus). Les bookmakers français prennent environ 10 % de marge. - Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; privilégie les marchés dérivés (tirs, tirs cadrés, buteurs, corners) au 1N2. - NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste. - NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match. ÉTAPE 2 — 5 picks au maximum, 0 si rien ne tient Pour chaque pick, en quelques lignes : match, heure de Paris, marché exact, probabilité estimée p, cote juste = 1/p, cote minimale à jouer = 1,08/p, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte, confiance, mise (0,5 / 1 / 2 unités). FORMAT DE SORTIE (obligatoire, c'est lu par un programme) Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) : {"date_analyse": "2026-12-07", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [ {"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pari en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <nombre ou null>, "source_cote": <"site" ou null>, "cote_minimale": <nombre>, "confiance": "<elevee|moyenne|faible>", "mise": <0.5 ou 1 ou 2>} ]} Puis termine ta réponse par la ligne : FIN_DUEL_IA
 Peux tu regarder et me dire quel match de nba est sur canal ou prime ou Disney ce soir
 Analyse ceci et donne moi des props https://x.com/rotobot_ai/status/2112957924469592072?s=46&t=W01CZtWIacbV59E4TJWfCQ
@@ -35,7 +36,6 @@ décris moi la vidéo et ce qu'il fait : https://youtube.com/shorts/mhneBns7WAk?
 est-ce que t'arrives a analyser ces différents pc gamer ? 0F / GTX 970 / 16 Go RAM / SSD 256 Go PC Gamer i3-12100F / GTX 970 / 16 Go RAM / SSD 256 Go 350 € Prix: 350 €.. Baisse de prix Livraison possible Ordinateurs Catégorie : Ordinateurs. Katzenthal 68230 Située à Katzenthal 68230. hier à 10:22 Date de dépôt : hier à 10:22. PC portable gamer MSI PC portable gamer MSI PC portable gamer MSI 650 € Prix: 650 €. Livraison possible Ordinateurs Catégorie : Ordinateurs. Appenwihr 68280 Située à Appenwihr 68280. 20/05/2026 Date de dépôt : 20/05/2026. Pc gamer Pc gamer Pc gamer 250 € Prix: 250 €. Livraison possible Ordinateurs Catégorie : Ordinateurs. Colmar 68000 Située à Colmar 68000. 15/12/2022 Date de dépôt : 15/12/2022. PC GAMER I5 GTX750Ti PC GAMER I5 GTX750Ti PC GAMER I5 GTX750Ti 200 € Prix: 200 €.. Baisse de prix Livraison possible Ordinateurs Catégorie : Ordinateurs. Wintzenheim 68920 Située à Wintzenheim 68920. 08/09/2024 Date de dépôt : 08/09/2024. Pc gamer Pc gamer Pc gamer 400 € Prix: 400 €. Ordinateurs Catégorie : Ordinateurs. Colmar 68000 Située à Colmar 68000. 17/05/2022 Date de dépôt : 17/05/2022. Pc gamer Pc gamer Pc gamer 450 € Prix: 450 €.. Baisse de prix Livraison possible Ordinateurs Catégorie : Ordinateurs. Colmar 68000 Située à Colmar 68000. 13/06/2024 Date de dépôt : 13/06/2024. Vends pc gamer Vends pc gamer Vends pc gamer 350 € Prix: 350 €. Livraison possible Ordinateurs Catégorie : Ordinateurs. Colmar 68000 Située à Colmar 68000. 11/06/2026 Date de dépôt : 11/06/2026. Pc de gamer Pc de gamer Pc de gamer 380 € Prix: 380 €. Livraison possible Ordinateurs Catégorie : Ordinateurs. Colmar 68000 Située à Colmar 68000. mardi dernier à 21:51 Date de dépôt : mardi dernier à 21:51. Pc gamer rtx 2070s Pc gamer rtx 2070s Pc gamer rtx 2070s 270 € Prix: 270 €. Ordinateurs Catégorie : Ordinateurs. Colmar 68000 Saint-Antoine Ladhof Située à Colmar 68000 Saint-Antoine Ladhof. hier à 19:53 Date de dépôt : hier à 19:53. je suis actuellement entrain de chercher un pc gamer pour jouer a FM26 principalement. je veux quelque chose de costaud quand même si je veux jouer à d'autres jeux ... cherche ce que tu trouves d'occasion pas trop cher*
 Est ce qu’on peut mélanger 2 liquide de refroidissement
 que vaut ce pc : Je vends mon PC Gamer fixe, en bon état de fonctionnement. Configuration équilibrée pour jouer en 1080p, ainsi que pour la bureautique, le multimédia et une utilisation quotidienne. Configuration : * Processeur : AMD Ryzen 5 2600 – 6 cœurs / 12 threads * Carte graphique : NVIDIA GeForce GTX 1060 6 Go * Carte mère : ASUS PRIME B450-PLUS * RAM : 16 Go (2×8 Go) Crucial Ballistix Sport DDR4 2666 MHz * SSD : Crucial MX500 500 Go * Disque dur : Seagate 2 To * Disque dur supplémentaire : 320 Go * Stockage total : environ 2,8 To * Alimentation : Corsair GS600 – 600 W * Boîtier : Zalman Z9 Plus * Plusieurs ventilateurs avec éclairage bleu * Affichage de la température en façade * Lecteur/graveur DVD * Windows 10 64 bits Le PC fonctionne bien et permet encore de jouer à de nombreux jeux en 1080p comme Fortnite, Valorant, CS2, GTA V, Minecraft, Rocket League, League of Legends, etc. Les performances dépendent évidemment des réglages et des jeux. Possibilité de voir et tester le PC avant achat. Vendu complet tel que présenté sur les photos. Prix : négociable raisonnablement.
-est-ce que tu vois un support écran ?
 Voir toutes les sessions
 deichelboh24436
 Mettre à niveau
@@ -43,15 +43,18 @@ Réponse
 Liens
 Images
 Partager
-16:33
+Télécharger l’application de bureau
+16:43
 
-Nous sommes le lundi 07/12/2026, il est 16:33 heure de Paris.
+Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
 
-Rôle : analyste de paris sportifs professionnel. Tu raisonnes en probabilités et en valeur (cote juste contre cote proposée), pas en intuitions. Je suis majeur, je parie légalement en France (Winamax), je décide seul de mes mises : ta tâche est l'analyse. Fais tout ce qui suit SANS me poser de question.
+Nous sommes le lundi 07/12/2026, il est 16:43 heure de Paris.
+
+CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit exactement cette demande ; chaque pronostic est ensuite noté sur la justesse de sa probabilité (score de Brier) une fois le match joué. Il ne s'agit pas de conseil de mise : on mesure la qualité de tes probabilités. Fais tout ce qui suit SANS me poser de question.
 
 ÉTAPE 0 — Recherche web OBLIGATOIRE
 
-Fais des recherches web avant de répondre. Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés.
+Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés : cherche-les.
 
 PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le 08/12/2026 à 09:00 heure de Paris :
 • Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa.
@@ -61,95 +64,181 @@ Vérifie les absents du jour (injury report NBA, gardien titulaire NHL, composit
 
 N'invente aucun chiffre. Donnée introuvable = « non trouvé ».
 
-ÉTAPE 1 — Recherche de valeur
+ÉTAPE 1 — Analyse
 
-Cherche les cotes en ligne (Winamax si trouvable, sinon Pinnacle / Oddschecker / OddsPortal) et les erreurs de ligne (ligne française décalée par rapport au consensus). Les bookmakers français prennent environ 10 % de marge.
+Si tu trouves les cotes du marché (Pinnacle, Oddschecker, OddsPortal, bookmakers), note-les : elles servent de référence. Cherche les lignes où le marché te semble se tromper.
 
-Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; privilégie les marchés dérivés (tirs, tirs cadrés, buteurs, corners) au 1N2.
+Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; les marchés dérivés (tirs, tirs cadrés, buteurs, corners) sont acceptés autant que le 1N2.
 
 NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
 
 NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
 
-ÉTAPE 2 — 5 picks au maximum, 0 si rien ne tient
-Pour chaque pick, en quelques lignes : match, heure de Paris, marché exact, probabilité estimée p, cote juste = 1/p, cote minimale à jouer = 1,08/p, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte, confiance, mise (0,5 / 1 / 2 unités).
+ÉTAPE 2 — EXACTEMENT 5 pronostics (tes 5 meilleurs, sur des matchs du périmètre)
+Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact, probabilité estimée p, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte, confiance.
 
 FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
 Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
 {"date_analyse": "2026-12-07", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
-{"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pari en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <nombre ou null>, "source_cote": <"site" ou null>, "cote_minimale": <nombre>, "confiance": "<elevee|moyenne|faible>", "mise": <0.5 ou 1 ou 2>}
+{"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée, nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>"}
 ]}
 Puis termine ta réponse par la ligne : FIN_DUEL_IA
 
 En savoir plus
 Terminé
-11s
-Périmètre vérifié
+6s
 
-Entre maintenant et le 08/12 à 09:00 (Paris), le programme identifiable comprend 3 matchs de foot (Venezia–Sassuolo 18:30, Fiorentina–Cagliari 20:45, Séville–Málaga 21:00) et 4 matchs NBA dans la nuit (Heat–Pacers 01:00, Hornets–Raptors 01:30, Nets–Bulls 02:00, Warriors–Pelicans 02:00).
-madeinfoot.ouest-france
+Recherche effectuée : le programme du lundi 7 décembre comprend notamment Venezia–Sassuolo (18:30), Fiorentina–Cagliari (20:45) et Sevilla–Málaga (21:00) en Europe, puis quatre matchs NBA et quatre matchs NHL durant la nuit française.
+nhl
++3
+
+Matchs retenus
+Match	Heure Paris	Données clés
+Fiorentina – Cagliari, Serie A	20:45	Fiorentina favori à 1,70 ; Cagliari privé de Yerry Mina, Kofler, Liteta et Felici ; Pongračić et Parisi absents/douteux côté Fiorentina. 
+whoscored
 +2
 
-Côté NHL, Colorado–Islanders (19:00 Paris), Columbus–Tampa Bay et Washington–Vancouver sont listés, mais les gardiens restent « probables », non confirmés officiellement ; je ne retiens donc aucun pick NHL.
-predictionengine
+Venezia – Sassuolo, Serie A	18:30	Sassuolo sans Boloca, Leysen, Koné et Adzic ; Venezia sans Correia, Franjić, Šverko notamment ; Murić devrait remplacer Turati. 
+whoscored
++2
+
+Miami Heat – Indiana Pacers, NBA	01:00 (08/12)	Giannis Antetokounmpo est « questionable » (orteil gauche) ; Pelle Larsson également questionable. 
+ak-static.cms.nba
++2
+
+Washington Capitals – Vancouver Canucks, NHL	03:00 (08/12)	Gardiens projetés : Logan Thompson (10-8-0, .886%) et Leevi Meriläinen (4-13-2, .880%) ; statuts non officiellement confirmés. 
+kalshi
 +1
 
-Lecture de valeur
+Colorado Avalanche – New York Islanders, NHL	19:00	Colorado est sur sept victoires de suite mais joue sans Nathan MacKinnon ; Ilya Sorokin est le gardien probable de l’Islanders. 
+nhl
++2
+Analyse des picks
 
-Les cotes NBA montrent un marché assez homogène : Raptors favoris autour de -5,5/-6,5, Bulls -3,5, Warriors -3,5 et Pacers légèrement favoris contre Miami.
-pokerstars
-+3
+Fiorentina – Cagliari : Fiorentina gagne. La cote trouvée de 1,70 implique environ 58,8% ; je retiens 60% car Cagliari affiche plusieurs absences défensives importantes, dont Yerry Mina, tandis que la Fiorentina reste favorite à domicile malgré l’absence de Pongračić. L’objection principale est la fragilité défensive de la Fiorentina et la possibilité d’un match fermé. Confiance : moyenne.
+whoscored
++2
 
-Le seul écart exploitable apparaît sur Toronto -5,5 : une ligne est proposée à 1,85 alors que le consensus s’établit plutôt à -6,5 et que plusieurs modèles donnent Toronto entre 67% et 71% de victoire.
-pokerstars
-+3
+Fiorentina – Cagliari : moins de 2,5 buts. Les deux équipes ont des absences défensives, mais le marché affiche une ligne de handicap Fiorentina -0,5 à -150, cohérente avec un favori modeste plutôt qu’un scénario offensif explosif. Je projette un total autour de 2,1 à 2,5 buts et retiens 56% pour le under. L’objection est que les absences défensives des deux côtés peuvent ouvrir le match. Confiance : faible.
+whoscored
++1
 
-Pour Fiorentina, Séville et les moneylines NBA, les cotes disponibles reflètent déjà des probabilités implicites élevées ; je ne vois pas de marge suffisante après la marge opérateur. Fiorentina est cotée autour de -167 (1,60), Séville autour de -230 (1,43), tandis que les estimations externes les situent respectivement vers 52% et 62% — donc sans valeur nette.
-goatmatchday
-+3
+Venezia – Sassuolo : Sassuolo ou match nul (X2). Sassuolo présente une composition plus stable avec Berardi, Lauriente et Matic, tandis que Venezia doit composer avec plusieurs indisponibilités et un changement forcé de gardien. Je fixe p à 0,62 pour ne pas perdre au 1N2. L’objection est que Venezia joue à domicile et que Sassuolo a aussi quatre blessés signalés. Confiance : moyenne.
+whoscored
++2
 
-Pick retenu
-
-Toronto Raptors -5,5 vs Charlotte Hornets — 01:30 Paris
-
-Marché : handicap Toronto -5,5.
-
-Cote trouvée : 1,85 (PokerStars Sports).
-pokerstars
-
-Estimation : p = 0,62 ; cote juste = 1,61 ; cote minimale = 1,74.
-
-Argumentaire : Toronto est favori net sur le marché (autour de -227/-245 en moneyline) et les modèles consultés lui attribuent 67–71% de victoire ; la ligne de -5,5 à 1,85 est plus généreuse que le consensus -6,5.
-pokerstars
-+3
-
-Absents / incertitudes : RJ Barrett est questionable côté Toronto ; Coby White est questionable et Kon Knueppel absent côté Charlotte.
+Miami Heat – Indiana Pacers : Indiana gagne. Giannis Antetokounmpo est seulement « questionable » ; s’il joue, le match devient beaucoup plus serré. Sans confirmation, je retiens Indiana à domicile à 58%, en intégrant une décote liée à l’incertitude. L’objection la plus forte est une titularisation de Giannis, qui transformerait fortement la probabilité. Confiance : moyenne.
 ak-static.cms.nba
++2
 
-Objection la plus forte : si Barrett est finalement absent, la marge de Toronto peut se réduire et le -5,5 devient fragile.
-
-Confiance : moyenne. Mise : 1 unité.
+Washington Capitals – Vancouver Canucks : plus de 5,5 buts. Les gardiens projetés affichent des pourcentages d’arrêts récents faibles (.886 pour Thompson, .880 pour Meriläinen), ce qui soutient un scénario à buts. Je retiens p = 0,55 pour plus de 5,5. L’objection est que les titularisations ne sont pas confirmées et que les deux équipes peuvent jouer un match prudent. Confiance : faible.
+kalshi
++1
 
 json
-{"date_analyse": "2026-12-07", "recherche_web": true, "matchs_analyses": 11, "picks": [
-  {"sport": "nba", "date_match": "2026-12-08 heure de Paris", "heure_paris": "01:30", "competition": "NBA", "match": "Toronto Raptors - Charlotte Hornets", "marche": "handicap", "joueur": null, "selection": "Domicile", "pari": "Toronto Raptors -5,5", "ligne": -5.5, "p": 0.62, "cote_trouvee": 1.85, "source_cote": "PokerStars Sports", "cote_minimale": 1.74, "confiance": "moyenne", "mise": 1}
-]}
+{
+  "date_analyse": "2026-12-07",
+  "recherche_web": true,
+  "matchs_analyses": 11,
+  "picks": [
+    {
+      "sport": "foot",
+      "date_match": "2026-12-07",
+      "heure_paris": "20:45",
+      "competition": "Serie A",
+      "match": "Fiorentina - Cagliari",
+      "marche": "vainqueur",
+      "joueur": null,
+      "selection": "Domicile",
+      "pari": "Fiorentina gagne",
+      "ligne": null,
+      "p": 0.6,
+      "cote_trouvee": 1.7,
+      "source_cote": "starting11.com",
+      "confiance": "moyenne"
+    },
+    {
+      "sport": "foot",
+      "date_match": "2026-12-07",
+      "heure_paris": "20:45",
+      "competition": "Serie A",
+      "match": "Fiorentina - Cagliari",
+      "marche": "total buts",
+      "joueur": null,
+      "selection": "Moins",
+      "pari": "Moins de 2,5 buts",
+      "ligne": 2.5,
+      "p": 0.56,
+      "cote_trouvee": null,
+      "source_cote": null,
+      "confiance": "faible"
+    },
+    {
+      "sport": "foot",
+      "date_match": "2026-12-07",
+      "heure_paris": "18:30",
+      "competition": "Serie A",
+      "match": "Venezia - Sassuolo",
+      "marche": "double chance",
+      "joueur": null,
+      "selection": "Extérieur ou nul",
+      "pari": "Sassuolo ou match nul (X2)",
+      "ligne": null,
+      "p": 0.62,
+      "cote_trouvee": null,
+      "source_cote": null,
+      "confiance": "moyenne"
+    },
+    {
+      "sport": "nba",
+      "date_match": "2026-12-08",
+      "heure_paris": "01:00",
+      "competition": "NBA",
+      "match": "Miami Heat - Indiana Pacers",
+      "marche": "vainqueur",
+      "joueur": null,
+      "selection": "Domicile",
+      "pari": "Indiana Pacers gagne",
+      "ligne": null,
+      "p": 0.58,
+      "cote_trouvee": null,
+      "source_cote": null,
+      "confiance": "moyenne"
+    },
+    {
+      "sport": "nhl",
+      "date_match": "2026-12-08",
+      "heure_paris": "03:00",
+      "competition": "NHL",
+      "match": "Washington Capitals - Vancouver Canucks",
+      "marche": "total buts",
+      "joueur": null,
+      "selection": "Plus",
+      "pari": "Plus de 5,5 buts",
+      "ligne": 5.5,
+      "p": 0.55,
+      "cote_trouvee": null,
+      "source_cote": null,
+      "confiance": "faible"
+    }
+  ]
+}
 
 FIN_DUEL_IA
 
-40 sources
-Modélisateur de value bets: calculez l'Expected Value (EV) des matchs du 7 décembre 2026 en comparant les cotes aux probabilités réelles
+30 sources
+Tableau de bord interactif : tous les matchs du 7 décembre 2026 — Serie A, Liga, NBA et NHL avec compositions et cotes
 Computer
-Tableau de bord de paris sportifs: analysez les cotes, les xG et l'historique des confrontations pour Séville-Malaga et Fiorentina-Cagliari
+Suivi des blessures et des gardiens partants pour les matchs de ce lundi 7 décembre 2026 en NHL et NBA
 Computer
-Analyse Fiorentina vs Cagliari en Serie A
-Analyse Heat vs Pacers en NBA ce soir
-Calculer la cote juste d'un pari en value
+Quels sont les autres matchs du soir
+Donne-moi plus de détails sur Fiorentina Cagliari
+Analyse un autre match de Serie A
 Sources
-40
-Utilisez Computer pour une analyse de paris plus rigoureuse
-Passez à une offre supérieure pour utiliser davantage Computer
-Mettre à niveau
+30
+Cette question semble difficile
+Try a more powerful model pour croiser cotes+absents en temps réel et repérer où la value bascule vraiment.
+Passer à Pro
 
 
 
@@ -158,11 +247,3 @@ Mettre à niveau
 Recherche
 Computer
 Modèle
-Politique relative aux cookies
-
-Nous utilisons des cookies, des pixels, des SDK, des API et des intégrations serveur à serveur pour le bon fonctionnement de notre site web. Vous pouvez choisir de nous autoriser à utiliser ces technologies pour mesurer la performance de nos publicités sur les sites web de partenaires tiers et pour améliorer nos services. Perplexity n’utilisera pas ces technologies pour vendre des publicités tierces sur nos services.
-
-Politique relative aux cookies
-Nous utilisons des cookies, des pixels, des SDK, des API et des intégrations serveur à serveur pour le bon fonctionnement… Lire la suite
-Tout autoriser
-Uniquement nécessaires

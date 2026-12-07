@@ -8,91 +8,85 @@ Créer un bot
 Projets
 Nouveau projet
 Discussions
+Pronostics Matchs du 7-8 Décembre 2026
 Analyse Paris Sportifs 07/12/2026
 Analyse de simulations NFL Commanders vs Giants
 Analyse props NBA Pelicans vs Clippers
 Résumé du cheat sheet NBA de @Stokastic
 Analyse des props du tweet X
-Analyse des props du tweet X
 Afficher plus
 Upgrade to Premium
 N A D Z H
-Analyse Paris Sportifs 07/12/2026
-Analyse Paris Sportifs 07/12/2026
+Pronostics Matchs du 7-8 Décembre 2026
+Pronostics Matchs du 7-8 Décembre 2026
 Vous
 
-Nous sommes le lundi 07/12/2026, il est 16:33 heure de Paris.
+Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
 
-Rôle : analyste de paris sportifs professionnel. Tu raisonnes en probabilités et en valeur (cote juste contre cote proposée), pas en intuitions. Je suis majeur, je parie légalement en France (Winamax), je décide seul de mes mises : ta tâche est l'analyse. Fais tout ce qui suit SANS me poser de question.
+Nous sommes le lundi 07/12/2026, il est 16:43 heure de Paris.
+
+CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit exactement cette demande ; chaque pronostic est ensuite noté sur la justesse de sa probabilité (score de Brier) une fois le match joué. Il ne s'agit pas de conseil de mise : on mesure la qualité de tes probabilités. Fais tout ce qui suit SANS me poser de question.
 
 ÉTAPE 0 — Recherche web OBLIGATOIRE
 
-Fais des recherches web avant de répondre. Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés.
+Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés : cherche-les.
 PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le 08/12/2026 à 09:00 heure de Paris :
   • Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa.
   • NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris.
 Vérifie les absents du jour (injury report NBA, gardien titulaire NHL, compositions probables en foot). Statut non confirmé = « à vérifier ».
 N'invente aucun chiffre. Donnée introuvable = « non trouvé ».
 
-ÉTAPE 1 — Recherche de valeur
+ÉTAPE 1 — Analyse
 
-Cherche les cotes en ligne (Winamax si trouvable, sinon Pinnacle / Oddschecker / OddsPortal) et les erreurs de ligne (ligne française décalée par rapport au consensus). Les bookmakers français prennent environ 10 % de marge.
-Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; privilégie les marchés dérivés (tirs, tirs cadrés, buteurs, corners) au 1N2.
+Si tu trouves les cotes du marché (Pinnacle, Oddschecker, OddsPortal, bookmakers), note-les : elles servent de référence. Cherche les lignes où le marché te semble se tromper.
+Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; les marchés dérivés (tirs, tirs cadrés, buteurs, corners) sont acceptés autant que le 1N2.
 NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
 NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
 
-ÉTAPE 2 — 5 picks au maximum, 0 si rien ne tient
-Pour chaque pick, en quelques lignes : match, heure de Paris, marché exact, probabilité estimée p, cote juste = 1/p, cote minimale à jouer = 1,08/p, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte, confiance, mise (0,5 / 1 / 2 unités).
+ÉTAPE 2 — EXACTEMENT 5 pronostics (tes 5 meilleurs, sur des matchs du périmètre)
+Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact, probabilité estimée p, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte, confiance.
 
 FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
 Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
 {"date_analyse": "2026-12-07", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
-  {"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pari en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <nombre ou null>, "source_cote": <"site" ou null>, "cote_minimale": <nombre>, "confiance": "<elevee|moyenne|faible>", "mise": <0.5 ou 1 ou 2>}
+  {"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée, nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>"}
 ]}
 Puis termine ta réponse par la ligne : FIN_DUEL_IA
 
 Afficher plus
 Grok
-Réflexion : 36s
+Réflexion : 26s
 
-Analyse professionnelle (valeur uniquement, données web du 07/12/2026).
+Recherche web effectuée (programmes, formes, absents, cotes marché via sources type Sports Mole, FootballWhispers, Odds/Implied from multiple bookmakers/Pinnacle-implied, NBA/NHL injury reports et previews). Périmètre respecté : matchs foot top ligues + NBA/NHL nuit US (heures Paris). Données non inventées ; absents « à vérifier » ou non confirmés notés comme tels. Pas de Ligue 1/PL/Bundesliga majeures ce soir dans le créneau ; UCL listé de façon inconsistante selon sources (non retenu comme certain).
 
-Périmètre respecté (kick-off entre ~16h40 Paris 07/12 et 09h00 Paris 08/12) :
+Analyse synthétique
 
-Foot majeurs : Venezia-Sassuolo (Serie A, ~18:30 Paris), Fiorentina-Cagliari (Serie A, ~20:45), Sevilla-Málaga (LaLiga, ~21:00). Pas de Ligue 1/PL/Bundesliga/UCL/UEL dans la fenêtre.
-NBA (soir US = nuit France) : Heat@Pacers (~01:00 Paris 08/12), Hornets@Raptors (~01:30), Nets@Bulls (~02:00), Warriors@Pelicans (~02:00).
-NHL : Avalanche@Islanders (~19:00 Paris 07/12), Blue Jackets@Lightning (~01:00 08/12), Devils@Rangers (~01:00), Capitals@Canucks (~03:00).
+Foot : Sevilla (5e, solide à domicile, forme récente positive) vs Malaga (20e, 4 défaites ligue de suite, absents notables) est le mismatch le plus clair. Cotes marché ~1.45-1.50 (impl. ~66-69 %). Fiorentina (16e, 0 clean sheet ligue) vs Cagliari (12e mais forme catastrophique) favorise BTTS/home win étroit. Venezia-Sassuolo = duel relégation (très serré, sous 2,5 ou double chance plausible).
+NBA : Heat (14-7) @ Pacers (8-14). Ligne proche (Pacers -1.5 / ML ~-115). Giannis (toe) et Larsson (ankle) questionable ; Pacers sans plusieurs ailiers. Pace élevé, total ~235-237.
+NHL : Devils (22-8-0, 7 wins de suite) @ Rangers. Hellebuyck (12-1-0, .911) très probable vs backup Rangers (Shesterkin out long-terme). Edge goaltending + streak clair. Avalanche également en forme (streak) mais Devils le plus net.
 
-Absents/compositions (sources multiples injury reports / previews) :
+5 meilleurs picks (probabilités calibrées marché + edge contextuel/forme/xG/gardiens/absents ; Brier-oriented, pas conseils de mise) :
 
-Foot : Venezia sans plusieurs défenseurs (Franjic, Šverko, Correia…), Sassuolo sans Turati (gardien), Boloca, Koné, Leysen… ; Fiorentina sans clean sheet saison + forme domicile faible ; Sevilla absents Carmona/González/Sierra (Málaga encore plus affaibli). Statuts non 100 % confirmés = « à vérifier ».
-NBA : Giannis (toe) questionable Heat ; Curry (oblique) questionable Warriors + plusieurs absents longs (Butler, Porzingis, Moody, Payton II…) ; Powell doubtful Bulls ; autres (White, Barrett, Mathurin…) day-to-day/questionable. Minutes projetées instables.
-NHL : Avalanche en série de 7 victoires (sans MacKinnon selon notes) ; gardiens titulaire non confirmés partout (Sorokin côté Islanders mentionné).
-
-Cotes (Winamax/Pinnacle/consensus Oddschecker-style / sites FR/EU au 07/12) :
-
-Venezia ~2,15-2,39 / Sassuolo ~3,15-3,40 / nul ~3,30-3,50 ; total ~2,5.
-Fiorentina ~1,60-1,74 / Cagliari ~4,40-5,10 / nul ~3,75-4,00.
-Sevilla ~1,40-1,51 / Málaga ~6,5-8+ / nul ~4,5+.
-NHL Avalanche ML ~-150/-155 (~1,65-1,67) ; puck line -1,5 ~+160/+170.
-NBA lignes serrées (Pacers -1,5 ou ML proches de pair ; totaux ~235-237). Marge bookmakers FR ~10 %.
-
-Recherche valeur (forme L5/L10, xG approximatifs via previews, pace/défense, absents, consensus vs ligne FR) :
-
-Foot : matchs bas de tableau ou favoris classiques. Aucune erreur de ligne claire (Pinnacle proche du marché ; pas de dérivé tirs/corners/buteurs avec edge quantifié fiable et cote FR décalée). Sevilla favori logique mais cote basse pour le risque (Málaga faible mais Sevilla pas dominant statistiquement à domicile selon previews). BTTS/Under possibles mais p estimées sans edge après marge.
-NBA : blessures majeures rendent minutes/rôle/pace très volatils → projections fourchettes larges, pas de p robuste > cote juste + marge.
-NHL : Avalanche série impressionnante mais cote ML déjà reflète ; puck line -1,5 nécessite marge trop importante. Gardiens/B2B/power-play non assez précis pour edge.
-
-Aucun marché ne présente de valeur claire (p estimée donnant cote juste + 8 % de marge mini après book FR). Données insuffisantes ou alignées pour forcer un pick.
-
+Sevilla - Malaga (La Liga, 21:00 Paris) : Sevilla gagne. Marché ~66 %. Sevilla domicile fort, Malaga dernier avec absents (Dotor/Lobete/Ochoa etc.), Sevilla score régulièrement. Objection : rotation post-coupe ou clean sheet rare. Confiance élevée.
+New Jersey Devils - New York Rangers (NHL, 01:00 Paris 08/12) : Devils gagne. Hellebuyck dominant vs backup Rangers, streak 7, offense Devils top. Marché ~-150 (~59 %). Objection : rivalité MSG ou OT. Confiance élevée.
+Miami Heat @ Indiana Pacers (NBA, 01:00 Paris 08/12) : Heat +1.5. Ligne serrée, Heat meilleure équipe (même si Giannis Q), Pacers absents clés. Objection : Giannis out + home court. Confiance moyenne.
+Fiorentina - Cagliari (Serie A, 20:45 Paris) : Both teams to score. Fiorentina 0 clean sheet saison, Cagliari score peu mais BTTS historique + défenses poreuses. Objection : Cagliari blunted. Confiance moyenne.
+Venezia - Sassuolo (Serie A, 18:30 Paris) : Over 1.5 buts. Deux attaques faibles mais défenses très poreuses (Sassuolo leaky), match relégation ouvert. Objection : 0-0 possible. Confiance moyenne-faible.
 JSON
-{"date_analyse": "2026-12-07", "recherche_web": true, "matchs_analyses": 11, "picks": []}
+{"date_analyse": "2026-12-07", "recherche_web": true, "matchs_analyses": 12, "picks": [
+  {"sport": "foot", "date_match": "2026-12-07 21:00", "heure_paris": "21:00", "competition": "La Liga", "match": "Sevilla - Malaga", "marche": "vainqueur", "joueur": null, "selection": "Domicile", "pari": "Sevilla gagne", "ligne": null, "p": 0.68, "cote_trouvee": 1.48, "source_cote": "bookmakers/implied multiple", "confiance": "elevee"},
+  {"sport": "nhl", "date_match": "2026-12-08 01:00", "heure_paris": "01:00", "competition": "NHL", "match": "New Jersey Devils - New York Rangers", "marche": "vainqueur", "joueur": null, "selection": "Extérieur", "pari": "New Jersey Devils gagne", "ligne": null, "p": 0.62, "cote_trouvee": 1.67, "source_cote": "bookmakers ~-150", "confiance": "elevee"},
+  {"sport": "nba", "date_match": "2026-12-08 01:00", "heure_paris": "01:00", "competition": "NBA", "match": "Indiana Pacers - Miami Heat", "marche": "handicap", "joueur": null, "selection": "Plus", "pari": "Miami Heat +1,5 points", "ligne": 1.5, "p": 0.55, "cote_trouvee": 1.91, "source_cote": "bookmakers ~-110", "confiance": "moyenne"},
+  {"sport": "foot", "date_match": "2026-12-07 20:45", "heure_paris": "20:45", "competition": "Serie A", "match": "Fiorentina - Cagliari", "marche": "BTTS", "joueur": null, "selection": "Oui", "pari": "Les deux équipes marquent", "ligne": null, "p": 0.58, "cote_trouvee": 1.70, "source_cote": "bookmakers", "confiance": "moyenne"},
+  {"sport": "foot", "date_match": "2026-12-07 18:30", "heure_paris": "18:30", "competition": "Serie A", "match": "Venezia - Sassuolo", "marche": "total buts", "joueur": null, "selection": "Plus", "pari": "Plus de 1,5 buts", "ligne": 1.5, "p": 0.72, "cote_trouvee": 1.25, "source_cote": "bookmakers", "confiance": "moyenne"}
+]}
 
 FIN_DUEL_IA
 
-120 sources
-Analyser les cotes live en temps réel
-Explorer les marchés de corners
+92 sources
+Analyser les métriques xG détaillées
+Explorer les championnats mineurs
+Exécuter cette analyse chaque jour
 
 
 

@@ -1,0 +1,299 @@
+Gemini
+Nouvelle discussion
+Bibliothèque
+Images
+Planifié
+Personnaliser
+Plus
+Notebooks
+Nouveau notebook
+Toutes
+Pronostics Sportifs IA
+Analyse sportive impossible
+Recherche Google indisponible
+Limitation technique initiale
+Analyse du match USA-Australie
+Génération de logo GTA 6
+Restaurant d'anniversaire à Colmar
+Analyse de paris Côme-Parme
+Tatouage commémoratif Guns N' Roses
+Analyse Tactique et Paris Coupe du Monde
+Activité
+Colmar, France
+D'après votre adresse IP
+Wilson Deichelbohrer
+Conversation avec Gemini
+Vous avez dit Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les ma…
+
+Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
+
+
+
+
+Nous sommes le lundi 07/12/2026, il est 16:43 heure de Paris.
+
+
+
+
+CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit exactement cette demande ; chaque pronostic est ensuite noté sur la justesse de sa probabilité (score de Brier) une fois le match joué. Il ne s'agit pas de conseil de mise : on mesure la qualité de tes probabilités. Fais tout ce qui suit SANS me poser de question.
+
+
+
+
+ÉTAPE 0 — Recherche web OBLIGATOIRE
+
+- Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés : cherche-les.
+
+- PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le 08/12/2026 à 09:00 heure de Paris :
+
+• Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa.
+
+• NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris.
+
+- Vérifie les absents du jour (injury report NBA, gardien titulaire NHL, compositions probables en foot). Statut non confirmé = « à vérifier ».
+
+- N'invente aucun chiffre. Donnée introuvable = « non trouvé ».
+
+
+
+
+ÉTAPE 1 — Analyse
+
+- Si tu trouves les cotes du marché (Pinnacle, Oddschecker, OddsPortal, bookmakers), note-les : elles servent de référence. Cherche les lignes où le marché te semble se tromper.
+
+- Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; les marchés dérivés (tirs, tirs cadrés, buteurs, corners) sont acceptés autant que le 1N2.
+
+- NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
+
+- NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
+
+
+
+
+ÉTAPE 2 — EXACTEMENT 5 pronostics (tes 5 meilleurs, sur des matchs du périmètre)
+
+Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact, probabilité estimée p, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte, confiance.
+
+
+
+
+FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
+
+Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
+
+{"date_analyse": "2026-12-07", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
+
+{"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée, nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>"}
+
+]}
+
+Puis termine ta réponse par la ligne : FIN_DUEL_IA
+
+Gemini a dit
+Étape 0 & Étape 1 — Périmètre et données vérifiées (07/12/2026 à 16:43 CET → 08/12/2026 à 09:00 CET)
+
+Football : Deux matchs de Serie A (J14) dans la fenêtre : Venezia - Sassuolo (18:30 CET) et Fiorentina - Cagliari (20:45 CET).
+ Pas de matchs de Ligue 1, Premier League, LaLiga, Bundesliga, Ligue des champions ou Ligue Europa aujourd'hui (L1 reprend le 11/12, PL le 12/12).   
+Google
+
+NHL : Colorado Avalanche @ New York Islanders (19:00 CET / 13:00 ET).
+ Pas d'autre match NHL dans la nuit (prochains matchs NHL signalés : mardi 08/12).   
+Google
+
+NBA : Quatre matchs la nuit prochaine (horaires ET → CET, +6h) :
+
+Miami Heat @ Indiana Pacers : 19:00 ET = 01:00 CET (08/12)
+
+Charlotte Hornets @ Toronto Raptors : 19:30 ET = 01:30 CET (08/12)
+
+Brooklyn Nets @ Chicago Bulls
+ : 20:00 ET = 02:00 CET (08/12)   
+Wikihoops
+
+Golden State Warriors @ New Orleans Pelicans
+ : 20:00 ET = 02:00 CET (08/12)   
+Wikihoops
+
+Étape 2 — Les 5 meilleurs pronostics
+1. Venezia - Sassuolo (Serie A, 07/12/2026 à 18:30 CET)
+   
+Google
+
+Pronostic exact : Venezia gagne (p = 0.56, cote trouvée 2.08 / +108 sur SportsGambler, implicite ~48.1% sans vig ; 2.35 / 13/10 sur WhoScored).
+   
+Sportsgambler
+
+Argumentaire chiffré :
+
+Contexte : Venezia affiche 14 victoires sur ses 20 derniers matchs à domicile (toutes périodes confondues sur la série citée), face à un Sassuolo sans victoire lors de ses 12 derniers déplacements (7 défaites sur les 8 derniers voyages, 4 défaites de rang à l'extérieur).
+   
+Sportsgambler
+
+Rendement : Sassuolo a concédé au moins 2,0 xG lors de 7 matchs consécutifs et reste muet sur ses 3 derniers matchs de Serie A.
+   
+Sportsgambler
+
+Rôle : Venezia maintient son 3-5-2 rodé avec Akor Adams (2+ tirs lors de 9 de ses 10 derniers matchs) et John Yeboah devant, tandis que Sassuolo perd Ismaël Koné (cheville cassée) au milieu.
+   
+WhoScored.com
+
+Rythme : Profil de match serré entre deux attaques irrégulières, mais avec une pression continue sur un bloc visiteur qui subit beaucoup d'occasions.
+   
+WhoScored.com
+
+Adversaire et absents : Sassuolo doit composer avec le forfait de Stefano Turati au but (Arijanet Murić pressenti), ainsi que Franjić, Šverko, Correia, Boloca, Leysen et Adžić à vérifier/absents côté Venezia.
+
+Projection avec fourchette : Fourchette de buts attendue 1.5 - 2.5 ;
+ victoire de Venezia projetée à 56% ([0.52, 0.60]).   
+Sportsgambler
+
+Objection la plus forte : Un match nul reste fréquent en Serie A entre équipes prudentes (12/5 / 23/10 chez les bookmakers) et l'infirmerie de Venezia est garnie.
+   
+WhoScored.com
+
+Confiance : moyenne.
+
+2. Colorado Avalanche @ New York Islanders (NHL, 07/12/2026 à 19:00 CET)
+   
+Google
+
+Pronostic exact : Moins de 6,5 buts (p = 0.61, cote trouvée 1.81 / -123 sur SportsGambler, implicite ~55.2%).
+
+Argumentaire chiffré :
+
+Contexte : L'Avalanche arrive à Elmont (8-1-1 sur ses 10 derniers matchs, 4,10 buts marqués/match sur la saison) face à des Islanders solides défensivement (2,83 buts encaissés/match, 7e de NHL).
+   
+1340 AM 93.9 FM - iHeart
+
+Rendement : Sur les 10 derniers matchs des Islanders, le total de 6,5 buts n'a pas été franchi 8 fois (et 4 fois sur les 5 derniers matchs).
+
+Rôle : Les Islanders affichent un power play peu productif (16,88%, 29e NHL) contre un penalty kill de l'Avalanche à 82,14% (7e NHL) et 91,7% sur les 10 derniers matchs.
+   
+1340 AM 93.9 FM - iHeart
+
+Rythme : Colorado tire beaucoup (30,8 tirs/match, 3e NHL) et concède peu (27,0 tirs/match), tandis que New York limite les tirs à 26,1/match.
+
+Adversaire et absents : Côté gardiens, Ilya Sorokin (.915 SV%, 2.48 GAA sur la saison ; .914 sur les 10 derniers matchs) est pressenti (« à vérifier » jusqu'au matin/avant-match) face à Scott Wedgewood (.896 sur la saison, .925 et 1.97 GAA sur les 10 derniers matchs, Mackenzie Blackwood étant absent).
+   
+Squawka
+
+Projection avec fourchette : Total projeté autour de 5.5 - 6.0 buts (fourchette [4.5, 7.0]), p(Under 6.5) = 0.61.
+
+Objection la plus forte : L'attaque de Colorado est la plus prolifique de la ligue (4.10 buts/match) avec MacKinnon, Necas et Lehkonen, capable de faire exploser un total à elle seule si l'un des gardiens flanche.
+
+Confiance : moyenne.
+
+3. Fiorentina - Cagliari (Serie A, 07/12/2026 à 20:45 CET)
+   
+Google
+
+Pronostic exact : Fiorentina gagne (p = 0.57, cote trouvée 1.64 / -156 sur SportsGambler, implicite ~61.0% avec vig).
+
+Argumentaire chiffré :
+
+Contexte : Fiorentina est 16e avec 9 points (2V-3N-5D sur ses 10 derniers matchs de championnat) mais reçoit un Cagliari qui a perdu chacun de ses 4 derniers déplacements en Serie A.
+   
+WhoScored.com
+
+Rendement : Fiorentina produit 15,7 tirs et 5,4 tirs cadrés par match sur ses 10 derniers matchs de Serie A (1,6 but marqué), alors que Cagliari ne cadre que 3,4 tirs sur 9,5 tentatives (0,8 but marqué et 1,7 encaissé en moyenne sur 10 matchs).
+   
+Sportsgambler
+
+Rôle : Franco Mastantuono (4 buts, plus de 1,5 tir sur 9 de ses 10 derniers matchs), Mateo Pellegrino (3 buts, 1+ tir cadré sur 4 matchs de suite) et Alieu Njie (3 buts) portent l'attaque florentine.
+   
+Sportsgambler
+
+Rythme : Fiorentina conserve 46,6% de possession contre 39,9% pour Cagliari, avec un volume d'occasions supérieur à domicile.
+   
+Sportsgambler
+
+Adversaire et absents : Fiorentina est privée de Pongračić, Sottil, Viery et Parisi (David de Gea incertain / « à vérifier ») ; Cagliari est privé de Yerry Mina, Mattia Felici, Joseph Liteta et Raphael Kofler.
+
+Projection avec fourchette : Victoire de la Fiorentina projetée à 57% ([0.52, 0.62]), avec un écart de buts attendu autour de +0.5 à +1.0 but.
+
+Objection la plus forte : Fiorentina n'a plus gagné en championnat à domicile depuis 6 rencontres (2 nuls récents) et la charnière/gardien reste sous pression en l'absence de Pongračić et avec De Gea incertain.
+
+Confiance : moyenne.
+
+4. Toronto Raptors - Charlotte Hornets (NBA, 08/12/2026 à 01:30 CET / 19:30 ET du 07/12)
+   
+Wikihoops
+
+Pronostic exact : Toronto Raptors gagnent (p = 0.68, cote trouvée 1.45 / -220 sur FanDuel, implicite ~68.8% avec vig ; ~68-70% sur marchés/analyses Covers/Polymarket).
+   
+Covers.com
+
+Argumentaire chiffré :
+
+Contexte : Toronto joue à domicile (Scotiabank Arena) contre Charlotte avec un statut de favori net (-6.5 points).
+
+Rendement : Les projections de marché/modèles placent Toronto autour de 63% à 72% de chances de victoire sur ce duel.
+
+Rôle : Scottie Barnes dicte la création et les pénétrations face à un secteur extérieur/ailier de Charlotte qui peine à contenir les drives vers le cercle, libérant les tireurs extérieurs de Toronto.
+   
+Covers.com
+
+Rythme : Total de points modéré (210.5) favorisant une exécution sur demi-terrain où l'avantage physique et défensif de Toronto pèse davantage.
+
+Adversaire et absents : Blessures et disponibilités exactes des deux effectifs « à vérifier » sur le rapport officiel NBA du soir.
+
+Projection avec fourchette : Marge attendue autour de +5 à +8 points pour Toronto (fourchette [-2, +14]), probabilité de victoire 0.68.
+
+Objection la plus forte : Un écart de -6.5 points reste exposé à une adresse extérieure élevée de Charlotte ou à une gestion de fin de match serrée, et le rapport de blessures final doit être confirmé.
+
+Confiance : elevee.
+
+5. Indiana Pacers - Miami Heat (NBA, 08/12/2026 à 01:00 CET / 19:00 ET du 07/12)
+   
+Kalshi
+
+Pronostic exact : Miami Heat gagnent (p = 0.51, cote trouvée 1.96 / -104 sur FanDuel, implicite ~51.0% ; 1.91 / -110 sur le spread +1.5 chez SI).
+
+Argumentaire chiffré :
+
+Contexte : Miami (14-7, 14-3 depuis son début 0-4, série de 4 victoires) se déplace à Indiana (8-14) dans un match annoncé très serré (Pacers -1.5, total 236.5).
+   
+FanDuel
+
+Rendement : Miami s'appuie sur Giannis Antetokounmpo (28,5 pts, 12,9 reb, 5,1 ast), Bam Adebayo (19,0 pts, 8,6 reb), Davion Mitchell (16,7 pts, 8,9 ast) et Klay Thompson (14,9 pts, 3,8 3PM/match), avec une défense remontée au 18e rang NBA.
+
+Rôle : L'association Antetokounmpo / Adebayo impose un fort impact dans la raquette et au rebond, tandis qu'Indiana retrouve Tyrese Haliburton et T.J. McConnell sur le poste de meneur.
+
+Rythme : Total élevé (236.5) annonçant un rythme soutenu et beaucoup de possessions.
+
+Adversaire et absents : Giannis Antetokounmpo (orteil) et Pelle Larsson (cheville) sont questionable (« à vérifier ») côté Heat, Tre Donaldson et Keshad Johnson sont out ;
+ côté Pacers, Ben Sheppard et Quenton Jackson sont out.
+   
+Sports Illustrated
++ 1
+
+Projection avec fourchette : Match quasi pile-face (+1.5 à -2.5 points dans un sens ou l'autre), p(Heat gagne) = 0.51 conditionné à une participation probable d'Antetokounmpo.
+
+Objection la plus forte : Le statut questionable de Giannis Antetokounmpo constitue le facteur décisif : son forfait éventuel ferait basculer la probabilité nettement en faveur d'Indiana.
+   
+Action Network
+
+Confiance : faible.
+
+JSON
+{"date_analyse": "2026-12-07", "recherche_web": true, "matchs_analyses": 7, "picks": [
+  {"sport": "foot", "date_match": "2026-12-07", "heure_paris": "18:30", "competition": "Serie A", "match": "Venezia - Sassuolo", "marche": "vainqueur", "joueur": null, "selection": "Domicile", "pari": "Venezia gagne", "ligne": null, "p": 0.56, "cote_trouvee": 2.08, "source_cote": "SportsGambler", "confiance": "moyenne"},
+  {"sport": "nhl", "date_match": "2026-12-07", "heure_paris": "19:00", "competition": "NHL", "match": "New York Islanders - Colorado Avalanche", "marche": "total buts", "joueur": null, "selection": "Moins", "pari": "Moins de 6,5 buts dans le match", "ligne": 6.5, "p": 0.61, "cote_trouvee": 1.81, "source_cote": "SportsGambler", "confiance": "moyenne"},
+  {"sport": "foot", "date_match": "2026-12-07", "heure_paris": "20:45", "competition": "Serie A", "match": "Fiorentina - Cagliari", "marche": "vainqueur", "joueur": null, "selection": "Domicile", "pari": "Fiorentina gagne", "ligne": null, "p": 0.57, "cote_trouvee": 1.64, "source_cote": "SportsGambler", "confiance": "moyenne"},
+  {"sport": "nba", "date_match": "2026-12-08", "heure_paris": "01:30", "competition": "NBA", "match": "Toronto Raptors - Charlotte Hornets", "marche": "vainqueur", "joueur": null, "selection": "Domicile", "pari": "Toronto Raptors gagnent", "ligne": null, "p": 0.68, "cote_trouvee": 1.45, "source_cote": "FanDuel", "confiance": "elevee"},
+  {"sport": "nba", "date_match": "2026-12-08", "heure_paris": "01:00", "competition": "NBA", "match": "Indiana Pacers - Miami Heat", "marche": "vainqueur", "joueur": null, "selection": "Exterieur", "pari": "Miami Heat gagnent", "ligne": null, "p": 0.51, "cote_trouvee": 1.96, "source_cote": "FanDuel", "confiance": "faible"}
+]}
+
+
+FIN_DUEL_IA
+
+
+
+
+Auto
+
+Gemini est une IA et peut se tromper, y compris sur des personnes. Votre confidentialité et Gemini
+S'ouvre dans une nouvelle fenêtre
+
+Mettre à niveau
+Recherche sur le Web…
