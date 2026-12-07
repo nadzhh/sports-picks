@@ -1,31 +1,61 @@
 {
- "genere_le": "2026-12-07T01:30:29",
- "n_resolus": 3303,
+ "genere_le": "2026-12-07T10:26:37",
+ "n_resolus": 3313,
  "parametres": {
   "n_min_jugement": 20,
   "seuil_pct": 50.0,
   "pas_tranche": 10
  },
  "marches": {
+  "nba/PA": {
+   "n": 57,
+   "wins": 31,
+   "wr": 54.4,
+   "borne_basse": 41.6,
+   "borne_haute": 66.6,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 1.9,
+   "n_cotes": 46
+  },
+  "nba/PRA": {
+   "n": 61,
+   "wins": 38,
+   "wr": 62.3,
+   "borne_basse": 49.7,
+   "borne_haute": 73.4,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 1.86,
+   "n_cotes": 17
+  },
   "nba/REB": {
-   "n": 76,
+   "n": 78,
    "wins": 42,
-   "wr": 55.3,
-   "borne_basse": 44.1,
-   "borne_haute": 65.9,
+   "wr": 53.8,
+   "borne_basse": 42.9,
+   "borne_haute": 64.5,
    "statut": "SURVEILLE",
    "cote_moyenne": 1.97,
-   "n_cotes": 40
+   "n_cotes": 42
   },
   "nba/PTS": {
-   "n": 51,
-   "wins": 24,
-   "wr": 47.1,
-   "borne_basse": 34.1,
-   "borne_haute": 60.5,
+   "n": 53,
+   "wins": 26,
+   "wr": 49.1,
+   "borne_basse": 36.1,
+   "borne_haute": 62.1,
    "statut": "SURVEILLE",
    "cote_moyenne": 1.92,
-   "n_cotes": 50
+   "n_cotes": 52
+  },
+  "nba/PR": {
+   "n": 40,
+   "wins": 22,
+   "wr": 55.0,
+   "borne_basse": 39.8,
+   "borne_haute": 69.3,
+   "statut": "SURVEILLE",
+   "cote_moyenne": 1.9,
+   "n_cotes": 32
   },
   "nba/AST": {
    "n": 75,
@@ -136,26 +166,6 @@
    "statut": "SURVEILLE",
    "cote_moyenne": null,
    "n_cotes": 0
-  },
-  "nba/PRA": {
-   "n": 60,
-   "wins": 38,
-   "wr": 63.3,
-   "borne_basse": 50.7,
-   "borne_haute": 74.4,
-   "statut": "RETENU",
-   "cote_moyenne": 1.86,
-   "n_cotes": 16
-  },
-  "nba/PR": {
-   "n": 38,
-   "wins": 21,
-   "wr": 55.3,
-   "borne_basse": 39.7,
-   "borne_haute": 69.9,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 1.9,
-   "n_cotes": 30
   },
   "foot/Tirs (1. FC Köln)": {
    "n": 1,
@@ -336,16 +346,6 @@
    "statut": "SURVEILLE",
    "cote_moyenne": null,
    "n_cotes": 0
-  },
-  "nba/PA": {
-   "n": 54,
-   "wins": 30,
-   "wr": 55.6,
-   "borne_basse": 42.4,
-   "borne_haute": 68.0,
-   "statut": "SURVEILLE",
-   "cote_moyenne": 1.9,
-   "n_cotes": 43
   },
   "foot/Tirs (Udinese)": {
    "n": 1,
@@ -1349,32 +1349,68 @@
   }
  },
  "calibration": {
-  "nba/REB": {
-   "60-69": {
-    "n": 38,
-    "p": 50.0
-   },
+  "nba/PA": {
    "70-79": {
-    "n": 23,
-    "p": 52.2
+    "n": 24,
+    "p": 58.3
+   },
+   "60-69": {
+    "n": 25,
+    "p": 52.0
+   },
+   "50-59": {
+    "n": 5,
+    "p": 57.2
+   },
+   "80-89": {
+    "n": 3,
+    "p": 48.1
+   }
+  },
+  "nba/PRA": {
+   "70-79": {
+    "n": 18,
+    "p": 55.6
+   },
+   "60-69": {
+    "n": 32,
+    "p": 68.8
    },
    "50-59": {
     "n": 9,
-    "p": 65.5
+    "p": 66.2
+   },
+   "80-89": {
+    "n": 2,
+    "p": 49.8
+   }
+  },
+  "nba/REB": {
+   "70-79": {
+    "n": 24,
+    "p": 50.0
+   },
+   "60-69": {
+    "n": 39,
+    "p": 48.7
+   },
+   "50-59": {
+    "n": 9,
+    "p": 65.4
    },
    "80-89": {
     "n": 5,
-    "p": 77.7
+    "p": 76.9
    },
    "90-99": {
     "n": 1,
-    "p": 49.8
+    "p": 48.4
    }
   },
   "nba/PTS": {
    "60-69": {
-    "n": 17,
-    "p": 47.1
+    "n": 19,
+    "p": 52.6
    },
    "70-79": {
     "n": 26,
@@ -1382,11 +1418,29 @@
    },
    "80-89": {
     "n": 5,
-    "p": 63.5
+    "p": 64.5
    },
    "50-59": {
     "n": 3,
-    "p": 33.0
+    "p": 34.4
+   }
+  },
+  "nba/PR": {
+   "60-69": {
+    "n": 23,
+    "p": 56.5
+   },
+   "70-79": {
+    "n": 13,
+    "p": 61.5
+   },
+   "80-89": {
+    "n": 1,
+    "p": 49.5
+   },
+   "50-59": {
+    "n": 3,
+    "p": 48.5
    }
   },
   "nba/AST": {
@@ -1539,42 +1593,6 @@
     "p": 90.0
    }
   },
-  "nba/PRA": {
-   "60-69": {
-    "n": 32,
-    "p": 68.8
-   },
-   "50-59": {
-    "n": 9,
-    "p": 66.3
-   },
-   "70-79": {
-    "n": 17,
-    "p": 58.8
-   },
-   "80-89": {
-    "n": 2,
-    "p": 50.6
-   }
-  },
-  "nba/PR": {
-   "60-69": {
-    "n": 21,
-    "p": 57.1
-   },
-   "70-79": {
-    "n": 13,
-    "p": 61.5
-   },
-   "80-89": {
-    "n": 1,
-    "p": 49.8
-   },
-   "50-59": {
-    "n": 3,
-    "p": 48.7
-   }
-  },
   "foot/Tirs (1. FC Köln)": {
    "70-79": {
     "n": 1,
@@ -1681,24 +1699,6 @@
    "70-79": {
     "n": 1,
     "p": 90.0
-   }
-  },
-  "nba/PA": {
-   "60-69": {
-    "n": 24,
-    "p": 50.0
-   },
-   "50-59": {
-    "n": 5,
-    "p": 57.8
-   },
-   "70-79": {
-    "n": 22,
-    "p": 63.6
-   },
-   "80-89": {
-    "n": 3,
-    "p": 48.9
    }
   },
   "foot/Tirs (Udinese)": {
@@ -2539,7 +2539,7 @@
   }
  },
  "replis_sport": {
-  "nba": 56.3,
+  "nba": 55.9,
   "foot": 51.6,
   "tennis": 61.7
  }
