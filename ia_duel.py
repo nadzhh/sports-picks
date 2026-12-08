@@ -481,6 +481,7 @@ def _cli_dir() -> Path:
 # paris, des cotes ou des mises »), et meme une demande de simples pronostics sans cote ni mise. On n'insiste pas
 # (pas de reformulation pour contourner la regle d'OpenAI) : ChatGPT reste a la main tant que ce n'est pas rouvert.
 CODEX_ENABLED = False
+CHATGPT_OPEN_DAILY = False
 
 
 def codex_ready() -> bool:
@@ -589,7 +590,9 @@ def cmd_daily():
     ia_duel_settle.settle_now()          # filet : d'habitude le relais GitHub a deja tout regle
     cmd_run("all")
     publish(datetime.now(PARIS))
-    if not codex_ready():                # ChatGPT a la main tant que Codex CLI n'est pas installe et connecte
+    # 08/12 : chatgpt.com refuse la demande (v1, v2 et v3 essayees par Wilson) -> on n'ouvre plus ChatGPT a 16:00.
+    # `ia_duel.py chatgpt` / `import chatgpt` restent disponibles a la main.
+    if CHATGPT_OPEN_DAILY and not codex_ready():
         cmd_chatgpt_prompt()
 
 
