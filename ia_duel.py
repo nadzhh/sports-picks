@@ -414,10 +414,16 @@ def _cli_dir() -> Path:
     return d
 
 
+# 08/12/2026 : Codex installe et connecte, recherche web OK, mais il REFUSE la demande (« je ne peux pas fournir des
+# paris, des cotes ou des mises »), et meme une demande de simples pronostics sans cote ni mise. On n'insiste pas
+# (pas de reformulation pour contourner la regle d'OpenAI) : ChatGPT reste a la main tant que ce n'est pas rouvert.
+CODEX_ENABLED = False
+
+
 def codex_ready() -> bool:
-    """Codex CLI installe ET connecte a un compte ChatGPT (fichier de session cree par `codex login`)."""
+    """Codex CLI active, installe ET connecte a un compte ChatGPT (fichier de session cree par `codex login`)."""
     import shutil
-    return bool(shutil.which("codex")) and (Path.home() / ".codex" / "auth.json").exists()
+    return CODEX_ENABLED and bool(shutil.which("codex")) and (Path.home() / ".codex" / "auth.json").exists()
 
 
 def run_cli(ia: str, prompt: str) -> dict:
@@ -444,7 +450,7 @@ def run_cli(ia: str, prompt: str) -> dict:
             out = work / "reponse.txt"
             # exec = non interactif ; bac a sable en lecture seule (aucune ecriture, aucune commande qui modifie) ;
             # recherche web activee ; --ephemeral : pas de session gardee sur le disque
-            cmd = [exe, "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral",
+            cmd = [exe, "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "--color", "never",
                    "-c", 'web_search="live"', "--output-last-message", str(out), "-"]
             cp = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=str(work),
                                 timeout=MAX_WAIT_S)
