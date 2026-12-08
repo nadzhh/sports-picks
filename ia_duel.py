@@ -155,6 +155,13 @@ CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit
 - NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
 - NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
 
+PARIS AUTORISÉS (le même menu pour toutes les IA)
+- Foot : 1N2, double chance, remboursé si nul, handicap, qualification ; plus/moins de buts (match ou équipe), les deux équipes marquent, marge de victoire, équipe qui marque en premier ; mi-temps (résultat, buts, mi-temps/fin de match) ; joueur : buteur à tout moment, passeur décisif, buteur ou passeur, tirs et tirs cadrés, carton ; équipe : corners, cartons, tirs, tirs cadrés.
+- NBA (prolongations comprises) : vainqueur, handicap, total du match ou d'une équipe, mi-temps, quart-temps ; joueur : points, rebonds, passes, 3 points réussis, interceptions, contres, combinés (points + rebonds + passes…), double-double.
+- NHL : vainqueur (prolongation et tirs au but compris), 1N2 du temps réglementaire, puck line, période, total de buts (match ou équipe) ; joueur : buteur, points, passes, tirs cadrés, arrêts du gardien.
+- INTERDITS : paris combinés et créateurs de paris, score exact, premier buteur, paris en direct, fautes, hors-jeu.
+- Pari sur un joueur : il dépend de la composition, qui n'est pas encore connue à l'heure de cette demande. Indique le statut connu du joueur (titulaire probable, incertain…) et écris « sous réserve de titularisation ». Le pari ne comptera que si la composition officielle le confirme.
+
 ÉTAPE 2 — EXACTEMENT 5 pronostics, classés du plus solide au moins solide
 « Solide » = le meilleur rapport entre ta probabilité et la cote du marché, appuyé par les preuves — pas simplement le résultat le plus probable : un favori à petite cote sans écart avec le marché n'est pas un bon pronostic. Les 3 premiers sont les mieux étayés. Pour les n° 4 et 5, dis pourquoi la confiance est plus faible ou quelle hypothèse les rend possibles. Si la valeur n'est pas établie, dis « valeur non prouvée » mais donne quand même tes 5 pronostics.
 Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact (le pari précis, sans ambiguïté), période (match entier, temps réglementaire, 1re mi-temps…), cote du marché, probabilité estimée p, nombre d'unités engagées (0,5 / 1 / 2 selon ta confiance), raison principale chiffrée, risque principal, source principale avec sa date.
@@ -162,7 +169,7 @@ Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact (le par
 FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
 Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
 {{"date_analyse": "{now:%Y-%m-%d}", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
-  {{"rang": <1 à 5>, "sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "periode": "<match entier|temps reglementaire|1re mi-temps|...>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>", "unites": <0.5 ou 1 ou 2>, "raison": "<raison principale, une phrase>", "risque": "<risque principal, une phrase>", "source_info": <"url de la source principale" ou null>}}
+  {{"rang": <1 à 5>, "sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "periode": "<match entier|temps reglementaire|1re mi-temps|...>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>", "unites": <0.5 ou 1 ou 2>, "raison": "<raison principale, une phrase>", "risque": "<risque principal, une phrase>", "source_info": <"url de la source principale" ou null>, "statut_joueur": <pour un pari joueur : "titulaire probable", "incertain"… ; sinon null>}}
 ]}}
 Puis termine ta réponse par la ligne : {MARKER}"""
 
@@ -225,7 +232,7 @@ def clean_pick(p: dict) -> dict:
             return None
     out = {k: p.get(k) for k in ("sport", "date_match", "heure_paris", "competition", "match", "marche",
                                   "joueur", "selection", "pari", "source_cote", "confiance",
-                                  "periode", "raison", "risque", "source_info")}
+                                  "periode", "raison", "risque", "source_info", "statut_joueur")}
     out["rang"] = p.get("rang")
     if not out["pari"]:
         out["pari"] = p.get("prevision")       # demande v2 (« previsions ») : meme champ cote site
