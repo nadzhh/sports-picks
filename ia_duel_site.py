@@ -28,7 +28,7 @@ IAS = OrderedDict([("perplexity", ("Perplexity", "#338ced")), ("grok", ("Grok", 
                    ("copilot", ("Copilot", "#d28e05")), ("claude", ("Claude", "#e24d8b"))])
 JOURS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
 RES = {"gagne": ("acc", "Gagné"), "perdu": ("neg", "Perdu"), "rembourse": ("", "Remboursé"),
-       "non_regle": ("", "Non réglé"), None: ("", "En attente")}
+       "non_regle": ("", "Non réglé"), "annule": ("", "Annulé (compo)"), None: ("", "En attente")}
 SPORT = {"foot": "⚽ Foot", "nba": "🏀 NBA", "nhl": "🏒 NHL"}
 CONF = {"elevee": "élevée", "élevée": "élevée", "moyenne": "moyenne", "faible": "faible"}
 
@@ -351,6 +351,11 @@ def _pick_rows(r):
         if per and per.lower() not in ("match entier", "temps reglementaire", "temps réglementaire", "match"):
             pari += f" ({per})"
         why = ""                                 # demande v4 (08/12) : raison et risque principaux annonces par l'IA
+        if p.get("joueur") and p.get("resultat") in (None, "gagne", "perdu", "rembourse"):
+            co = (p.get("compo") or {}).get("etat")
+            why += ('<br><span class="du-tag">✅ compo confirmée</span>' if co == "confirme" else
+                    '<br><span class="du-tag">❔ compo non trouvée</span>' if co == "inconnu" else
+                    '<br><span class="du-tag">⏳ sous réserve de la compo officielle</span>' if p.get("resultat") is None else "")
         if p.get("raison"):
             why += f'<br><span class="du-tag">✔ {_e(p["raison"])}</span>'
         if p.get("risque"):

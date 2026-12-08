@@ -404,7 +404,7 @@ def git_pull(start):
     subprocess.run(["git", "pull", "--rebase", "-q", "origin", "master"], capture_output=True, timeout=120)
     r = subprocess.run(["git", "diff", "--quiet", start, "HEAD", "--", "chat_bot.py", "chat", "chat_context.py", "sim_tool.py", "live_tool.py", "boosts.py", "boost_model.py", ".github/workflows/chat.yml",
                         "nba_sim_bilan.py", "foot_sim_bilan.py", "notify.py", "nba_bankroll.py",
-                        "ia_duel_settle.py", "ia_duel_site.py", "bank_charts.py"], capture_output=True, timeout=60)
+                        "ia_duel_settle.py", "ia_duel_site.py", "bank_charts.py", "ia_duel_compo.py", "foot_player_props.py"], capture_output=True, timeout=60)
     return bool(start) and r.returncode == 1
 
 

@@ -70,10 +70,14 @@ def pick_id(run: dict, i: int, p: dict) -> str:
 def merged(db: dict = None, res: dict = None) -> dict:
     """Pronostics + verdicts (pour la page) ; db n'est pas modifie."""
     db = json.loads(json.dumps(db if db is not None else load_db()))
-    v = (res if res is not None else load_results())["verdicts"]
+    res = res if res is not None else load_results()
+    v, co = res["verdicts"], res.get("compo") or {}
     for r in db.get("runs", []):
         for i, p in enumerate(r.get("picks", [])):
-            got = v.get(pick_id(r, i, p))
+            pid = pick_id(r, i, p)
+            if pid in co:
+                p["compo"] = co[pid]          # pari joueur : compo confirmee / pari annule (ia_duel_compo)
+            got = v.get(pid)
             if got:
                 p.update(got)
     return db
@@ -217,6 +221,7 @@ def _resolve_rebase() -> bool:
                 except ValueError:
                     sides.append({"verdicts": {}})
             both = {"verdicts": {**sides[0].get("verdicts", {}), **sides[1].get("verdicts", {})},
+                    "compo": {**sides[0].get("compo", {}), **sides[1].get("compo", {})},
                     "updated_at": max(x.get("updated_at", "") for x in sides)}
             RESULTS.write_text(json.dumps(both, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
             _git("add", "data/ia_duel_results.json")
@@ -340,6 +345,17 @@ class Settler:
         db, res = load_db(), load_results()
         if regen_page():        # pronostics du jour pousses par le PC sans page a jour : on la remet d'aplomb
             git_publish([], "Duel des IA : page a jour")
+        try:                    # paris joueur : la compo officielle confirme ou annule (Wilson, 08/12)
+            import ia_duel_compo
+            ch = ia_duel_compo.check(db, res, now, pick_id, pick_start)
+        except Exception as e:
+            ch = []
+            print(f"  [!] duel IA, compos : {type(e).__name__}: {str(e)[:200]}", flush=True)
+        if ch:
+            save_results(res, now)
+            n_ann = sum(1 for pid in ch if (res["verdicts"].get(pid) or {}).get("resultat") == "annule")
+            git_publish(["data/ia_duel_results.json"],
+                        f"Duel des IA : compo verifiee pour {len(ch)} pari(s) joueur ({n_ann} annule(s))")
         todo = due(db, res, now, self.tried)[:BATCH]
         if not todo:
             return
