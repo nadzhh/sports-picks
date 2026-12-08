@@ -1,117 +1,115 @@
 {
  "last": {
-  "at": "2026-12-07T06:42+00:00",
+  "at": "2026-12-08T06:56+00:00",
   "sims": 1000,
   "tried": [
    {
-    "param": "rating_beta",
-    "from": 0.3,
-    "to": 0.2,
+    "param": "home_boost",
+    "from": 1.0,
+    "to": 0.98,
     "score": {
-     "2024-25": 2.35086,
-     "2025-26": 2.3687
+     "2024-25": 2.34923,
+     "2025-26": 2.3696
     },
     "gain": {
-     "2024-25": -0.00269,
-     "2025-26": -0.00291
+     "2024-25": -0.00106,
+     "2025-26": -0.00381
     }
    },
    {
-    "param": "rating_beta",
-    "from": 0.3,
-    "to": 0.4,
+    "param": "home_boost",
+    "from": 1.0,
+    "to": 1.02,
     "score": {
-     "2024-25": 2.34856,
+     "2024-25": 2.34931,
+     "2025-26": 2.3664
+    },
+    "gain": {
+     "2024-25": -0.00114,
+     "2025-26": -0.00061
+    }
+   },
+   {
+    "param": "k_cup",
+    "from": 12.0,
+    "to": 8.0,
+    "score": {
+     "2024-25": 2.35054,
      "2025-26": 2.36886
     },
     "gain": {
-     "2024-25": -0.00039,
+     "2024-25": -0.00237,
      "2025-26": -0.00307
     }
    },
    {
-    "param": "intensity_sd",
-    "from": 0.3,
-    "to": 0.2,
+    "param": "k_cup",
+    "from": 12.0,
+    "to": 16.0,
     "score": {
-     "2024-25": 2.35157,
-     "2025-26": 2.37227
+     "2024-25": 2.34712,
+     "2025-26": 2.37062
     },
     "gain": {
-     "2024-25": -0.0034,
-     "2025-26": -0.00648
+     "2024-25": 0.00105,
+     "2025-26": -0.00483
     }
    },
    {
-    "param": "intensity_sd",
-    "from": 0.3,
-    "to": 0.4,
+    "param": "goal_w",
+    "from": 0.0,
+    "to": 0.1,
     "score": {
-     "2024-25": 2.34826,
-     "2025-26": 2.36868
+     "2024-25": 2.35036,
+     "2025-26": 2.36827
     },
     "gain": {
-     "2024-25": -9e-05,
-     "2025-26": -0.00289
+     "2024-25": -0.00219,
+     "2025-26": -0.00248
     }
    },
    {
-    "param": "finish",
-    "from": 0.97,
-    "to": 0.95,
+    "param": "k_share",
+    "from": 900.0,
+    "to": 600.0,
     "score": {
-     "2024-25": 2.34925,
-     "2025-26": 2.36904
+     "2024-25": 2.35026,
+     "2025-26": 2.36927
     },
     "gain": {
-     "2024-25": -0.00108,
-     "2025-26": -0.00325
+     "2024-25": -0.00209,
+     "2025-26": -0.00348
     }
    },
    {
-    "param": "finish",
-    "from": 0.97,
-    "to": 0.99,
+    "param": "k_share",
+    "from": 900.0,
+    "to": 1200.0,
     "score": {
-     "2024-25": 2.35068,
-     "2025-26": 2.37097
+     "2024-25": 2.3475,
+     "2025-26": 2.36945
     },
     "gain": {
-     "2024-25": -0.00251,
-     "2025-26": -0.00518
+     "2024-25": 0.00067,
+     "2025-26": -0.00366
     }
    },
    {
-    "param": "lineup_pow",
-    "from": 1.0,
-    "to": 0.8,
+    "param": "rest_w",
+    "from": -0.05,
+    "to": -0.1,
     "score": {
-     "2024-25": 2.34772,
-     "2025-26": 2.36651
+     "2024-25": 2.34866,
+     "2025-26": 2.36542
     },
     "gain": {
-     "2024-25": 0.00045,
-     "2025-26": -0.00072
-    }
-   },
-   {
-    "param": "lineup_pow",
-    "from": 1.0,
-    "to": 1.2,
-    "score": {
-     "2024-25": 2.34768,
-     "2025-26": 2.36877
-    },
-    "gain": {
-     "2024-25": 0.00049,
-     "2025-26": -0.00298
+     "2024-25": -0.00049,
+     "2025-26": 0.00037
     }
    }
   ],
   "adopted": null,
-  "notes": [
-   "fill : CLV -5.4 % sur 45 -> mise 0.12 -> 0.1 u"
-  ],
+  "notes": [],
   "base": {
    "2024-25": 2.34817,
    "2025-26": 2.36579
@@ -131,55 +129,55 @@
   "nba": {
    "tried": [
     {
-     "param": "k_usage",
-     "from": 150.0,
-     "to": 120.0,
+     "param": "min_sd_scale",
+     "from": 1.1,
+     "to": 1.0,
      "score": {
-      "2025-26": 0.70227,
-      "2026-27": 0.69778
+      "2025-26": 0.70165,
+      "2026-27": 0.69801
      },
      "gain": {
-      "2025-26": -0.00038,
-      "2026-27": -0.00048
+      "2025-26": 0.00024,
+      "2026-27": -0.00071
      }
     },
     {
-     "param": "k_usage",
-     "from": 150.0,
-     "to": 180.0,
+     "param": "min_sd_scale",
+     "from": 1.1,
+     "to": 1.2,
      "score": {
-      "2025-26": 0.70208,
-      "2026-27": 0.69743
-     },
-     "gain": {
-      "2025-26": -0.00019,
-      "2026-27": -0.00013
-     }
-    },
-    {
-     "param": "usage_k",
-     "from": 12.0,
-     "to": 10.0,
-     "score": {
-      "2025-26": 0.70166,
-      "2026-27": 0.6975
-     },
-     "gain": {
-      "2025-26": 0.00023,
-      "2026-27": -0.0002
-     }
-    },
-    {
-     "param": "usage_k",
-     "from": 12.0,
-     "to": 14.0,
-     "score": {
-      "2025-26": 0.7022,
+      "2025-26": 0.70152,
       "2026-27": 0.69749
      },
      "gain": {
-      "2025-26": -0.00031,
+      "2025-26": 0.00037,
       "2026-27": -0.00019
+     }
+    },
+    {
+     "param": "wowy_min",
+     "from": 0.3,
+     "to": 0.2,
+     "score": {
+      "2025-26": 0.7019,
+      "2026-27": 0.69795
+     },
+     "gain": {
+      "2025-26": -1e-05,
+      "2026-27": -0.00065
+     }
+    },
+    {
+     "param": "wowy_min",
+     "from": 0.3,
+     "to": 0.4,
+     "score": {
+      "2025-26": 0.70203,
+      "2026-27": 0.69776
+     },
+     "gain": {
+      "2025-26": -0.00014,
+      "2026-27": -0.00046
      }
     }
    ],
@@ -198,42 +196,42 @@
     "2026-27": [
      0.6973,
      0.6861,
-     26624
+     26695
     ]
    },
    "calib": {
-    "at": "2026-12-07T06:42+00:00",
+    "at": "2026-12-08T06:56+00:00",
     "n": [
      32574,
-     26624
+     26695
     ],
     "test": {
-     "marche": 0.68609,
-     "cale": 0.68578
+     "marche": 0.68611,
+     "cale": 0.68579
     },
     "coef": {
      "PTS": [
-      -0.0395,
-      0.0313
+      -0.0396,
+      0.0297
      ],
      "REB": [
-      -0.0486,
-      0.1236
+      -0.0488,
+      0.1254
      ],
      "AST": [
-      -0.05,
-      0.0439
+      -0.0504,
+      0.0431
      ],
      "PRA": [
-      -0.053,
-      0.0328
+      -0.0533,
+      0.0319
      ],
      "PR": [
-      -0.0544,
-      0.0558
+      -0.0545,
+      0.0571
      ],
      "PA": [
-      -0.0528,
+      -0.0532,
       0.0
      ],
      "BLK": [
@@ -241,88 +239,88 @@
       0.0271
      ],
      "3PM": [
-      0.0241,
-      0.1641
+      0.0238,
+      0.1642
      ],
      "STL": [
-      -0.1422,
-      0.1658
+      -0.1419,
+      0.1661
      ],
      "_all": [
-      -0.0472,
-      0.0661
+      -0.0474,
+      0.0665
      ]
     }
    },
    "foot_scorers": {
-    "at": "2026-12-07T06:42+00:00",
-    "n": 2086,
+    "at": "2026-12-08T06:56+00:00",
+    "n": 2098,
     "adopted": true,
     "tests": [
      {
       "depuis": "2026-11-28",
-      "n": 626,
+      "n": 630,
       "w": [
-       -0.6208,
-       0.6151
+       -0.6235,
+       0.6164
       ],
-      "brut": 0.50337,
-      "recale": 0.49712
+      "brut": 0.50224,
+      "recale": 0.49695
      },
      {
       "depuis": "2026-11-29",
-      "n": 418,
+      "n": 420,
       "w": [
-       -0.5235,
-       0.6744
+       -0.5261,
+       0.6691
       ],
-      "brut": 0.50922,
-      "recale": 0.49235
+      "brut": 0.50096,
+      "recale": 0.48534
      }
     ],
     "coef": [
-     -0.5678,
-     0.6402
+     -0.5643,
+     0.6444
     ],
     "exemples": {
      "0.20": 0.189,
      "0.30": 0.248,
-     "0.40": 0.304,
-     "0.50": 0.362,
-     "0.65": 0.457
+     "0.40": 0.305,
+     "0.50": 0.363,
+     "0.65": 0.459
     }
    },
    "foot_assists": {
-    "at": "2026-12-07T06:42+00:00",
-    "n": 835,
+    "at": "2026-12-08T06:56+00:00",
+    "n": 875,
     "adopted": false,
     "tests": [
      {
       "depuis": "2026-12-05",
-      "n": 251,
+      "n": 263,
       "w": [
-       -1.5868,
-       0.4172
+       -1.7762,
+       0.3529
       ],
-      "brut": 0.31595,
-      "recale": 0.29006
+      "brut": 0.30448,
+      "recale": 0.3067
      },
      {
       "depuis": "2026-12-06",
-      "n": 167,
+      "n": 175,
       "w": [
-       -1.7595,
-       0.3649
+       -1.7539,
+       0.3738
       ],
-      "brut": 0.34003,
-      "recale": 0.34066
+      "brut": 0.37939,
+      "recale": 0.38637
      }
     ],
     "note": "ne bat pas le modele brut sur les semaines recentes : inactif"
    },
    "calib_live": {
-    "at": "2026-12-07T06:42+00:00",
-    "n": 5003,
+    "at": "2026-12-08T06:56+00:00",
+    "n": 5119,
     "adopted": false,
     "coef": [
      0.0,
@@ -331,146 +329,498 @@
     "tests": [
      {
       "depuis": "2026-11-28",
-      "n": 1501,
+      "n": 1536,
       "w": [
-       -0.0215,
-       0.2111
+       -0.0162,
+       0.2272
       ],
-      "cale": 0.67984,
-      "direct": 0.67933
+      "cale": 0.68052,
+      "direct": 0.6801
      },
      {
       "depuis": "2026-12-01",
-      "n": 1001,
+      "n": 1024,
       "w": [
-       -0.0204,
-       0.2426
+       -0.0193,
+       0.2446
       ],
-      "cale": 0.68149,
-      "direct": 0.68195
+      "cale": 0.68062,
+      "direct": 0.68098
      }
     ],
     "note": "ne bat pas le calage sur les semaines recentes : couche inactive"
    }
   },
   "lab": {
-   "at": "2026-12-07T06:42+00:00",
-   "n": 50110,
+   "at": "2026-12-08T06:56+00:00",
+   "n": 50181,
    "active_before": [],
-   "tried": [],
+   "tried": [
+    {
+     "name": "b2b",
+     "label": "dos-à-dos (son équipe a joué la veille)",
+     "gain": -0.00026,
+     "p": 0.912,
+     "ok": false,
+     "acc": 53.78,
+     "picks": {
+      "n": 3778,
+      "hit": 51.6,
+      "roi": -1.0
+     },
+     "season": {
+      "2025-26": 0.68776,
+      "2026-27": 0.68645
+     }
+    },
+    {
+     "name": "rest_adv",
+     "label": "jours de repos de son équipe moins ceux de l'adversaire",
+     "gain": -8e-05,
+     "p": 0.76,
+     "ok": false,
+     "acc": 53.66,
+     "picks": {
+      "n": 1132,
+      "hit": 48.1,
+      "roi": 0.9
+     },
+     "season": {
+      "2025-26": 0.68778,
+      "2026-27": 0.68621
+     }
+    },
+    {
+     "name": "home",
+     "label": "domicile / extérieur",
+     "gain": -3e-05,
+     "p": 0.81,
+     "ok": false,
+     "acc": 53.59,
+     "picks": {
+      "n": 1364,
+      "hit": 46.6,
+      "roi": -1.4
+     },
+     "season": {
+      "2025-26": 0.68845,
+      "2026-27": 0.68612
+     }
+    },
+    {
+     "name": "min_trend",
+     "label": "tendance des minutes (5 derniers matchs contre 20)",
+     "gain": -8e-05,
+     "p": 0.735,
+     "ok": false,
+     "acc": 53.76,
+     "picks": {
+      "n": 1012,
+      "hit": 47.5,
+      "roi": 0.3
+     },
+     "season": {
+      "2025-26": 0.68796,
+      "2026-27": 0.68621
+     }
+    },
+    {
+     "name": "line_l10",
+     "label": "ligne comparée à sa moyenne sur 10 matchs",
+     "gain": 3e-05,
+     "p": 0.425,
+     "ok": false,
+     "acc": 53.76,
+     "picks": {
+      "n": 1472,
+      "hit": 50.9,
+      "roi": -4.7
+     },
+     "season": {
+      "2025-26": 0.68774,
+      "2026-27": 0.68609
+     }
+    },
+    {
+     "name": "line_l40",
+     "label": "ligne comparée à sa moyenne sur 40 matchs",
+     "gain": 2e-05,
+     "p": 0.45,
+     "ok": false,
+     "acc": 53.65,
+     "picks": {
+      "n": 1233,
+      "hit": 51.2,
+      "roi": -3.2
+     },
+     "season": {
+      "2025-26": 0.6877,
+      "2026-27": 0.68614
+     }
+    },
+    {
+     "name": "med_gap",
+     "label": "ligne comparée à sa médiane sur 10 matchs",
+     "gain": -4e-05,
+     "p": 0.552,
+     "ok": false,
+     "acc": 53.88,
+     "picks": {
+      "n": 2593,
+      "hit": 50.8,
+      "roi": -4.4
+     },
+     "season": {
+      "2025-26": 0.68833,
+      "2026-27": 0.68611
+     }
+    },
+    {
+     "name": "last_dev",
+     "label": "dernier match au-dessus / en dessous de sa moyenne (sur-réaction du marché)",
+     "gain": -0.00064,
+     "p": 1.0,
+     "ok": false,
+     "acc": 53.33,
+     "picks": {
+      "n": 5635,
+      "hit": 48.4,
+      "roi": -6.5
+     },
+     "season": {
+      "2025-26": 0.69189,
+      "2026-27": 0.6865
+     }
+    },
+    {
+     "name": "hit_l10",
+     "label": "part de ses 10 derniers matchs au-dessus de la ligne",
+     "gain": -0.0002,
+     "p": 0.875,
+     "ok": false,
+     "acc": 53.69,
+     "picks": {
+      "n": 3467,
+      "hit": 50.6,
+      "roi": -5.3
+     },
+     "season": {
+      "2025-26": 0.68883,
+      "2026-27": 0.68623
+     }
+    },
+    {
+     "name": "move",
+     "label": "mouvement de la cote depuis l'ouverture",
+     "gain": -8e-05,
+     "p": 0.907,
+     "ok": false,
+     "acc": 53.67,
+     "picks": {
+      "n": 1587,
+      "hit": 44.7,
+      "roi": -4.1
+     },
+     "season": {
+      "2025-26": 0.6882,
+      "2026-27": 0.68617
+     }
+    },
+    {
+     "name": "cv",
+     "label": "irrégularité du joueur (écart-type / moyenne sur 20 matchs)",
+     "gain": -0.00032,
+     "p": 0.985,
+     "ok": false,
+     "acc": 53.69,
+     "picks": {
+      "n": 7361,
+      "hit": 49.5,
+      "roi": -3.9
+     },
+     "season": {
+      "2025-26": 0.69107,
+      "2026-27": 0.6862
+     }
+    },
+    {
+     "name": "star_out",
+     "label": "points des coéquipiers majeurs absents",
+     "gain": -0.00033,
+     "p": 0.938,
+     "ok": false,
+     "acc": 53.63,
+     "picks": {
+      "n": 1315,
+      "hit": 46.2,
+      "roi": -6.0
+     },
+     "season": {
+      "2025-26": 0.68906,
+      "2026-27": 0.6864
+     }
+    },
+    {
+     "name": "opp_allowed",
+     "label": "ce que l'adversaire concède sur cette stat (15 derniers matchs)",
+     "gain": -0.00036,
+     "p": 1.0,
+     "ok": false,
+     "acc": 53.37,
+     "picks": {
+      "n": 4186,
+      "hit": 47.9,
+      "roi": -6.3
+     },
+     "season": {
+      "2025-26": 0.69226,
+      "2026-27": 0.68615
+     }
+    },
+    {
+     "name": "h2h",
+     "label": "face-à-face contre cet adversaire",
+     "gain": 1e-05,
+     "p": 0.325,
+     "ok": false,
+     "acc": 53.77,
+     "picks": {
+      "n": 910,
+      "hit": 45.5,
+      "roi": -2.8
+     },
+     "season": {
+      "2025-26": 0.68794,
+      "2026-27": 0.68611
+     }
+    },
+    {
+     "name": "venue_split",
+     "label": "écart domicile / extérieur propre au joueur",
+     "gain": -4e-05,
+     "p": 0.688,
+     "ok": false,
+     "acc": 53.72,
+     "picks": {
+      "n": 897,
+      "hit": 46.7,
+      "roi": -0.5
+     },
+     "season": {
+      "2025-26": 0.68794,
+      "2026-27": 0.68616
+     }
+    },
+    {
+     "name": "blowout",
+     "label": "écart prévu par le marché (titulaires sortis en cas de blowout)",
+     "gain": -0.00026,
+     "p": 0.875,
+     "ok": false,
+     "acc": 53.65,
+     "picks": {
+      "n": 1123,
+      "hit": 47.0,
+      "roi": -0.8
+     },
+     "season": {
+      "2025-26": 0.68795,
+      "2026-27": 0.68642
+     }
+    },
+    {
+     "name": "total",
+     "label": "total de points prévu par le marché (rythme)",
+     "gain": -8e-05,
+     "p": 0.84,
+     "ok": false,
+     "acc": 53.68,
+     "picks": {
+      "n": 939,
+      "hit": 46.9,
+      "roi": -1.1
+     },
+     "season": {
+      "2025-26": 0.68794,
+      "2026-27": 0.68621
+     }
+    },
+    {
+     "name": "fav",
+     "label": "son équipe favorite ou outsider (écart du marché)",
+     "gain": 4e-05,
+     "p": 0.365,
+     "ok": false,
+     "acc": 53.73,
+     "picks": {
+      "n": 970,
+      "hit": 45.9,
+      "roi": -3.3
+     },
+     "season": {
+      "2025-26": 0.68794,
+      "2026-27": 0.68608
+     }
+    },
+    {
+     "name": "form_combo",
+     "label": "ligne contre sa forme récente (moyenne, médiane et réussite sur 10 matchs réunies)",
+     "gain": -4e-05,
+     "p": 0.565,
+     "ok": false,
+     "acc": 53.8,
+     "picks": {
+      "n": 2300,
+      "hit": 51.2,
+      "roi": -3.9
+     },
+     "season": {
+      "2025-26": 0.68809,
+      "2026-27": 0.68613
+     }
+    },
+    {
+     "name": "sim_min_gap",
+     "label": "minutes prévues par la simulation contre ses 10 derniers matchs",
+     "gain": -0.00031,
+     "p": 1.0,
+     "ok": false,
+     "acc": 53.51,
+     "picks": {
+      "n": 4551,
+      "hit": 47.5,
+      "roi": -7.6
+     },
+     "season": {
+      "2025-26": 0.69211,
+      "2026-27": 0.68611
+     }
+    },
+    {
+     "name": "early",
+     "label": "début de saison (peu de matchs joués cette saison)",
+     "gain": -0.00032,
+     "p": 0.993,
+     "ok": false,
+     "acc": 53.38,
+     "picks": {
+      "n": 6746,
+      "hit": 49.1,
+      "roi": -5.1
+     },
+     "season": {
+      "2025-26": 0.69083,
+      "2026-27": 0.68624
+     }
+    },
+    {
+     "name": "vig",
+     "label": "marge du bookmaker sur ce prop (ligne incertaine)",
+     "gain": -4e-05,
+     "p": 0.892,
+     "ok": false,
+     "acc": 53.72,
+     "picks": {
+      "n": 811,
+      "hit": 46.5,
+      "roi": -3.5
+     },
+     "season": {
+      "2025-26": 0.68796,
+      "2026-27": 0.68616
+     }
+    },
+    {
+     "name": "shots_trend",
+     "label": "tendance de ses tirs tentés (5 derniers matchs contre 20)",
+     "gain": 4e-05,
+     "p": 0.362,
+     "ok": false,
+     "acc": 53.71,
+     "picks": {
+      "n": 987,
+      "hit": 47.8,
+      "roi": 0.3
+     },
+     "season": {
+      "2025-26": 0.68795,
+      "2026-27": 0.68608
+     }
+    }
+   ],
    "adopted": null,
    "removed": null,
    "base": {
-    "n": 44823,
-    "ll": 0.6862912721959364,
+    "n": 44894,
+    "ll": 0.6863018390280298,
     "season": {
      "2025-26": 0.68794,
-     "2026-27": 0.68611
+     "2026-27": 0.68612
     },
-    "acc": 53.73,
+    "acc": 53.74,
     "picks": {
-     "n": 903,
-     "hit": 45.8,
-     "roi": -1.9
+     "n": 904,
+     "hit": 45.9,
+     "roi": -1.8
     }
    },
    "active": []
   },
   "h2h": {
-   "at": "2026-12-07T06:42+00:00",
+   "at": "2026-12-08T06:56+00:00",
    "mesure": {
     "PTS": {
-     "w": 0.08,
-     "slope": 0.093,
-     "se": 0.038,
-     "n": 3191
+     "w": 0.082,
+     "slope": 0.094,
+     "se": 0.037,
+     "n": 3202
     },
     "REB": {
      "w": 0.042,
-     "slope": 0.057,
+     "slope": 0.058,
      "se": 0.035,
-     "n": 3190
+     "n": 3201
     },
     "AST": {
-     "w": 0.051,
-     "slope": 0.064,
+     "w": 0.053,
+     "slope": 0.066,
      "se": 0.033,
-     "n": 3102
+     "n": 3113
     },
     "3PM": {
-     "w": 0.037,
-     "slope": 0.055,
+     "w": 0.041,
+     "slope": 0.059,
      "se": 0.039,
-     "n": 2472
+     "n": 2482
     },
     "PRA": {
-     "w": 0.069,
-     "slope": 0.08,
+     "w": 0.072,
+     "slope": 0.083,
      "se": 0.032,
-     "n": 3191
+     "n": 3202
     },
     "PR": {
-     "w": 0.069,
-     "slope": 0.081,
+     "w": 0.072,
+     "slope": 0.084,
      "se": 0.033,
-     "n": 3191
+     "n": 3202
     },
     "PA": {
-     "w": 0.071,
-     "slope": 0.083,
+     "w": 0.073,
+     "slope": 0.085,
      "se": 0.034,
-     "n": 3191
+     "n": 3202
     }
    }
   },
   "series": [
-   "canal Picks : 10/18 séries de 10 positives (attendu 48 %)",
-   "canal Picks : série en cours 6/10, -0.37 u",
+   "canal Picks : 10/19 séries de 10 positives (attendu 48 %)",
+   "canal Picks : série en cours 2/10, -0.01 €",
    "Bankroll IA : 10/14 séries de 10 positives (attendu 54 %)",
-   "Bankroll IA : série en cours 4/10, -21.60 €"
+   "Bankroll IA : série en cours 8/10, -1.56 €"
   ],
   "lecons": {
    "hier": [
-    {
-     "label": "Jayson Tatum moins de 40.5 PRA",
-     "match": "BOS @ DET",
-     "price": 1.88,
-     "p": 0.5125,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Cedric Coward moins de 28.5 PRA",
-     "match": "MEM @ POR",
-     "price": 1.85,
-     "p": 0.5217,
-     "win": true,
-     "src": "canal"
-    },
-    {
-     "label": "Moins de 2.5 buts",
-     "match": "Everton - Fulham",
-     "price": 1.77,
-     "p": 0.5382,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Match nul",
-     "match": "Getafe - Valencia",
-     "price": 2.9,
-     "p": 0.3323,
-     "win": false,
-     "src": "canal"
-    },
-    {
-     "label": "Jaylon Tyson moins de 16.5 PRA",
-     "match": "ORL @ CLE",
-     "price": 1.92,
-     "p": 0.5026,
-     "win": true,
-     "src": "canal"
-    },
     {
      "label": "Kris Dunn moins de 0.5 paniers à 3 pts",
      "match": "LAC @ MIN",
@@ -488,111 +838,151 @@
      "src": "canal"
     },
     {
-     "label": "Alex Sarr moins de 15.5 PRA",
-     "match": "WSH @ NY",
-     "price": 1.93,
-     "p": 0.5001,
-     "win": true,
-     "src": "canal"
-    },
-    {
      "label": "Christian Braun plus de 1.5 paniers à 3 pts",
      "match": "SAC @ DEN",
      "price": 2.35,
      "p": 0.4138,
      "win": false,
      "src": "canal"
+    },
+    {
+     "label": "Kelly Oubre Jr. plus de 1.5 paniers à 3 pts",
+     "match": "MIA @ IND",
+     "price": 2.04,
+     "p": 0.4618,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Ja'Kobe Walter moins de 17.5 PRA",
+     "match": "CHA @ TOR",
+     "price": 1.85,
+     "p": 0.5221,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Moins de 2.5 buts",
+     "match": "Sevilla - Málaga",
+     "price": 1.97,
+     "p": 0.4904,
+     "win": false,
+     "src": "canal"
+    },
+    {
+     "label": "Draymond Green moins de 16.5 PRA",
+     "match": "GS @ NO",
+     "price": 1.89,
+     "p": 0.5118,
+     "win": false,
+     "src": "canal"
+    },
+    {
+     "label": "Victoire New Jersey Devils",
+     "match": "New York Rangers - New Jersey Devils",
+     "price": 1.676,
+     "p": 0.5721,
+     "win": true,
+     "src": "canal"
+    },
+    {
+     "label": "Victoire Tampa Bay Lightning",
+     "match": "Tampa Bay Lightning - Columbus Blue Jackets",
+     "price": 1.704,
+     "p": 0.5634,
+     "win": false,
+     "src": "canal"
     }
    ],
    "props": {
-    "n": 218,
-    "w": 124,
-    "exp": 119.3,
-    "matchs": 9
+    "n": 181,
+    "w": 99,
+    "exp": 98.0,
+    "matchs": 7
    },
    "segments": [
     {
      "seg": "nba · 3PM moins",
-     "n": 556,
-     "w": 315,
-     "exp": 323.9,
+     "n": 564,
+     "w": 320,
+     "exp": 328.6,
      "clv": -0.0643
     },
     {
      "seg": "nba · REB moins",
-     "n": 524,
-     "w": 316,
-     "exp": 297.9,
+     "n": 539,
+     "w": 328,
+     "exp": 306.2,
      "clv": -0.0522
     },
     {
      "seg": "nba · RA moins",
-     "n": 494,
-     "w": 287,
-     "exp": 284.6,
+     "n": 505,
+     "w": 293,
+     "exp": 290.5,
      "clv": null
     },
     {
      "seg": "nba · AST moins",
-     "n": 492,
-     "w": 298,
-     "exp": 286.8,
+     "n": 501,
+     "w": 303,
+     "exp": 292.0,
      "clv": -0.0405
     },
     {
      "seg": "nba · PTS moins",
-     "n": 465,
-     "w": 247,
-     "exp": 243.8,
+     "n": 471,
+     "w": 250,
+     "exp": 247.0,
      "clv": -0.0511
     },
     {
      "seg": "nba · PR moins",
-     "n": 398,
-     "w": 222,
-     "exp": 210.4,
+     "n": 408,
+     "w": 228,
+     "exp": 215.8,
      "clv": -0.0498
     },
     {
-     "seg": "nba · PA moins",
-     "n": 340,
+     "seg": "nba · PRA moins",
+     "n": 348,
      "w": 186,
-     "exp": 179.6,
+     "exp": 183.3,
+     "clv": -0.0442
+    },
+    {
+     "seg": "nba · PA moins",
+     "n": 347,
+     "w": 191,
+     "exp": 183.3,
      "clv": -0.0595
     },
     {
-     "seg": "nba · PRA moins",
-     "n": 337,
-     "w": 179,
-     "exp": 177.6,
-     "clv": -0.0474
-    },
-    {
      "seg": "nba · REB plus",
-     "n": 306,
-     "w": 168,
-     "exp": 167.3,
+     "n": 312,
+     "w": 170,
+     "exp": 170.5,
      "clv": -0.0616
     },
     {
      "seg": "nba · AST plus",
-     "n": 262,
-     "w": 163,
-     "exp": 144.8,
+     "n": 268,
+     "w": 164,
+     "exp": 148.1,
      "clv": null
     },
     {
      "seg": "nba · 3PM plus",
-     "n": 217,
-     "w": 130,
-     "exp": 124.7,
-     "clv": -0.0524
+     "n": 222,
+     "w": 133,
+     "exp": 127.3,
+     "clv": -0.0605
     },
     {
      "seg": "nba · STL plus",
-     "n": 122,
-     "w": 75,
-     "exp": 73.8,
+     "n": 126,
+     "w": 78,
+     "exp": 76.1,
      "clv": null
     }
    ],
@@ -608,20 +998,19 @@
    "notes": []
   },
   "postmortem": [
-   "Post-mortem du 06/12 : 2/7 gagnés.",
-   "🔎 erreur · PHX @ HOU -0 Alperen Sengun moins de 35.5 PRA @ 1.93 : sans détail ()",
-   "🔎 erreur · SAC @ DEN -0 Aaron Gordon plus de 1.5 paniers à 3 pts @ 2.78 : sans détail ()",
-   "🍀 malchance · Kris Dunn moins de 0.5 paniers à 3 pts (LAC @ MIN) @ 1.84 : perdu d'un rien (1 pour une ligne à 0.5)",
-   "🍀 malchance · Shai Gilgeous-Alexander plus de 1.5 paniers à 3 pts (LAL @ OKC) @ 1.53 : perdu d'un rien (1 pour une ligne à 1.5)",
-   "🍀 malchance · Christian Braun plus de 1.5 paniers à 3 pts (SAC @ DEN) @ 2.35 : perdu d'un rien (1 pour une ligne à 1.5)",
-   "Bankroll IA sur 30 j : 70 paris, annoncé 55 % · gagné 66 % (hasard ±12 pts) · rendement +29.5 %",
-   "Canal Picks sur 30 j : 178 paris, annoncé 55 % · gagné 58 % (hasard ±8 pts) · rendement +2.3 %",
-   "99 paris perdus en 30 jours : 29 de malchance (bonne lecture, mauvais sort), 70 d'erreur de lecture."
+   "Post-mortem du 07/12 : 6/10 gagnés.",
+   "🔎 erreur · CHA @ TOR -0 Ja'Kobe Walter plus de 1.5 paniers à 3 pts @ 1.53 : sans détail ()",
+   "🔎 erreur · Moins de 2.5 buts (Sevilla - Málaga) @ 1.97 : lecture contredite par le match (xG) (score 6-1, xG 2.3-0.4)",
+   "🔎 erreur · Draymond Green moins de 16.5 PRA (GS @ NO) @ 1.89 : rendement sous la projection (24 en 26 min (projeté 15.7 à ce temps de jeu))",
+   "🔎 erreur · Victoire Tampa Bay Lightning (Tampa Bay Lightning - Columbus Blue Jackets) @ 1.70 : sans détail ()",
+   "Bankroll IA sur 30 j : 72 paris, annoncé 55 % · gagné 65 % (hasard ±12 pts) · rendement +29.2 %",
+   "Canal Picks sur 30 j : 179 paris, annoncé 55 % · gagné 57 % (hasard ±7 pts) · rendement +2.2 %",
+   "101 paris perdus en 30 jours : 29 de malchance (bonne lecture, mauvais sort), 72 d'erreur de lecture."
   ],
   "params": {
    "rest_w": -0.05
   },
-  "minutes": 28.5
+  "minutes": 20.0
  },
  "nights": [
   {
@@ -9171,6 +9560,514 @@
     "recheck": null,
     "active": [],
     "tried": []
+   }
+  },
+  {
+   "at": "2026-12-08T06:56+00:00",
+   "base": {
+    "2024-25": 2.34817,
+    "2025-26": 2.36579
+   },
+   "gap": {
+    "2024-25": [
+     0.9847,
+     0.9625,
+     1521
+    ],
+    "2025-26": [
+     1.0086,
+     0.9811,
+     1686
+    ]
+   },
+   "adopted": null,
+   "notes": [],
+   "tried": [
+    {
+     "param": "home_boost",
+     "from": 1.0,
+     "to": 0.98,
+     "score": {
+      "2024-25": 2.34923,
+      "2025-26": 2.3696
+     },
+     "gain": {
+      "2024-25": -0.00106,
+      "2025-26": -0.00381
+     }
+    },
+    {
+     "param": "home_boost",
+     "from": 1.0,
+     "to": 1.02,
+     "score": {
+      "2024-25": 2.34931,
+      "2025-26": 2.3664
+     },
+     "gain": {
+      "2024-25": -0.00114,
+      "2025-26": -0.00061
+     }
+    },
+    {
+     "param": "k_cup",
+     "from": 12.0,
+     "to": 8.0,
+     "score": {
+      "2024-25": 2.35054,
+      "2025-26": 2.36886
+     },
+     "gain": {
+      "2024-25": -0.00237,
+      "2025-26": -0.00307
+     }
+    },
+    {
+     "param": "k_cup",
+     "from": 12.0,
+     "to": 16.0,
+     "score": {
+      "2024-25": 2.34712,
+      "2025-26": 2.37062
+     },
+     "gain": {
+      "2024-25": 0.00105,
+      "2025-26": -0.00483
+     }
+    },
+    {
+     "param": "goal_w",
+     "from": 0.0,
+     "to": 0.1,
+     "score": {
+      "2024-25": 2.35036,
+      "2025-26": 2.36827
+     },
+     "gain": {
+      "2024-25": -0.00219,
+      "2025-26": -0.00248
+     }
+    },
+    {
+     "param": "k_share",
+     "from": 900.0,
+     "to": 600.0,
+     "score": {
+      "2024-25": 2.35026,
+      "2025-26": 2.36927
+     },
+     "gain": {
+      "2024-25": -0.00209,
+      "2025-26": -0.00348
+     }
+    },
+    {
+     "param": "k_share",
+     "from": 900.0,
+     "to": 1200.0,
+     "score": {
+      "2024-25": 2.3475,
+      "2025-26": 2.36945
+     },
+     "gain": {
+      "2024-25": 0.00067,
+      "2025-26": -0.00366
+     }
+    },
+    {
+     "param": "rest_w",
+     "from": -0.05,
+     "to": -0.1,
+     "score": {
+      "2024-25": 2.34866,
+      "2025-26": 2.36542
+     },
+     "gain": {
+      "2024-25": -0.00049,
+      "2025-26": 0.00037
+     }
+    }
+   ],
+   "h2h": {
+    "at": "2026-12-08T06:56+00:00",
+    "mesure": {
+     "PTS": {
+      "w": 0.082,
+      "slope": 0.094,
+      "se": 0.037,
+      "n": 3202
+     },
+     "REB": {
+      "w": 0.042,
+      "slope": 0.058,
+      "se": 0.035,
+      "n": 3201
+     },
+     "AST": {
+      "w": 0.053,
+      "slope": 0.066,
+      "se": 0.033,
+      "n": 3113
+     },
+     "3PM": {
+      "w": 0.041,
+      "slope": 0.059,
+      "se": 0.039,
+      "n": 2482
+     },
+     "PRA": {
+      "w": 0.072,
+      "slope": 0.083,
+      "se": 0.032,
+      "n": 3202
+     },
+     "PR": {
+      "w": 0.072,
+      "slope": 0.084,
+      "se": 0.033,
+      "n": 3202
+     },
+     "PA": {
+      "w": 0.073,
+      "slope": 0.085,
+      "se": 0.034,
+      "n": 3202
+     }
+    }
+   },
+   "minutes": 20.0,
+   "nba": {
+    "base": {
+     "2025-26": 0.70189,
+     "2026-27": 0.6973
+    },
+    "gap": {
+     "2025-26": [
+      0.7019,
+      0.6857,
+      32574
+     ],
+     "2026-27": [
+      0.6973,
+      0.6861,
+      26695
+     ]
+    },
+    "adopted": null,
+    "calib": {
+     "at": "2026-12-08T06:56+00:00",
+     "n": [
+      32574,
+      26695
+     ],
+     "test": {
+      "marche": 0.68611,
+      "cale": 0.68579
+     },
+     "coef": {
+      "PTS": [
+       -0.0396,
+       0.0297
+      ],
+      "REB": [
+       -0.0488,
+       0.1254
+      ],
+      "AST": [
+       -0.0504,
+       0.0431
+      ],
+      "PRA": [
+       -0.0533,
+       0.0319
+      ],
+      "PR": [
+       -0.0545,
+       0.0571
+      ],
+      "PA": [
+       -0.0532,
+       0.0
+      ],
+      "BLK": [
+       -0.1262,
+       0.0271
+      ],
+      "3PM": [
+       0.0238,
+       0.1642
+      ],
+      "STL": [
+       -0.1419,
+       0.1661
+      ],
+      "_all": [
+       -0.0474,
+       0.0665
+      ]
+     }
+    },
+    "tried": [
+     {
+      "param": "min_sd_scale",
+      "from": 1.1,
+      "to": 1.0,
+      "score": {
+       "2025-26": 0.70165,
+       "2026-27": 0.69801
+      },
+      "gain": {
+       "2025-26": 0.00024,
+       "2026-27": -0.00071
+      }
+     },
+     {
+      "param": "min_sd_scale",
+      "from": 1.1,
+      "to": 1.2,
+      "score": {
+       "2025-26": 0.70152,
+       "2026-27": 0.69749
+      },
+      "gain": {
+       "2025-26": 0.00037,
+       "2026-27": -0.00019
+      }
+     },
+     {
+      "param": "wowy_min",
+      "from": 0.3,
+      "to": 0.2,
+      "score": {
+       "2025-26": 0.7019,
+       "2026-27": 0.69795
+      },
+      "gain": {
+       "2025-26": -1e-05,
+       "2026-27": -0.00065
+      }
+     },
+     {
+      "param": "wowy_min",
+      "from": 0.3,
+      "to": 0.4,
+      "score": {
+       "2025-26": 0.70203,
+       "2026-27": 0.69776
+      },
+      "gain": {
+       "2025-26": -0.00014,
+       "2026-27": -0.00046
+      }
+     }
+    ]
+   },
+   "lab": {
+    "n": 50181,
+    "base": {
+     "n": 44894,
+     "ll": 0.6863018390280298,
+     "season": {
+      "2025-26": 0.68794,
+      "2026-27": 0.68612
+     },
+     "acc": 53.74,
+     "picks": {
+      "n": 904,
+      "hit": 45.9,
+      "roi": -1.8
+     }
+    },
+    "adopted": null,
+    "removed": null,
+    "recheck": null,
+    "active": [],
+    "tried": [
+     {
+      "name": "b2b",
+      "label": "dos-à-dos (son équipe a joué la veille)",
+      "gain": -0.00026,
+      "p": 0.912,
+      "ok": false,
+      "acc": 53.78
+     },
+     {
+      "name": "rest_adv",
+      "label": "jours de repos de son équipe moins ceux de l'adversaire",
+      "gain": -8e-05,
+      "p": 0.76,
+      "ok": false,
+      "acc": 53.66
+     },
+     {
+      "name": "home",
+      "label": "domicile / extérieur",
+      "gain": -3e-05,
+      "p": 0.81,
+      "ok": false,
+      "acc": 53.59
+     },
+     {
+      "name": "min_trend",
+      "label": "tendance des minutes (5 derniers matchs contre 20)",
+      "gain": -8e-05,
+      "p": 0.735,
+      "ok": false,
+      "acc": 53.76
+     },
+     {
+      "name": "line_l10",
+      "label": "ligne comparée à sa moyenne sur 10 matchs",
+      "gain": 3e-05,
+      "p": 0.425,
+      "ok": false,
+      "acc": 53.76
+     },
+     {
+      "name": "line_l40",
+      "label": "ligne comparée à sa moyenne sur 40 matchs",
+      "gain": 2e-05,
+      "p": 0.45,
+      "ok": false,
+      "acc": 53.65
+     },
+     {
+      "name": "med_gap",
+      "label": "ligne comparée à sa médiane sur 10 matchs",
+      "gain": -4e-05,
+      "p": 0.552,
+      "ok": false,
+      "acc": 53.88
+     },
+     {
+      "name": "last_dev",
+      "label": "dernier match au-dessus / en dessous de sa moyenne (sur-réaction du marché)",
+      "gain": -0.00064,
+      "p": 1.0,
+      "ok": false,
+      "acc": 53.33
+     },
+     {
+      "name": "hit_l10",
+      "label": "part de ses 10 derniers matchs au-dessus de la ligne",
+      "gain": -0.0002,
+      "p": 0.875,
+      "ok": false,
+      "acc": 53.69
+     },
+     {
+      "name": "move",
+      "label": "mouvement de la cote depuis l'ouverture",
+      "gain": -8e-05,
+      "p": 0.907,
+      "ok": false,
+      "acc": 53.67
+     },
+     {
+      "name": "cv",
+      "label": "irrégularité du joueur (écart-type / moyenne sur 20 matchs)",
+      "gain": -0.00032,
+      "p": 0.985,
+      "ok": false,
+      "acc": 53.69
+     },
+     {
+      "name": "star_out",
+      "label": "points des coéquipiers majeurs absents",
+      "gain": -0.00033,
+      "p": 0.938,
+      "ok": false,
+      "acc": 53.63
+     },
+     {
+      "name": "opp_allowed",
+      "label": "ce que l'adversaire concède sur cette stat (15 derniers matchs)",
+      "gain": -0.00036,
+      "p": 1.0,
+      "ok": false,
+      "acc": 53.37
+     },
+     {
+      "name": "h2h",
+      "label": "face-à-face contre cet adversaire",
+      "gain": 1e-05,
+      "p": 0.325,
+      "ok": false,
+      "acc": 53.77
+     },
+     {
+      "name": "venue_split",
+      "label": "écart domicile / extérieur propre au joueur",
+      "gain": -4e-05,
+      "p": 0.688,
+      "ok": false,
+      "acc": 53.72
+     },
+     {
+      "name": "blowout",
+      "label": "écart prévu par le marché (titulaires sortis en cas de blowout)",
+      "gain": -0.00026,
+      "p": 0.875,
+      "ok": false,
+      "acc": 53.65
+     },
+     {
+      "name": "total",
+      "label": "total de points prévu par le marché (rythme)",
+      "gain": -8e-05,
+      "p": 0.84,
+      "ok": false,
+      "acc": 53.68
+     },
+     {
+      "name": "fav",
+      "label": "son équipe favorite ou outsider (écart du marché)",
+      "gain": 4e-05,
+      "p": 0.365,
+      "ok": false,
+      "acc": 53.73
+     },
+     {
+      "name": "form_combo",
+      "label": "ligne contre sa forme récente (moyenne, médiane et réussite sur 10 matchs réunies)",
+      "gain": -4e-05,
+      "p": 0.565,
+      "ok": false,
+      "acc": 53.8
+     },
+     {
+      "name": "sim_min_gap",
+      "label": "minutes prévues par la simulation contre ses 10 derniers matchs",
+      "gain": -0.00031,
+      "p": 1.0,
+      "ok": false,
+      "acc": 53.51
+     },
+     {
+      "name": "early",
+      "label": "début de saison (peu de matchs joués cette saison)",
+      "gain": -0.00032,
+      "p": 0.993,
+      "ok": false,
+      "acc": 53.38
+     },
+     {
+      "name": "vig",
+      "label": "marge du bookmaker sur ce prop (ligne incertaine)",
+      "gain": -4e-05,
+      "p": 0.892,
+      "ok": false,
+      "acc": 53.72
+     },
+     {
+      "name": "shots_trend",
+      "label": "tendance de ses tirs tentés (5 derniers matchs contre 20)",
+      "gain": 4e-05,
+      "p": 0.362,
+      "ok": false,
+      "acc": 53.71
+     }
+    ]
    }
   }
  ]
