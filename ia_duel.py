@@ -7,8 +7,8 @@
 - `python ia_duel.py run perplexity`   envoie la demande, attend la reponse, extrait le JSON des
                                        paris -> data/ia_duel.json (+ texte brut dans data/ia_duel_raw/).
 - `python ia_duel.py run all`          toutes les IA, l'une apres l'autre.
-- `python ia_duel.py settle`           regle les paris passes (arbitre : Claude Code `claude -p`, recherche web,
-                                       hors concours ; verdict + constat + source enregistres).
+- `python ia_duel.py settle`           regle les paris termines (ia_duel_settle.py ; d'habitude fait par le relais
+                                       du chat sur GitHub, toutes les 10 min, des la fin des matchs).
 - `python ia_duel.py site`             ecrit duel.html (section « Duel des IA », ia_duel_site.py).
 - `python ia_duel.py daily`            tache planifiee Windows (16:00) : settle + run all + site + commit/push, puis
                                        prepare ChatGPT (demande copiee + chatgpt.com ouvert).
@@ -350,116 +350,13 @@ def save_run(db: dict, ia: str, now: datetime, res: dict) -> dict:
     return entry
 
 
-# ---------------------------------------------------------------- reglement (arbitre : Claude, hors concours)
-
-SETTLE_AFTER_H = 5        # on regle un pari 5 h apres son heure de debut
-GIVE_UP_DAYS = 4          # introuvable 4 jours apres : « non regle », ne compte pas
-
-
-def _pick_start(p: dict, run_date: str):
-    d = (p.get("date_match") or "")[:10] or run_date
-    h = p.get("heure_paris") or "23:59"
-    try:
-        return datetime.strptime(f"{d} {h[:5]}", "%Y-%m-%d %H:%M").replace(tzinfo=PARIS)
-    except ValueError:
-        return datetime.strptime(run_date, "%Y-%m-%d").replace(tzinfo=PARIS) + timedelta(days=1, hours=9)
-
-
-def pending(db: dict, now: datetime):
-    out = []
-    for r in db["runs"]:
-        for i, p in enumerate(r["picks"]):
-            if p.get("resultat") is None and now >= _pick_start(p, r["date"]) + timedelta(hours=SETTLE_AFTER_H):
-                out.append((f"{r['date']}|{r['ia']}|{i}", r, p))
-    return out
-
-
-def ask_referee(items) -> dict:
-    """Claude Code en mode non interactif, recherche web seulement : verdict + preuve + source par pari."""
-    lines = []
-    for pid, r, p in items:
-        lines.append(json.dumps({"id": pid, "sport": p.get("sport"), "date_match": (p.get("date_match") or r["date"])[:10],
-                                 "heure_paris": p.get("heure_paris"), "match": p.get("match"), "marche": p.get("marche"),
-                                 "joueur": p.get("joueur"), "selection": p.get("selection"), "ligne": p.get("ligne"),
-                                 "pari": p.get("pari")}, ensure_ascii=False))
-    prompt = ("Tu es l'arbitre neutre d'un concours de pronostics. Pour CHAQUE pari ci-dessous, cherche sur le web le "
-              "résultat officiel (score final, stats du joueur dans le box score…) et dis si le pari est gagné. "
-              "L'ordre domicile/extérieur du champ « match » peut être faux : identifie le match par les équipes et la date. "
-              "Règles : NBA = prolongations comprises ; NHL = prolongation et tirs au but compris sauf marché « temps réglementaire » ; "
-              "foot = 90 min + arrêts de jeu. Joueur absent ou match reporté = « rembourse ». Si tu ne trouves pas de source "
-              "fiable ou si le pari est ambigu, réponds « inconnu » plutôt que de deviner.\n\nParis (un JSON par ligne) :\n"
-              + "\n".join(lines) +
-              "\n\nRéponds UNIQUEMENT par un objet JSON : {\"<id>\": {\"resultat\": \"gagne|perdu|rembourse|inconnu\", "
-              "\"constat\": \"<le fait vérifié, ex. score 4-2 ou 27 points>\", \"source\": \"<url>\"}, ...}")
-    LOCAL.mkdir(parents=True, exist_ok=True)
-    claude = "claude.cmd" if os.name == "nt" else "claude"
-    cp = subprocess.run([claude, "-p", "--output-format", "json", "--allowedTools", "WebSearch", "WebFetch"],
-                        input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=str(LOCAL), timeout=1800)
-    if cp.returncode != 0:
-        raise RuntimeError(f"claude -p code {cp.returncode} : {cp.stderr[-300:]}")
-    txt = json.loads(cp.stdout).get("result", "")
-    dec = json.JSONDecoder()
-    for m in re.finditer(r"\{", txt):
-        try:
-            obj, _ = dec.raw_decode(txt[m.start():])
-        except ValueError:
-            continue
-        if isinstance(obj, dict) and any(k in obj for k, _r, _p in items):
-            return obj
-    raise RuntimeError("verdict de l'arbitre illisible : " + txt[:300])
-
-
-def settle(db: dict, now: datetime, batch: int = 15) -> int:
-    todo = pending(db, now)
-    n = 0
-    for k in range(0, len(todo), batch):
-        chunk = todo[k:k + batch]
-        try:
-            verdicts = ask_referee(chunk)
-        except Exception as e:
-            print(f"[arbitre] echec : {type(e).__name__}: {e}", flush=True)
-            break
-        for pid, r, p in chunk:
-            v = verdicts.get(pid) or {}
-            res = {"gagne": "gagne", "perdu": "perdu", "rembourse": "rembourse"}.get(str(v.get("resultat", "")).lower())
-            if res:
-                p.update(resultat=res, constat=v.get("constat"), source=v.get("source"), regle_le=now.isoformat(timespec="minutes"))
-                n += 1
-            elif now >= _pick_start(p, r["date"]) + timedelta(days=GIVE_UP_DAYS):
-                p.update(resultat="non_regle", constat=v.get("constat") or "résultat introuvable", regle_le=now.isoformat(timespec="minutes"))
-    if n or todo:
-        db["updated_at"] = now.isoformat(timespec="minutes")
-        DATA.write_text(json.dumps(db, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"[arbitre] {n} pari(s) regle(s) sur {len(todo)} en attente", flush=True)
-    return n
-
-
-# ---------------------------------------------------------------- publication
+# ---------------------------------------------------------------- reglement et publication : ia_duel_settle.py
+# Le reglement tourne surtout sur GitHub (relais du chat, toutes les 10 min, des la fin des matchs) ; les verdicts
+# sont dans data/ia_duel_results.json, ce fichier-ci ne garde que les pronostics.
 
 def publish(now: datetime):
-    """Commit des seuls fichiers du duel puis push (les robots du depot poussent souvent : rebase + 3 essais)."""
-    import ia_duel_site
-    ia_duel_site.write_fragment()
-    paths = ["data/ia_duel.json", "data/ia_duel_raw", "duel.html"]
-    git = lambda *a: subprocess.run(["git", *a], cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8")
-    git("add", *paths)
-    if not git("diff", "--cached", "--quiet", "--", *paths).returncode:
-        print("[publication] rien de nouveau")
-        return
-    c = git("commit", "-m", f"Duel des IA : {now:%d/%m %H:%M}", "--", *paths)
-    if c.returncode:
-        print("[publication] commit refuse :", c.stderr[-300:])
-        return
-    for _ in range(3):
-        git("pull", "--rebase", "--autostash", "-q")
-        if not git("push", "-q").returncode:
-            # le site est servi par gh-pages, miroir de master (comme picks-cron.yml / la veille NBA)
-            git("fetch", "-q", "origin", "master")
-            g = git("push", "-q", "origin", "FETCH_HEAD:gh-pages", "--force")
-            print("[publication] en ligne" if not g.returncode else f"[publication] master pousse, gh-pages en echec : {g.stderr[-200:]}")
-            return
-        time.sleep(20)
-    print("[publication] push en echec apres 3 essais (le commit local reste, il partira au prochain passage)")
+    import ia_duel_settle
+    ia_duel_settle.git_publish(["data/ia_duel.json", "data/ia_duel_raw"], f"Duel des IA : {now:%d/%m %H:%M}")
 
 
 # ---------------------------------------------------------------- commandes
@@ -476,8 +373,8 @@ def _ps(cmd: str, stdin: str = None) -> str:
 def cmd_daily():
     """Tache planifiee (16:00) : regler les paris passes, interroger les IA automatiques, publier, puis preparer
     ChatGPT (demande dans le presse-papiers + chatgpt.com ouvert dans le Chrome habituel)."""
-    db = load_db()
-    settle(db, datetime.now(PARIS))
+    import ia_duel_settle
+    ia_duel_settle.settle_now()          # filet : d'habitude le relais GitHub a deja tout regle
     cmd_run("all")
     publish(datetime.now(PARIS))
     cmd_chatgpt_prompt()
@@ -591,7 +488,8 @@ if __name__ == "__main__":
     elif len(sys.argv) >= 2 and sys.argv[1] == "daily":
         cmd_daily()
     elif len(sys.argv) >= 2 and sys.argv[1] == "settle":
-        settle(load_db(), datetime.now(PARIS))
+        import ia_duel_settle
+        ia_duel_settle.settle_now()
     elif len(sys.argv) >= 2 and sys.argv[1] == "site":
         import ia_duel_site
         ia_duel_site.write_fragment()

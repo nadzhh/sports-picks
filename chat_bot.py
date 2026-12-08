@@ -403,7 +403,8 @@ def git_pull(start):
     # --rebase (et non --ff-only) : une idee pas encore publiee (commit local) ne doit pas bloquer la mise a jour
     subprocess.run(["git", "pull", "--rebase", "-q", "origin", "master"], capture_output=True, timeout=120)
     r = subprocess.run(["git", "diff", "--quiet", start, "HEAD", "--", "chat_bot.py", "chat", "chat_context.py", "sim_tool.py", "live_tool.py", "boosts.py", "boost_model.py", ".github/workflows/chat.yml",
-                        "nba_sim_bilan.py", "foot_sim_bilan.py", "notify.py", "nba_bankroll.py"], capture_output=True, timeout=60)
+                        "nba_sim_bilan.py", "foot_sim_bilan.py", "notify.py", "nba_bankroll.py",
+                        "ia_duel_settle.py", "ia_duel_site.py", "bank_charts.py"], capture_output=True, timeout=60)
     return bool(start) and r.returncode == 1
 
 
@@ -495,6 +496,14 @@ def main():
         return
     fire, recent, t0, pulled, errs = Fire(email, pw), [], time.time(), time.time(), 0
     admins, acc_at, acc_wait = set(), 0, ACCESS_EVERY_S
+    duel = None
+    if os.environ.get("CHAT_WRITE"):
+        # Duel des IA (08/12/2026) : les pronostics des IA sont regles ici des la fin des matchs (arbitre Claude)
+        try:
+            import ia_duel_settle
+            duel = ia_duel_settle.Settler()
+        except Exception as e:
+            print(f"  [!] duel IA indisponible : {type(e).__name__}: {e}", flush=True)
     fire.token()
     start = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     print(f"[chat] relais pret ({len(uids)} compte(s) autorise(s))", flush=True)
@@ -524,6 +533,11 @@ def main():
                     print(f"  [!] inscriptions : {type(e).__name__} {code}"
                           + (" (regles Firestore pas encore publiees ?)" if code == 403 else ""), flush=True)
                 acc_wait = 180
+        if duel is not None:                  # a part, comme les inscriptions : une panne ici ne coupe pas le chat
+            try:
+                duel.tick()
+            except Exception as e:
+                print(f"  [!] duel IA : {type(e).__name__}: {str(e)[:200]}", flush=True)
         if a.once or not a.loop: break
         if time.time() - t0 > a.max_minutes * 60:
             CONTINUE_FLAG.write_text("1")

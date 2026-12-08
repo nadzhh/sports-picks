@@ -86,10 +86,9 @@ def _dot(ia):
 
 
 def load():
-    if not os.path.exists(DATA):
-        return {"runs": []}
-    with open(DATA, encoding="utf-8") as f:
-        return json.load(f)
+    """Pronostics (data/ia_duel.json, PC de Wilson) + verdicts de l'arbitre (data/ia_duel_results.json, relais)."""
+    import ia_duel_settle
+    return ia_duel_settle.merged()
 
 
 # ─── argent ──────────────────────────────────────────────────────────────────
