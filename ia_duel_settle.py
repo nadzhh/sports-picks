@@ -222,6 +222,7 @@ def _resolve_rebase() -> bool:
                     sides.append({"verdicts": {}})
             both = {"verdicts": {**sides[0].get("verdicts", {}), **sides[1].get("verdicts", {})},
                     "compo": {**sides[0].get("compo", {}), **sides[1].get("compo", {})},
+                    "alertes": {**sides[0].get("alertes", {}), **sides[1].get("alertes", {})},
                     "updated_at": max(x.get("updated_at", "") for x in sides)}
             RESULTS.write_text(json.dumps(both, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
             _git("add", "data/ia_duel_results.json")
