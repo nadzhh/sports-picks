@@ -46,7 +46,10 @@ SITES = {
     "gemini": "https://gemini.google.com/app",
     "copilot": "https://copilot.cloud.microsoft/chat",   # 08/12 : compte Microsoft PERSONNEL de Wilson (jamais le pro)
 }
-PAUSED = set()             # 08/12 : Copilot repris avec le compte Microsoft PERSONNEL (ms_personal_login)
+# Copilot RETIRE du duel (Wilson, 08/12/2026) : compte perso OK et conversation temporaire OK, mais verification
+# « humain » a l'envoi puis « Votre demande n'a pas abouti » avec le Chrome pilote -> pas automatisable sans contournement.
+# Le code (ms_personal_login, copilot_ads, _active) reste pour une reprise eventuelle.
+PAUSED = {"copilot"}
 MANUAL = {"chatgpt"}       # Cloudflare refuse le Chrome pilote : Wilson colle la demande et importe la reponse (import)
 # IA interrogees par leur outil officiel en ligne de commande (08/12/2026), sans navigateur ni contournement :
 # - claude  : Claude Code (`claude -p`, abonnement de Wilson), dossier vide, recherche web seulement, consigne systeme

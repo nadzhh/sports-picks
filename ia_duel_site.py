@@ -427,7 +427,7 @@ def build_section():
             'foot Top 5 + C1/C3, NBA et NHL de la nuit suivante, exactement 5 pronostics avec probabilité, cote et unités) '
             'gratuitement, sans historique visible. Perplexity, Grok et Gemini : par leur site, en mode privé. '
             'Claude : le Claude de base (Claude Code, dossier vide, recherche web seule, sans nos données ni notre '
-            'algorithme). ChatGPT et Copilot arrivent bientôt. L’arbitre (Claude) ne sait pas quelle IA a proposé '
+            'algorithme). ChatGPT arrive bientôt (outil officiel d’OpenAI). L’arbitre (Claude) ne sait pas quelle IA a proposé '
             'le pari et cite sa source.</p>')
     try:
         import bank_charts as BC
