@@ -166,6 +166,43 @@ def challenge(state, now=None, sp=None):
     return ch
 
 
+MOVES = Path("data/bankroll_move.json")   # {"from": "nba", "to": "nhl", "bets": [ids]} : deplacement demande par Wilson
+
+
+def move_in(state, sp, now=None):
+    """Paris deplaces d'une autre bankroll vers celle-ci (Wilson, 08/12/2026 : « deplace les paris hockey d'hier dans la
+    bankroll hockey »). Applique par la VEILLE (jamais l'etat reel en local). Idempotent : les ids deja recus sont notes
+    dans state["moved_in"] ; un pari recu mais encore present a la source y est retire au passage suivant.
+    Renvoie (nombre de paris recus, etat source modifie ou None, sp source)."""
+    try:
+        mv = json.loads(MOVES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0, None, None
+    if mv.get("to") != sp or mv.get("from") not in CFG or mv["from"] == sp: return 0, None, None
+    src_sp, ids = mv["from"], [str(i) for i in mv.get("bets") or []]
+    got = set(state.setdefault("moved_in", []))
+    src = load(sp=src_sp)
+    n = 0
+    todo = [b for b in src["bets"] if b["id"] in ids and b["id"] not in got]
+    if todo:
+        ch = challenge(state, now, sp)
+        for b in todo:
+            nb = json.loads(json.dumps(b))
+            nb.update(id=f'{b["day"]}-{CFG[sp]["prefix"]}m{len(state["moved_in"]) + 1}', challenge=ch["n"], moved_from=src_sp,
+                      moved_id=b["id"])
+            for l in nb["legs"]:
+                l["sport"] = CFG[sp]["sport"]
+                for k in ("key", "ev_key"):
+                    if l.get(k, "").startswith(CFG[src_sp]["key"] + "|"):
+                        l[k] = CFG[sp]["key"] + l[k][len(CFG[src_sp]["key"]):]
+            state["bets"].append(nb); state["moved_in"].append(b["id"]); n += 1
+        challenge(state, now, sp)   # capital et plus haut du defi avec les paris recus
+    left = [b for b in src["bets"] if b["id"] in set(state["moved_in"])]
+    if not left: return n, None, src_sp
+    src["bets"] = [b for b in src["bets"] if b["id"] not in set(state["moved_in"])]
+    return n, src, src_sp
+
+
 def floor(ch, eq=None):
     """Plancher securise du defi : le palier precedant le plus haut palier atteint (70 % du depart avant le 1er).
     Deja passe dessous (perte d'avant la regle, 27/11/2026 : 88,68 EUR pour un palier de 100) : le plus haut palier

@@ -375,17 +375,24 @@ class Live:
             fresh_state = not Path(str(path)).exists()
             st = FBK.load(sp="nhl")
             sig = [c.get("status") for c in st.get("challenges") or []]
+            n_mv, src, src_sp = FBK.move_in(st, "nhl")   # paris deplaces (data/bankroll_move.json, 08/12/2026)
             settled = FBK.settle(st, sp="nhl")
             placed = FBK.decide(st, sp="nhl")
             new_ch = sig != [c.get("status") for c in st.get("challenges") or []]
-            if not (settled or placed or fresh_state or new_ch or not Path(FBS.HFRAGMENT).exists()): return ""
+            if not (settled or placed or fresh_state or new_ch or n_mv or src or not Path(FBS.HFRAGMENT).exists()): return ""
             chart = self.bank_chart(st, "nhl", settled) if settled else None
             FBK.save(st, sp="nhl"); FBS.write_nhl_fragment(st)
+            if src is not None:   # source apres la destination : un pari ne peut pas disparaitre des deux
+                FBK.save(src, sp=src_sp)
+                if src_sp == "nba": BS.write_fragment()
+                elif src_sp == "foot": FBS.write_fragment()
+                print(f"  [bankroll hockey] {n_mv} pari(s) recu(s) de la bankroll {src_sp}")
             self.telegram(FBK.telegram_placed(placed, st, "nhl") if placed else None,
                           FBK.telegram_settled(settled, st, "nhl") if settled else None, bank=True)
             self.telegram_photo(chart)
             print(f"  [bankroll hockey] capital {FBK.equity(st):.2f} EUR, {len(settled)} regle(s), {len(placed)} place(s)")
-            return f"bankroll hockey : {len(placed)} pari(s) place(s), {len(settled)} regle(s)"
+            return (f"bankroll hockey : {len(placed)} pari(s) place(s), {len(settled)} regle(s)"
+                    + (f", {n_mv} deplace(s) depuis {src_sp}" if n_mv else ""))
         except Exception as e:
             print(f"  [!] bankroll hockey : {type(e).__name__}: {e}")
             return ""
