@@ -48,6 +48,13 @@ SITES = {
 }
 PAUSED = {"copilot"}       # 07/12 : Copilot renvoie vers Microsoft 365 (compte a eclaircir avec Wilson) -> repris plus tard
 MANUAL = {"chatgpt"}       # Cloudflare refuse le Chrome pilote : Wilson colle la demande et importe la reponse (import)
+# IA interrogees par leur outil officiel en ligne de commande (08/12/2026), sans navigateur ni contournement :
+# - claude  : Claude Code (`claude -p`, abonnement de Wilson), dossier vide, recherche web seulement, consigne systeme
+#             neutre -> « le Claude de base », sans nos donnees, nos fichiers ni notre algorithme ;
+# - chatgpt : Codex CLI d'OpenAI (`codex exec`, compte ChatGPT gratuit de Wilson, recherche web) ; tant que Codex
+#             n'est pas installe / connecte, ChatGPT reste a la main (MANUAL).
+CLI = ("claude", "chatgpt")
+BASE_SYSTEM = "Tu es Claude, un assistant IA conçu par Anthropic. Tu réponds en français."
 MARKER = "FIN_DUEL_IA"
 MAX_WAIT_S = 15 * 60      # une recherche web longue peut prendre plusieurs minutes
 STABLE_S = 30             # reponse consideree finie si plus rien ne bouge pendant 30 s
@@ -319,6 +326,62 @@ def run_one(ctx, ia: str, prompt: str) -> dict:
 
 # ---------------------------------------------------------------- stockage
 
+def _cli_dir() -> Path:
+    """Dossier de travail vide, hors depot : l'IA n'y trouve ni nos fichiers, ni CLAUDE.md, ni memoire."""
+    d = LOCAL / "cli-vide"
+    d.mkdir(parents=True, exist_ok=True)
+    for f in d.iterdir():
+        if f.is_file():
+            f.unlink()
+    return d
+
+
+def codex_ready() -> bool:
+    """Codex CLI installe ET connecte a un compte ChatGPT (fichier de session cree par `codex login`)."""
+    import shutil
+    return bool(shutil.which("codex")) and (Path.home() / ".codex" / "auth.json").exists()
+
+
+def run_cli(ia: str, prompt: str) -> dict:
+    import shutil
+    work = _cli_dir()
+    t0 = time.time()
+    try:
+        if ia == "claude":
+            exe = shutil.which("claude") or "claude.cmd"
+            cmd = [exe, "-p", "--output-format", "json", "--no-session-persistence",
+                   "--system-prompt", BASE_SYSTEM,
+                   "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch", "WebFetch",
+                   "--permission-mode", "dontAsk", "--setting-sources", "project"]
+            cp = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=str(work),
+                                timeout=MAX_WAIT_S)
+            d = json.loads(cp.stdout or "{}")
+            if d.get("is_error") or not d.get("result"):
+                raise RuntimeError(str(d.get("result") or d.get("subtype") or cp.stderr[-300:])[:300])
+            text = d["result"]
+            mu = d.get("modelUsage") or {}      # modele principal = celui qui a ecrit le plus (Haiku sert aux recherches)
+            model = max(mu, key=lambda m: (mu[m] or {}).get("outputTokens", 0)) if mu else None
+        else:
+            exe = shutil.which("codex")
+            out = work / "reponse.txt"
+            # exec = non interactif ; bac a sable en lecture seule (aucune ecriture, aucune commande qui modifie) ;
+            # recherche web activee ; --ephemeral : pas de session gardee sur le disque
+            cmd = [exe, "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral",
+                   "-c", 'web_search="live"', "--output-last-message", str(out), "-"]
+            cp = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=str(work),
+                                timeout=MAX_WAIT_S)
+            text = out.read_text(encoding="utf-8") if out.exists() else ""
+            if not text.strip():
+                raise RuntimeError(f"codex code {cp.returncode} : {(cp.stderr or cp.stdout)[-300:]}")
+            model = None
+    except Exception as e:
+        return {"status": "absente", "text": "", "payload": None, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+    payload = extract_payload(text)
+    print(f"[{ia}] reponse en {time.time() - t0:.0f} s" + (f" ({model})" if model else ""), flush=True)
+    return {"status": "ok" if payload else "sans_json", "text": text, "payload": payload,
+            "error": None if payload else "pas de bloc JSON exploitable", "modele": model}
+
+
 def load_db() -> dict:
     if DATA.exists():
         return json.loads(DATA.read_text(encoding="utf-8"))
@@ -342,6 +405,8 @@ def save_run(db: dict, ia: str, now: datetime, res: dict) -> dict:
     }
     if res.get("error"):
         entry["error"] = res["error"]
+    if res.get("modele"):
+        entry["modele"] = res["modele"]
     # un seul run par IA et par jour : le dernier remplace le precedent
     db["runs"] = [r for r in db["runs"] if not (r["date"] == entry["date"] and r["ia"] == ia)]
     db["runs"].append(entry)
@@ -377,7 +442,8 @@ def cmd_daily():
     ia_duel_settle.settle_now()          # filet : d'habitude le relais GitHub a deja tout regle
     cmd_run("all")
     publish(datetime.now(PARIS))
-    cmd_chatgpt_prompt()
+    if not codex_ready():                # ChatGPT a la main tant que Codex CLI n'est pas installe et connecte
+        cmd_chatgpt_prompt()
 
 
 def cmd_chatgpt_prompt():
@@ -453,19 +519,39 @@ def cmd_run(which: str):
 
 
 def _run(which: str, sync_playwright):
-    ias = [k for k in SITES if k not in MANUAL | PAUSED] if which == "all" else [which]
+    via_cli = ["claude"] + (["chatgpt"] if codex_ready() else [])
+    if which == "all":
+        cli = via_cli
+        web = [k for k in SITES if k not in MANUAL | PAUSED and k not in cli]
+    else:
+        cli = [which] if which in via_cli else []
+        web = [] if cli else [which]
     now = datetime.now(PARIS)
     prompt = build_prompt(now)
     if which == "all":
         PROMPT_FILE.write_text(json.dumps({"at": now.isoformat(timespec="minutes"), "prompt": prompt},
                                           ensure_ascii=False), encoding="utf-8")
     db = load_db()
+
+    def show(ia, e):
+        print(f"[{ia}] {e['status']} - {len(e['picks'])} pick(s) - web={e['recherche_web']}"
+              + (f" - {e.get('error')}" if e.get("error") else ""), flush=True)
+
+    for ia in cli:                               # outils officiels en ligne de commande : pas de navigateur
+        print(f"[{ia}] envoi (ligne de commande)...", flush=True)
+        res = run_cli(ia, prompt)
+        if res["status"] == "absente":           # 2e chance immediate (panne reseau, limite passagere)
+            time.sleep(60)
+            res = run_cli(ia, prompt)
+        show(ia, save_run(db, ia, now, res))
+    if not web:
+        return
     with sync_playwright() as pw:
         ctx = pw.chromium.launch_persistent_context(
             str(PROFILE), channel="chrome", headless=False, viewport={"width": 1280, "height": 900})
         try:
             failed = []
-            for passe, liste in ((1, ias), (2, None)):
+            for passe, liste in ((1, web), (2, None)):
                 if passe == 2:                       # une 2e chance, apres les autres, pour celles qui ont echoue
                     liste = failed
                     if liste:
@@ -474,8 +560,7 @@ def _run(which: str, sync_playwright):
                     print(f"[{ia}] envoi...", flush=True)
                     res = run_one(ctx, ia, prompt)
                     e = save_run(db, ia, now, res)
-                    print(f"[{ia}] {e['status']} - {len(e['picks'])} pick(s) - web={e['recherche_web']}"
-                          + (f" - {e.get('error')}" if e.get("error") else ""), flush=True)
+                    show(ia, e)
                     if passe == 1 and e["status"] == "absente":
                         failed.append(ia)
         finally:
@@ -498,7 +583,7 @@ if __name__ == "__main__":
         cmd_chatgpt_prompt()
     elif len(sys.argv) >= 3 and sys.argv[1] == "import" and sys.argv[2] in SITES:
         cmd_import(sys.argv[2])
-    elif len(sys.argv) >= 3 and sys.argv[1] == "run" and (sys.argv[2] in SITES or sys.argv[2] == "all"):
+    elif len(sys.argv) >= 3 and sys.argv[1] == "run" and (sys.argv[2] in SITES or sys.argv[2] in CLI or sys.argv[2] == "all"):
         cmd_run(sys.argv[2])
     else:
         print(__doc__)

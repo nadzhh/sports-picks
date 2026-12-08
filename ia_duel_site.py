@@ -25,7 +25,7 @@ START = 100.0
 # couleur fixe par IA (palette categorielle validee sur fond sombre #111413, daltonisme compris : dataviz/validate_palette)
 IAS = OrderedDict([("perplexity", ("Perplexity", "#338ced")), ("grok", ("Grok", "#e76624")),
                    ("chatgpt", ("ChatGPT", "#00a888")), ("gemini", ("Gemini", "#9887ef")),
-                   ("copilot", ("Copilot", "#d28e05"))])
+                   ("copilot", ("Copilot", "#d28e05")), ("claude", ("Claude", "#e24d8b"))])
 JOURS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
 RES = {"gagne": ("acc", "Gagné"), "perdu": ("neg", "Perdu"), "rembourse": ("", "Remboursé"),
        "non_regle": ("", "Non réglé"), None: ("", "En attente")}
@@ -412,8 +412,10 @@ def build_section():
     out += ('<p class="eb-note">Cote mini = 1,08 / probabilité annoncée : ne jouer que si la cote Winamax est au moins égale. '
             'Chaque IA reçoit la même demande, présentée comme un concours de pronostics (recherche web obligatoire, '
             'foot Top 5 + C1/C3, NBA et NHL de la nuit suivante, exactement 5 pronostics avec probabilité, cote et unités) '
-            'via son site gratuit, en mode privé (rien dans l’historique). Perplexity, Grok et Gemini sont interrogés '
-            'automatiquement ; ChatGPT et Copilot arrivent bientôt.</p>')
+            'gratuitement, sans historique visible. Perplexity, Grok et Gemini : par leur site, en mode privé. '
+            'Claude : le Claude de base (Claude Code, dossier vide, recherche web seule, sans nos données ni notre '
+            'algorithme). ChatGPT et Copilot arrivent bientôt. L’arbitre (Claude) ne sait pas quelle IA a proposé '
+            'le pari et cite sa source.</p>')
     try:
         import bank_charts as BC
         css = BC.CSS

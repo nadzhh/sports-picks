@@ -113,9 +113,11 @@ def due(db: dict, res: dict, now: datetime, tried: dict = None):
 
 def ask_referee(items) -> dict:
     """Claude Code en mode non interactif, recherche web seulement : verdict + preuve + source par pronostic."""
+    # identifiants anonymes : l'arbitre (Claude) ne sait pas quelle IA a propose le pari (Claude concourt aussi)
+    alias = {f"P{k + 1}": pid for k, (pid, _r, _p) in enumerate(items)}
     lines = []
-    for pid, r, p in items:
-        lines.append(json.dumps({"id": pid, "sport": p.get("sport"), "date_match": (p.get("date_match") or r["date"])[:10],
+    for (a, pid), (_pid, r, p) in zip(alias.items(), items):
+        lines.append(json.dumps({"id": a, "sport": p.get("sport"), "date_match": (p.get("date_match") or r["date"])[:10],
                                  "heure_paris": p.get("heure_paris"), "competition": p.get("competition"),
                                  "match": p.get("match"), "marche": p.get("marche"), "joueur": p.get("joueur"),
                                  "selection": p.get("selection"), "ligne": p.get("ligne"), "pari": p.get("pari")},
@@ -150,14 +152,13 @@ def ask_referee(items) -> dict:
         raise RuntimeError(f"claude -p : {str(d.get('result') or d.get('subtype'))[:300]}")
     txt = d.get("result") or ""
     dec = json.JSONDecoder()
-    ids = {pid for pid, _r, _p in items}
     for m in re.finditer(r"\{", txt):
         try:
             obj, _ = dec.raw_decode(txt[m.start():])
         except ValueError:
             continue
-        if isinstance(obj, dict) and ids & set(obj):
-            return obj
+        if isinstance(obj, dict) and set(alias) & set(obj):
+            return {alias[a]: v for a, v in obj.items() if a in alias}
     raise RuntimeError("verdict de l'arbitre illisible : " + txt[:300])
 
 
