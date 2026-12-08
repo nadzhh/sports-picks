@@ -165,19 +165,44 @@ def discover_chat_id():
 # TELEGRAM_CHAT_ID_BANKROLL = « Bankroll IA » (mes paris, reglements, alertes). Sans le second : repli sur le premier.
 TELEGRAM_CHAT_ID_BANKROLL = os.environ.get("TELEGRAM_CHAT_ID_BANKROLL") or TELEGRAM_CHAT_ID
 
+# 08/12/2026 (Wilson : « un seul canal avec plusieurs onglets ») : groupe « Pronos IA » a sujets, decrit dans
+# telegram_topics.json. Onglets : picks (message quotidien, picks par match, value bets), bankroll (paris des
+# bankrolls), duel (Duel des IA), alertes (tout le reste : live, sentinelle, pannes, bot d'amelioration...).
+# Sans ce fichier : les 2 anciens canaux, comme avant.
+TOPICS_FILE = Path(__file__).resolve().parent / "telegram_topics.json"
 
-def tg_send(text, parse_mode="HTML", chat_id=None):
-    """Envoie un message au canal chat_id (par defaut TELEGRAM_CHAT_ID, le canal « Picks »)."""
-    chat_id = chat_id or TELEGRAM_CHAT_ID
+
+def tg_target(chat_id=None, topic=None):
+    """(chat_id, message_thread_id ou None) ou envoyer. Sans onglet precise : « bankroll » pour l'ancien canal
+    Bankroll IA, sinon « alertes » (les picks passent topic="picks" explicitement)."""
+    try:
+        g = json.loads(TOPICS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        g = None
+    if not g or not g.get("group_id"):
+        return chat_id or TELEGRAM_CHAT_ID, None
+    if not topic:
+        topic = "bankroll" if (chat_id and chat_id == TELEGRAM_CHAT_ID_BANKROLL
+                               and TELEGRAM_CHAT_ID_BANKROLL != TELEGRAM_CHAT_ID) else "alertes"
+    return g["group_id"], (g.get("topics") or {}).get(topic)
+
+
+def tg_send(text, parse_mode="HTML", chat_id=None, topic=None):
+    """Envoie un message : onglet `topic` du groupe « Pronos IA » (tg_target), sinon le canal chat_id
+    (par defaut TELEGRAM_CHAT_ID, le canal « Picks »)."""
+    chat_id, thread = tg_target(chat_id, topic)
     if not chat_id:
         print("[X] TELEGRAM_CHAT_ID vide - lance d'abord : python notify.py setup")
         return False
-    res = _tg("sendMessage", {
+    params = {
         "chat_id": chat_id,
         "text": text,
         "parse_mode": parse_mode,
         "disable_web_page_preview": "true",
-    }, post=True)
+    }
+    if thread:
+        params["message_thread_id"] = thread
+    res = _tg("sendMessage", params, post=True)
     return bool(res and res.get("ok"))
 
 
@@ -908,7 +933,7 @@ def send_high_value_alerts():
                 if pid in sent_ids: continue
                 if not _is_high_value_nba(pk): continue
                 text = _format_hv_nba(pk, game)
-                if tg_send(text):
+                if tg_send(text, topic="picks"):
                     sent_ids.add(pid)
                     new_count += 1
                     print(f"  [HV-NBA] {pk.get('label','?')[:60]} (conf {pk.get('confidence')}%, edge {pk.get('edge')}%)")
@@ -1002,7 +1027,7 @@ def send_high_value_alerts():
             # ── Construit 1 SEUL message regroupé pour ce match ──────────────
             text = _format_hv_match(m, hours_to_ko, ln_state, elig_team, elig_player, elig_fun)
             if not text: continue
-            if tg_send(text):
+            if tg_send(text, topic="picks"):
                 sent_ids.add(match_hv_id)
                 new_count += 1
                 print(f"  [HV-FOOT-MATCH] {m.get('home')} vs {m.get('away')} : "
@@ -1184,7 +1209,7 @@ def run_notifications():
             # Compo pas encore officielle OU rien d'envoyable - on attend la prochaine notif
             # On NE marque PAS comme notified pour retenter au prochain cron
             continue
-        ok = tg_send(text)
+        ok = tg_send(text, topic="picks")
         if ok:
             notified[key] = datetime.now(timezone.utc).isoformat()
             n_sent += 1
@@ -1203,7 +1228,7 @@ def run_notifications():
         if text is None:
             print(f"  [skip {game.get('away')} @ {game.get('home')}] aucun pick a notifier")
             continue
-        ok = tg_send(text)
+        ok = tg_send(text, topic="picks")
         if ok:
             notified[key] = datetime.now(timezone.utc).isoformat()
             n_sent += 1

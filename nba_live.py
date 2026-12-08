@@ -244,7 +244,7 @@ class Live:
                                      else "resultats et liste des matchs" if changed else "bankroll") + bank)
         return games
 
-    def telegram(self, *msgs, bank=False):
+    def telegram(self, *msgs, bank=False, topic=None):
         """Envoi Telegram : uniquement depuis GitHub Actions avec publication (jamais d'un poste local,
         dont le .env contient aussi le jeton du bot)."""
         if not (self.push and os.environ.get("GITHUB_ACTIONS")): return
@@ -259,7 +259,8 @@ class Live:
                 parts.append(cur)
                 import notify
                 chat = notify.TELEGRAM_CHAT_ID_BANKROLL if bank else None   # canal « Bankroll IA » / « Picks »
-                for part in parts: print("  [telegram] " + ("envoye" if tg_send(part, chat_id=chat) else "ECHEC"))
+                topic = topic or ("bankroll" if bank else None)            # onglet du groupe « Pronos IA » (08/12)
+                for part in parts: print("  [telegram] " + ("envoye" if tg_send(part, chat_id=chat, topic=topic) else "ECHEC"))
         except Exception as e:
             print(f"  [!] telegram : {type(e).__name__}: {e}")
 
@@ -286,10 +287,14 @@ class Live:
         try:
             import requests
             import notify
-            chat = notify.TELEGRAM_CHAT_ID_BANKROLL if bank else notify.TELEGRAM_CHAT_ID
+            chat, thread = notify.tg_target(notify.TELEGRAM_CHAT_ID_BANKROLL if bank else notify.TELEGRAM_CHAT_ID,
+                                            "bankroll" if bank else "picks")
+            data = {"chat_id": chat, "caption": chart[1], "parse_mode": "HTML"}
+            if thread:
+                data["message_thread_id"] = thread
             with open(chart[0], "rb") as fh:
                 r = requests.post(f"https://api.telegram.org/bot{notify.TELEGRAM_BOT_TOKEN}/sendPhoto",
-                                  data={"chat_id": chat, "caption": chart[1], "parse_mode": "HTML"},
+                                  data=data,
                                   files={"photo": fh}, timeout=60)
             # jamais l'URL (elle contient le jeton)
             print("  [telegram] image " + ("envoyee" if r.ok and r.json().get("ok") else f"ECHEC {r.status_code}"))
@@ -314,7 +319,7 @@ class Live:
             if done == day: return ""
             import picks_du_jour as PJ   # 04/11/2026 : au plus 5 picks, esperance positive en probabilite recalee
             txt, picks = PJ.build(now)
-            self.telegram(txt)
+            self.telegram(txt, topic="picks")
             PJ.record(picks, now)
             try:   # Bankroll IA : ses 1-2 paris conviction du soir parmi ces picks (06/11/2026)
                 st = BK.load()
@@ -574,7 +579,7 @@ class Live:
             new = EV.scan()
             write_fragment(); FS.write_fragment()      # cartes « Value bets » et calculateur des vues Picks
             if new:
-                self.telegram(EV.telegram_msg(new))
+                self.telegram(EV.telegram_msg(new), topic="picks")
                 st = BK.load()                         # la Bankroll IA joue les value bets (avantage valide)
                 placed = BK.decide_value(st, new)
                 if placed:

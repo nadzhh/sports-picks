@@ -117,7 +117,7 @@ def _alert(ia, p, detail):
         txt = (f"🥊 <b>Duel des IA</b> · compo OK\n<b>{esc(S._name(ia))}</b> : {esc(p.get('pari'))}\n"
                f"{sport} {esc(p.get('match'))} · {esc(p.get('heure_paris'))}\n✅ {esc(detail)}"
                + (f"\n{' · '.join(bits)}" if bits else ""))
-        return notify.tg_send(txt)
+        return notify.tg_send(txt, topic="duel")
     except Exception as e:
         print(f"  [!] duel IA, alerte Telegram : {type(e).__name__}: {e}", flush=True)
         return False

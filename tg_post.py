@@ -15,11 +15,16 @@ import notify
 
 def send(path):
     post = json.load(open(path, encoding="utf-8"))
-    chat = notify.TELEGRAM_CHAT_ID_BANKROLL if post.get("canal") == "bankroll" else notify.TELEGRAM_CHAT_ID
+    bank = post.get("canal") == "bankroll"
+    chat, thread = notify.tg_target(notify.TELEGRAM_CHAT_ID_BANKROLL if bank else notify.TELEGRAM_CHAT_ID,
+                                    "bankroll" if bank else (post.get("onglet") or "picks"))
     if not (notify.TELEGRAM_BOT_TOKEN and chat): sys.exit("secrets Telegram absents")
+    data = {"chat_id": chat, "caption": post.get("legende", ""), "parse_mode": "HTML"}
+    if thread:
+        data["message_thread_id"] = thread      # onglet du groupe « Pronos IA » (08/12/2026)
     with open(post["photo"], "rb") as f:
         r = requests.post(f"https://api.telegram.org/bot{notify.TELEGRAM_BOT_TOKEN}/sendPhoto",
-                          data={"chat_id": chat, "caption": post.get("legende", ""), "parse_mode": "HTML"},
+                          data=data,
                           files={"photo": f}, timeout=60)
     ok = r.ok and r.json().get("ok")
     # jamais l'URL (elle contient le jeton) : seulement le statut et la description de l'erreur
