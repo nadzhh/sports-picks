@@ -212,7 +212,9 @@ def build_section(state=None, sp="foot", extra=""):
         f'{R["player_odds"][0]:.2f} à {R["player_odds"][1]:.2f}, même barème de confiance. DraftKings ne donne qu’une cote '
         '(pas le « non ») : je suppose 10 % de marge et ne garde que la moitié de l’écart entre mon modèle et le bookmaker. '
         'Buteur : ma simulation foot ; passeur : passes décisives par 90 min de la saison, minutes attendues et buts '
-        'attendus de son équipe (modèle pas encore vérifié). Pas de joueur décisif, de buteur à la mi-temps ni de pari en '
+        'attendus de son équipe (modèle pas encore vérifié). <b>Joueur décisif</b> (but ou passe, depuis le 08/12/2026) : '
+        'pas de cote publiée, elle est <b>calculée</b> à partir des cotes buteur et passeur (ce que DraftKings demanderait, '
+        'marge comprise) et affichée « estimée » ; même plafond de 5 %. Pas de buteur à la mi-temps ni de pari en '
         'direct : aucune cote fiable disponible.') if sp == "foot" else
         (f'<b>Props NBA</b> : les lignes DraftKings des joueurs, avec ma probabilité calée (simulation tirée vers le '
          f'bookmaker, stat par stat) ; au plus {R["per_day_player"]} par nuit et 1 par match, cote {R["player_odds"][0]:.2f} '

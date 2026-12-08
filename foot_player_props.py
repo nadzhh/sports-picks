@@ -5,7 +5,13 @@ passes décisives », mises normales du défi).
 Source des cotes : DraftKings publiées gratuitement par ESPN (core API, propBets du fournisseur 100). Vérifié le
 26/11/2026 : « Anytime Goalscorer » et « Assists Milestones » sont mis à jour quelques jours avant le match (fiables) ;
 les marchés mi-temps / les deux équipes marquent / buts par équipe y ont des cotes vieilles de 2-3 semaines et sans
-oui/non : écartés. Pas de « joueur décisif », pas de buteur à la mi-temps, pas de cote en direct.
+oui/non : écartés. Pas de buteur à la mi-temps, pas de cote en direct.
+
+Joueur décisif (marque OU fait une passe décisive ; Wilson, 08/12/2026, choix « bankroll, cote calculée ») : DraftKings /
+ESPN ne publient pas ce marché (vérifié le 08/12 sur 6 matchs, 60 types de paris). Cote CALCULÉE, affichée « estimée » :
+1 / (1 - (1 - 1/cote buteur) x (1 - 1/cote passeur)), c'est-à-dire le prix que DraftKings ferait avec ses propres
+cotes (marge comprise). Hypothèse d'indépendance vérifiée sur 875 titulaires suivis : 8 joueurs buteur ET passeur pour
+8,1 attendus. Probabilité : même formule avec les probabilités buteur / passeur (marché sans marge, puis modèle).
 
 Seulement les TITULAIRES, une fois les compositions officielles publiées par ESPN (~1 h avant le match).
 Probabilités :
@@ -229,6 +235,21 @@ def scan(now=None):
                               "fair_src": "DraftKings (une seule cote, marge supposée 10 %)", "market": mk,
                               "res": {"espn": f"soccer/{slug}", "espn_id": eid, "player": pl["name"], "aid": aid,
                                       "team": teams.get(pl["side"]), "market": mk}})
+            if "goal" in odds and "ast" in odds and row.get("p_goal") is not None and row.get("p_ast") is not None:
+                # joueur decisif (08/12/2026) : cote calculee depuis buteur + passeur (voir l'en-tete)
+                price = round(1 / (1 - (1 - 1 / odds["goal"]) * (1 - 1 / odds["ast"])), 2)
+                pg_m, pa_m = (min((1 / odds[k]) * (1 - MARGIN), 0.95) for k in ("goal", "ast"))
+                p_mkt = 1 - (1 - pg_m) * (1 - pa_m)
+                pm = 1 - (1 - row["p_goal"]) * (1 - row["p_ast"])
+                p = p_mkt + LAMBDA * (pm - p_mkt)
+                row["dec"] = price
+                cands.append({"kind": "player", "sport": "foot", "match_id": f"espn|{eid}", "match": match,
+                              "league": SLUGS[slug], "ko": e["date"], "label": f'{pl["name"]} joueur décisif', "price": price,
+                              "book": "estimée", "p": round(p, 4), "p_fair": round(p_mkt, 4), "p_sim": round(pm, 4),
+                              "ev": round(p * price - 1, 4), "market": "dec",
+                              "fair_src": "cote calculée (buteur x passeur DraftKings), pas de cote publiée",
+                              "res": {"espn": f"soccer/{slug}", "espn_id": eid, "player": pl["name"], "aid": aid,
+                                      "team": teams.get(pl["side"]), "market": "dec"}})
         store["events"][eid] = {"at": now.isoformat(timespec="minutes"), "slug": slug, "match": match, "ko": e["date"],
                                 "players": rows}
     store["events"] = {k: v for k, v in store["events"].items() if now - _t(v["ko"]) < timedelta(days=3)}
@@ -293,9 +314,11 @@ def settle(res):
             if str(a.get("id")) == str(res.get("aid")) or same(a.get("displayName"), res["player"]):
                 me = p
     if not me or not (me.get("starter") or me.get("subbedIn")): return "push"
+    st = {s.get("name"): s.get("value") for s in me.get("stats") or []}
     if res.get("market") == "ast":
-        st = {s.get("name"): s.get("value") for s in me.get("stats") or []}
         return "win" if (st.get("goalAssists") or 0) >= 1 else "loss"
+    if res.get("market") == "dec" and (st.get("goalAssists") or 0) >= 1:   # joueur decisif : la passe suffit
+        return "win"
     for k in d.get("keyEvents") or []:
         typ = str(((k.get("type") or {}).get("text")) or "")
         if not k.get("scoringPlay") or "own" in typ.lower(): continue

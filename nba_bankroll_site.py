@@ -52,7 +52,10 @@ def _leg(l):
             real = f' <span class="eb-dim">→ réalisé : <b>{l["actual"]:g}</b>{(" " + _e(u)) if u else ""}</span>'
         elif l.get("tag") == "buteur" and res in ("win", "loss"):
             real = f' <span class="eb-dim">→ {"a marqué" if res == "win" else "n’a pas marqué"}</span>'
-        return (f'{ico}<b>{_e(l["name"])}</b> <span class="eb-dim">{_e(l["team"])}</span> · {_e(l["stat"])} chez {_e(l["opp"])} '
+        elif l.get("tag") == "décisif" and res in ("win", "loss"):
+            real = f' <span class="eb-dim">→ {"décisif" if res == "win" else "ni but ni passe"}</span>'
+        where = "cote estimée" if l.get("opp") == "estimée" else "chez " + _e(l["opp"])
+        return (f'{ico}<b>{_e(l["name"])}</b> <span class="eb-dim">{_e(l["team"])}</span> · {_e(l["stat"])} {where} '
                 f'@ {l["dec"]:.2f}{mark}{real} <span class="eb-tag acc">{_e(l.get("tag", "value"))}</span>')
     act = f' <span class="eb-dim">réel {l["actual"]:g}</span>' if l.get("actual") is not None else ""
     return (f'<b>{_e(l["name"])}</b> <span class="eb-dim">{_e(l["team"])} vs {_e(l["opp"])}</span> · '

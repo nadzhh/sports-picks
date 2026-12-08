@@ -25,7 +25,8 @@ def _type(b):
     t = (b["legs"][0].get("tag") or "") if b.get("legs") else ""
     if b["kind"] == "combine":
         return "Gros combiné" if b.get("conf") == "gros" else "Combiné"
-    return {"buteur": "Buteur", "passeur": "Passeur", "prop": "Props joueurs", "simple": "Simple"}.get(t, "Simple")
+    return {"buteur": "Buteur", "passeur": "Passeur", "décisif": "Joueur décisif", "prop": "Props joueurs",
+            "simple": "Simple"}.get(t, "Simple")
 
 
 def _odds_band(o):

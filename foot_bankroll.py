@@ -244,11 +244,14 @@ COMBO_STAKES = (0.10, 0.05)                # mise de chacun (part du capital)
 SCORER_TIER = (("forte", 0.40, 0.05), ("moyenne", 0.30, 0.035), ("correcte", 0.18, 0.02))
 
 
+PTAG = {"goal": "buteur", "ast": "passeur", "dec": "décisif"}   # marche joueur -> etiquette du pari
+
+
 def _conf(x):
     """(niveau, part du capital) ou None : accord simulation / marche, puis probabilite du marche."""
     ps, pm = x.get("p_sim"), x.get("p_fair") or x["p"]
     if ps is not None and not ACCORD[0] <= ps - pm <= ACCORD[1]: return None
-    if x.get("market") in ("goal", "ast"):
+    if x.get("market") in ("goal", "ast", "dec"):   # dec : joueur decisif (08/12/2026), meme plafond de 5 %
         # buteur / passeur : jamais ecartes, mise adaptee (Wilson 07/12 : « je ne veux pas que tu ecartes les buteurs /
         # passeurs, il faut juste adapter la mise, max 5 % ») ; les plus probables d'abord (rows trie par p_fair)
         for lvl, pmin, frac in SCORER_TIER:
@@ -378,7 +381,7 @@ def decide(state, now=None, sp="foot"):
         for _, _, x, (conf, frac) in sorted(rows, key=lambda r: (r[0], r[1])):
             if n_player >= RULES["per_day_player"]: break
             if x["match_id"] in used_pl: continue
-            tag = {"goal": "buteur", "ast": "passeur"}.get(x.get("market"), "prop")
+            tag = PTAG.get(x.get("market"), "prop")
             if tag != "prop":
                 stake = _round(room(min(frac, RULES["player_max"]) * brake * base, x["price"], rank[conf]))
             else:
@@ -387,7 +390,7 @@ def decide(state, now=None, sp="foot"):
             placed.append(_bet(state, placed, [_leg(x, tag, sp)], stake, x["price"], x["p"], x["ev"], "player", conf, day, now, sp))
             used_pl.add(x["match_id"]); n_player += 1; engaged += stake
         for _, _, x, (conf, _f) in rows:
-            _shadow(state, placed, x, {"goal": "buteur", "ast": "passeur"}.get(x.get("market"), "prop"), "player", conf, day, now, sp)
+            _shadow(state, placed, x, PTAG.get(x.get("market"), "prop"), "player", conf, day, now, sp)
         # 3. combines (07/12/2026, Wilson : « des combines a 2/3/4 et ca gagne ») : jusqu'a 2 par jour, un a cote 2-3 et un
         # a cote 3-4, faits des jambes les plus probables ou simulation et marche sont d'accord (ACCORD), un match par jambe
         lo, hi = RULES["leg_odds"]
@@ -537,8 +540,10 @@ def telegram_placed(placed, state, sp="foot"):
         when = _t(b["legs"][0]["date"]).astimezone(TZ).strftime("%d/%m %H:%M")
         if b["kind"] == "player":
             l = b["legs"][0]
-            out.append(f'\n{ {"buteur": "⚽", "passeur": "🅰️"}.get(l["tag"], "🏀") } <b>{l["stat"]}</b> · {l["name"]} ({when})'
-                       + (", titulaire" if l["tag"] in ("buteur", "passeur") else ""))
+            out.append(f'\n{ {"buteur": "⚽", "passeur": "🅰️", "décisif": "⭐"}.get(l["tag"], "🏀") } <b>{l["stat"]}</b> · {l["name"]} ({when})'
+                       + (", titulaire" if l["tag"] in ("buteur", "passeur", "décisif") else ""))
+            if l["tag"] == "décisif":   # pas de cote publiee (08/12/2026) : le dire, pour Winamax
+                out.append("But ou passe décisive · cote non publiée, calculée depuis les cotes buteur et passeur DraftKings")
             out.append(f'Cote {l["opp"]} <b>{_fr(b["odds"])}</b> (FR estimée {_fr(l["price_fr"])}) · ma estimation {round(100 * b["p"])} % '
                        f'(modèle {round(100 * l["p_sim"])} %) · confiance {b["conf"]} · '
                        + (f'espérance +{round(100 * b["ev"])} %' if b["ev"] >= 0 else f'coût ≈ {round(-100 * b["ev"])} %')
