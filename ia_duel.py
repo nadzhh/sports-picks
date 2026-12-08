@@ -44,9 +44,9 @@ SITES = {
     "chatgpt": "https://chatgpt.com/",
     "grok": "https://grok.com/",
     "gemini": "https://gemini.google.com/app",
-    "copilot": "https://copilot.microsoft.com/",   # modeles GPT d'OpenAI + Bing (ChatGPT bloque par Cloudflare)
+    "copilot": "https://copilot.cloud.microsoft/chat",   # 08/12 : compte Microsoft PERSONNEL de Wilson (jamais le pro)
 }
-PAUSED = {"copilot"}       # 07/12 : Copilot renvoie vers Microsoft 365 (compte a eclaircir avec Wilson) -> repris plus tard
+PAUSED = set()             # 08/12 : Copilot repris avec le compte Microsoft PERSONNEL (ms_personal_login)
 MANUAL = {"chatgpt"}       # Cloudflare refuse le Chrome pilote : Wilson colle la demande et importe la reponse (import)
 # IA interrogees par leur outil officiel en ligne de commande (08/12/2026), sans navigateur ni contournement :
 # - claude  : Claude Code (`claude -p`, abonnement de Wilson), dossier vide, recherche web seulement, consigne systeme
@@ -184,7 +184,11 @@ def wait_human_check(page, max_s: int = 300) -> bool:
         try:
             if page.locator("iframe[src*='challenges.cloudflare.com'], iframe[title*='Cloudflare']").count():
                 return True
-            return bool(CHALLENGE.search(page.inner_text("body", timeout=3000)[:2000]))
+            if CHALLENGE.search(page.inner_text("body", timeout=3000)[:2000]):
+                return True
+            # Copilot (08/12) : la verification s'affiche dans une fenetre par-dessus la conversation, en fin de page
+            dlg = page.locator("[role=dialog]:visible, [role=alertdialog]:visible")
+            return any(CHALLENGE.search(dlg.nth(i).inner_text(timeout=1000) or "") for i in range(min(dlg.count(), 5)))
         except Exception:
             return False
     if not blocked():
@@ -242,7 +246,46 @@ PRIVATE = {
     "perplexity": (r"navigation privée|incognito", r"quitter le mode navigation privée|exit incognito"),
     "grok": (r"basculer vers le chat privé|switch to private", r"chat privé activé|quitter le chat privé|basculer vers le chat normal|private chat on|exit private"),
     "gemini": (r"activer les discussions temporaires|temporary chat", r"désactiver la discussion temporaire|turn off temporary"),
+    # Copilot : le bouton ne change pas de nom ; actif = aria-pressed="true" et saisie « message temporaire » (_active)
+    "copilot": (r"^\s*conversation temporaire|^\s*temporary chat", None),
 }
+
+# Copilot : le profil du duel connait le compte pro HLB Cofime ET le compte perso de Wilson. Les conversations du
+# compte pro sont conservees dans le tenant (consultables par les administrateurs) : on ne clique JAMAIS dessus.
+MS_PERSO = re.compile(r"compte personnel|personal (microsoft )?account", re.I)
+MS_PRO = re.compile(r"professionnel|scolaire|work or school|hlb-cofime", re.I)
+
+
+def ms_personal_login(page, max_s: int = 90) -> bool:
+    """Selecteur de compte Microsoft : clic sur la tuile du compte PERSONNEL. Faux si elle n'apparait pas
+    (session perso expiree : Wilson doit se reconnecter avec `ia_duel.py login`)."""
+    t0 = time.time()
+    while time.time() - t0 < max_s:
+        if "login." not in page.url:
+            return True
+        for t in page.locator("[role=button],button,[role=link],div[data-test-id]").all():
+            try:
+                lab = (t.get_attribute("aria-label") or "") + " " + (t.inner_text(timeout=300) or "")
+                if MS_PERSO.search(lab) and not MS_PRO.search(lab) and t.is_visible():
+                    t.click(timeout=5000)
+                    page.wait_for_timeout(3000)
+                    break
+            except Exception:
+                continue
+        page.wait_for_timeout(2000)
+    return "login." not in page.url
+
+
+def copilot_ads(page):
+    """Fenetre « Personnalisez votre experience publicitaire » (Copilot gratuit) : publicites GENERIQUES,
+    l'option qui n'utilise pas les donnees personnelles."""
+    try:
+        b = page.get_by_role("button", name=re.compile(r"publicités génériques|generic ads", re.I))
+        if b.count() and b.first.is_visible():
+            b.first.click(timeout=5000)
+            page.wait_for_timeout(1500)
+    except Exception:
+        pass
 
 
 def _find_control(page, pattern: str):
@@ -259,18 +302,25 @@ def _find_control(page, pattern: str):
     return None
 
 
+def _active(page, ia: str) -> bool:
+    if ia == "copilot":                 # releve le 08/12 : bouton enfonce + zone de saisie « message temporaire »
+        return bool(page.locator("[aria-label='Conversation temporaire'][aria-pressed='true']").count()
+                    and page.locator("[placeholder*='temporaire' i],[aria-label*='message temporaire' i]").count())
+    return bool(_find_control(page, PRIVATE[ia][1]))
+
+
 def ensure_private(page, ia: str) -> bool:
     if ia not in PRIVATE:
         return True                     # pas de mode prive connu pour ce site (ChatGPT : URL temporaire, a la main)
-    on, active = PRIVATE[ia]
+    on = PRIVATE[ia][0]
     for _ in range(10):                 # la page peut mettre quelques secondes a afficher le bouton
-        if _find_control(page, active):
+        if _active(page, ia):
             return True                 # deja actif (Perplexity le garde d'une session a l'autre)
         b = _find_control(page, on)
         if b:
             b.click(timeout=5000)
             page.wait_for_timeout(2500)
-            ok = bool(_find_control(page, active)) or (ia == "grok" and not _find_control(page, on))
+            ok = _active(page, ia) or (ia == "grok" and not _find_control(page, on))
             print(f"  [{ia}] mode prive {'active' if ok else 'NON confirme'}", flush=True)
             return ok
         page.wait_for_timeout(1500)
@@ -282,28 +332,53 @@ def run_one(ctx, ia: str, prompt: str) -> dict:
     try:
         page.goto(SITES[ia], wait_until="domcontentloaded", timeout=60_000)
         page.wait_for_timeout(4000)
+        if ia == "copilot":
+            if not ms_personal_login(page):
+                raise RuntimeError("compte Microsoft personnel introuvable (reconnexion : ia_duel.py login) : demande NON envoyee")
+            page.wait_for_timeout(6000)
+            copilot_ads(page)
         if not wait_human_check(page):
             raise RuntimeError("verification anti-robot non validee (personne n'a coche la case)")
         dismiss_popups(page)
-        if not ensure_private(page, ia):
-            raise RuntimeError("mode prive / temporaire introuvable : demande NON envoyee (historique de Wilson protege)")
-        for essai in range(3):
-            box = find_input(page)
-            try:
-                box.click(timeout=5000)
-                box.fill(prompt)
-            except Exception:
+
+        def send():
+            if not ensure_private(page, ia):
+                raise RuntimeError("mode prive / temporaire introuvable : demande NON envoyee (historique de Wilson protege)")
+            for essai in range(3):
+                box = find_input(page)
+                try:
+                    box.click(timeout=5000)
+                    box.fill(prompt)
+                except Exception:
+                    dismiss_popups(page)
+                    continue
+                page.wait_for_timeout(800)
+                got = box.input_value() if box.evaluate("e => e.tagName") == "TEXTAREA" else box.inner_text()
+                if len(got.strip()) >= len(prompt) * 0.8:     # la demande est bien dans la zone de saisie
+                    break
                 dismiss_popups(page)
-                continue
-            page.wait_for_timeout(800)
-            got = box.input_value() if box.evaluate("e => e.tagName") == "TEXTAREA" else box.inner_text()
-            if len(got.strip()) >= len(prompt) * 0.8:     # la demande est bien dans la zone de saisie
-                break
-            dismiss_popups(page)
-        else:
-            raise RuntimeError("impossible d'ecrire la demande (fenetre genante ou page changee)")
-        page.keyboard.press("Enter")
-        page.wait_for_timeout(5000)
+            else:
+                raise RuntimeError("impossible d'ecrire la demande (fenetre genante ou page changee)")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(5000)
+
+        send()
+        # verification « humain » a l'envoi (Copilot, 08/12) : on ne la coche JAMAIS a la place de Wilson ;
+        # fenetre au premier plan, 5 min pour cocher, sinon l'IA est absente ce jour-la (les autres sont deja faites)
+        if not wait_human_check(page):
+            raise RuntimeError("verification « humain » a l'envoi non validee (personne n'a coche) : pas de reponse")
+        # Copilot (08/12) : apres la verification, la page repart a zero (conversation temporaire perdue, mode normal) :
+        # si la demande n'apparait plus nulle part, on remet le mode temporaire et on la renvoie une fois
+        page.wait_for_timeout(4000)
+        try:
+            body = page.inner_text("body", timeout=5000)
+        except Exception:
+            body = ""
+        if prompt[:60] not in body:
+            print(f"  [{ia}] demande perdue apres la verification : nouvel envoi", flush=True)
+            send()
+            if not wait_human_check(page):
+                raise RuntimeError("verification « humain » redemandee et non validee : pas de reponse")
         dismiss_popups(page, rounds=1, escape=False)      # fenetre apparue a l'envoi (pas d'Echap : ca peut couper la reponse)
         txt = wait_answer(page, prompt)
         payload = extract_payload(txt)

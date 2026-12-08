@@ -151,6 +151,9 @@ def stats(runs):
             "brier": sum(((p.get("p") or .5) - (p["resultat"] == "gagne")) ** 2 for p in wl) / len(wl) if wl else None,
             "gain": g, "mise": st, "roi": g / st if st else None, "capital": START + g,
             "est": sum(odds_used(p)[1] for p in wl),
+            # cote moyenne de TOUS ses pronostics (en attente compris) : cote du marche annoncee, sinon cote juste 1/p
+            "cote": sum(odds_used(p)[0] for p in picks) / len(picks) if picks else None,
+            "cote_g": sum(odds_used(p)[0] for p in wl if p["resultat"] == "gagne") / w if w else None,
         }
     return by
 
@@ -168,6 +171,8 @@ def _ranking(runs):
         rows += (f'<tr><td class="n">{rank}</td><td>{_dot(ia)}<b>{_e(_name(ia))}</b></td>'
                  f'<td class="n"><b class="{"eb-acc" if s["gain"] >= 0 else "eb-neg"}">{_fr(s["capital"])} €</b></td>'
                  f'<td class="n">{_eur(s["gain"])}</td><td class="n">{_roi(s["roi"])}</td>'
+                 f'<td class="n">{_fr(s["cote"]) if s["cote"] else "–"}'
+                 + (f' <span class="du-tag">gagnés {_fr(s["cote_g"])}</span>' if s["cote_g"] else "") + '</td>'
                  f'<td class="n">{s["w"]}-{s["l"]}' + (f' <span class="du-tag">+{s["pend"]} en attente</span>' if s["pend"] else "")
                  + f'</td><td class="n">{pc(s["hit"])} <span class="du-tag">/ {pc(s["exp"])}</span></td>'
                  f'<td class="n">{_fr(s["brier"], 3) if s["brier"] is not None else "–"}</td>'
@@ -179,12 +184,13 @@ def _ranking(runs):
             'hasard. Il faut environ 100 pronostics réglés par IA (3 à 6 semaines à 5 par jour) avant de conclure.</p>')
     return ('<div class="eb-card"><h3 class="eb-h">🥊 Duel des IA <small>même demande chaque jour à 16:00 · '
             f'{START:.0f} € de départ chacune · 1 u = 1 €</small></h3><div class="eb-scroll"><table class="eb-tbl eb-cards">'
-            '<tr><th>#</th><th>IA</th><th>Capital</th><th>Gains</th><th>ROI</th><th>Bilan</th><th>Réussite / annoncée</th>'
+            '<tr><th>#</th><th>IA</th><th>Capital</th><th>Gains</th><th>ROI</th><th>Cote moy.</th><th>Bilan</th><th>Réussite / annoncée</th>'
             f'<th>Brier</th><th>Jours</th></tr>{rows}</table></div>{warn}'
             '<p class="eb-note">Chaque IA engage 0,5, 1 ou 2 unités par pronostic selon sa confiance (1 u = 1 €). Gain à la '
             '<b>cote du marché annoncée par l’IA</b> (non vérifiée)' + (f' ; {est} pronostic(s) sans cote annoncée, comptés à '
                                                                        'la cote juste (gain nul en moyenne)' if est else '')
-            + '. <b>Réussite / annoncée</b> : taux de réussite réel contre la probabilité moyenne que l’IA annonçait — une IA '
+            + '. <b>Cote moy.</b> : cote moyenne de tous ses pronostics, et celle de ses pronostics gagnés. '
+            '<b>Réussite / annoncée</b> : taux de réussite réel contre la probabilité moyenne que l’IA annonçait — une IA '
             'trop sûre d’elle annonce bien plus qu’elle ne gagne. <b>Brier</b> : qualité des probabilités (0 = parfait, '
             '0,25 = pile ou face). Paris réglés par un arbitre hors concours (Claude, recherche web), preuve et source à '
             'l’appui.</p></div>')
@@ -276,7 +282,9 @@ def _breakdown(runs):
                 any_ = True
                 w = sum(p["resultat"] == "gagne" for p in L)
                 g = sum(pnl(p) for p in L)
-                cells += (f'<td class="n">{w}-{len(L) - w} · <b class="{"eb-acc" if g >= 0 else "eb-neg"}">{_eur(g)}</b></td>')
+                co = sum(odds_used(p)[0] for p in L) / len(L)
+                cells += (f'<td class="n">{w}-{len(L) - w} · <b class="{"eb-acc" if g >= 0 else "eb-neg"}">{_eur(g)}</b>'
+                          f' <span class="du-tag">@ {_fr(co)}</span></td>')
             if any_:
                 rows += f"<tr><td><b>{_e(k)}</b></td>{cells}</tr>"
         return (f'<h4 class="eb-h">{title}</h4><div class="eb-scroll"><table class="eb-tbl eb-cards"><tr><th></th>{head}</tr>'
@@ -286,12 +294,17 @@ def _breakdown(runs):
     conf = lambda p: CONF.get((p.get("confiance") or "").lower(), "?")
     units = lambda p: f"{_fr(stake(p), 1)} €".replace(",0 €", " €")
     joueur = lambda p: "Pari joueur" if p.get("joueur") else "Pari équipe / match"
+
+    def tranche(p):
+        o = odds_used(p)[0]
+        return "≤ 1,60" if o <= 1.6 else "1,61 – 2,00" if o <= 2.0 else "2,01 – 3,00" if o <= 3.0 else "> 3,00"
     return ('<div class="eb-card"><h3 class="eb-h">🔎 Où chaque IA gagne et perd <small>pronostics réglés · bilan · '
-            'gains en €</small></h3>'
+            'gains en € · @ cote moyenne</small></h3>'
             + table("Par sport", sport, list(SPORT.values()) + ["Autre"])
             + table("Par type de pari", joueur, ["Pari équipe / match", "Pari joueur"])
             + table("Par confiance annoncée", conf, ["élevée", "moyenne", "faible", "?"])
             + table("Par mise", units, ["0,5 €", "1 €", "1,5 €", "2 €"])
+            + table("Par tranche de cote", tranche, ["≤ 1,60", "1,61 – 2,00", "2,01 – 3,00", "> 3,00"])
             + '</div>')
 
 
