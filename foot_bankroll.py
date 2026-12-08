@@ -68,6 +68,13 @@ CFG = {
     "nba": {"path": Path("data/nba_bankroll.json"), "sport": "nba", "label": "NBA", "ico": "🏀", "first_hour": 0,
             "horizon_h": 2.5, "lead_min": 15, "night": True, "prefix": "n", "key": "nb", "combo_players": True,
             "sports": ("nba",)},   # NHL : ajoutee puis retiree le 07/12/2026 (Wilson : « pas dans les bankroll pour l'instant »)
+    # 🏒 Bankroll IA hockey (Wilson, 08/12/2026 : « rajoute une bankroll Hockey, comme ca plus de quiproquo ») : meme
+    # moteur et memes regles de defi, 100 EUR de depart ; matchs NHL seulement (vainqueur prolongation et tirs au but
+    # compris, total de buts ; DraftKings via ESPN, marge retiree, pas de simulation hockey), nuit US, decision dans
+    # les 6 h avant le match.
+    "nhl": {"path": Path("data/nhl_bankroll.json"), "sport": "nhl", "label": "hockey", "ico": "🏒", "first_hour": 0,
+            "horizon_h": 6, "lead_min": 15, "night": True, "prefix": "h", "key": "hb", "combo_players": False,
+            "sports": ("nhl",)},
 }
 
 try:
@@ -217,8 +224,8 @@ def _conf(x):
 
 
 def nhl_candidates(now, hours):
-    """Lignes NHL (DraftKings via ESPN, marge retiree) pour la Bankroll IA basket (Wilson 07/12/2026 : « ajoute le NHL
-    dans les paris, pas dans l'interface »). Pas de simulation NHL : probabilite du marche seule, comme les favoris.
+    """Lignes NHL (DraftKings via ESPN, marge retiree) pour la Bankroll IA hockey (CFG["nhl"], 08/12/2026 ; d'abord
+    dans la bankroll basket le 07/12, retiree le meme jour). Pas de simulation NHL : probabilite du marche seule, comme les favoris.
     Meme liste que le palier 🏒 Hockey des picks du jour (picks_du_jour.nhl_candidates)."""
     import picks_du_jour as PJ
     return PJ.nhl_candidates(now, hours)
@@ -227,7 +234,8 @@ def nhl_candidates(now, hours):
 def candidates(now, sp="foot"):
     import picks_du_jour as PJ
     c = CFG[sp]
-    pool = PJ.value_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15)
+    pool = (PJ.value_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15) if sp != "nhl"
+            else nhl_candidates(now, max(c["horizon_h"], 1)))
     if sp == "nba":   # props NBA = paris joueurs du defi
         pool += [dict(x, kind="player", market="prop") for x in PJ.prop_candidates(now, max(c["horizon_h"], 1), min_ev=-0.15)]
         # NHL retiree le 07/12/2026 (Wilson : picks Telegram + branche Hockey du site, « pas dans les bankroll pour

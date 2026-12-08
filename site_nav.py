@@ -68,14 +68,15 @@ HTML = r"""
       basket: [['nbasim', 'Simulation'], ['analyse', 'Analyse', [['analyse', 'Matchs réels'], ['nbasimana', 'Matchs simulés']]], ['nbapicks', 'Picks']],
       hockey: [['hockeypicks', 'Picks']]}},
     bank:   {ic: '💰', lb: 'Bankroll IA', items: {
-      foot: [['footbank', 'Bankroll foot']], basket: [['iabank', 'Bankroll basket']], both: [['bankboth', 'Les 2 bankrolls']]}},
+      foot: [['footbank', 'Bankroll foot']], basket: [['iabank', 'Bankroll basket']], hockey: [['hockeybank', 'Bankroll hockey']],
+      both: [['bankboth', 'Les 3 bankrolls']]}},
     bilan:  {ic: '📅', lb: 'Bilan', items: {
       foot:   [['foothist2', 'Historique'], ['bot', '🤖 Bot de nuit']],
       basket: [['nbahist2', 'Historique'], ['nbares', 'Résultats 24 h'], ['bot', '🤖 Bot de nuit']],
       hockey: [['hockeyhist', 'Historique']],
       both:   [['histboth', 'Tous les picks'], ['iaduel', '🥊 Duel des IA'], ['bot', '🤖 Bot de nuit']]}}
   };
-  var SPORT_LB = {foot: '⚽ Foot', basket: '🏀 Basket', hockey: '🏒 Hockey', both: {bank: 'Σ Les 2', bilan: 'Σ Tous'}};
+  var SPORT_LB = {foot: '⚽ Foot', basket: '🏀 Basket', hockey: '🏒 Hockey', both: {bank: 'Σ Les 3', bilan: 'Σ Tous'}};
   // sous-onglet (ou variante) -> [menu, sport, sous-onglet parent]
   var MAP = {};
   Object.keys(NAV).forEach(function(m){ Object.keys(NAV[m].items).forEach(function(sp){
@@ -176,7 +177,18 @@ HTML = r"""
         renderJump(); })
       .catch(function(){ if(!el.innerHTML) el.innerHTML = '<div class="eb"><div class="eb-card eb-empty">Duel des IA en cours de publication : réessaie dans quelques minutes.</div></div>'; });
   }
-  function hkHide(){ ['hockey', 'iaduel'].forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; }); }
+  // 🏒 Bankroll IA hockey (08/12/2026, foot_bankroll sp="nhl") : nhl_bankroll.html publie par la veille, charge comme hockey.html
+  var hbAt = 0;
+  function hbLoad(cb){
+    var el = ensure('hockeybank'); hbAt = Date.now();
+    fetch('nhl_bankroll.html?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.text(); })
+      .then(function(h){ var m = /^<!--nhl-bank:([^>]*)-->/.exec(h);
+        if(m && m[1] !== el.getAttribute('data-v')){ el.innerHTML = h; el.setAttribute('data-v', m[1]);
+          el.querySelectorAll('script').forEach(function(s){ var n = document.createElement('script'); n.textContent = s.textContent; s.parentNode.replaceChild(n, s); }); }
+        renderJump(); if(cb) cb(); })
+      .catch(function(){ if(!el.innerHTML) el.innerHTML = '<div class="eb"><div class="eb-card eb-empty">Bankroll hockey en cours de publication : réessaie dans quelques minutes.</div></div>'; });
+  }
+  function hkHide(){ ['hockey', 'iaduel', 'hockeybank'].forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; }); }
   if(typeof window._hideAllSportSections === 'function' && !window._hideAllSportSections._hk){   // autres chemins (liens, recherche)
     var _h0 = window._hideAllSportSections;
     window._hideAllSportSections = function(){ hkHide(); return _h0.apply(this, arguments); };
@@ -190,12 +202,17 @@ HTML = r"""
     el.style.display = 'none'; return el;
   }
   function show(t){
-    EXTRA.concat(['hockey', 'iaduel']).forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; });
+    EXTRA.concat(['hockey', 'iaduel', 'hockeybank']).forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; });
     if(t === 'iaduel'){
       if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
       document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
       var du = ensure('iaduel'); du.style.display = 'block';
       if(!du.getAttribute('data-v') || Date.now() - duAt > 120000) duLoad();
+    } else if(t === 'hockeybank'){
+      if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
+      document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
+      var hb = ensure('hockeybank'); hb.style.display = 'block';
+      if(!hb.getAttribute('data-v') || Date.now() - hbAt > 120000) hbLoad();
     } else if(HK[t]){
       if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
       document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
@@ -301,10 +318,11 @@ HTML = r"""
   function renderBoth(t){
     var el = document.getElementById('sport-' + t); if(!el || el.style.display === 'none') return;
     if(t === 'bankboth'){
-      var f = cal('bank-foot'), b = cal('bank-nba');
-      setHTML(el, '<p class="spn-both-note">Les deux défis x2 additionnés, en euros : chaque jour = gain ou perte des paris réglés '
-        + '(foot + basket). Le détail est dans chaque bankroll.' + (f && b ? '' : ' <b>Une des deux bankrolls est encore en chargement.</b>') + '</p>'
-        + calCard(merge(f, b), '€', 'Les 2 bankrolls, jour par jour', 'Bankroll IA foot + Bankroll IA basket'));
+      var f = cal('bank-foot'), b = cal('bank-nba'), hb = cal('bank-nhl');
+      if(!document.getElementById('sport-hockeybank')) hbLoad(function(){ renderBoth(t); });
+      setHTML(el, '<p class="spn-both-note">Les trois défis x2 additionnés, en euros : chaque jour = gain ou perte des paris réglés '
+        + '(foot + basket + hockey). Le détail est dans chaque bankroll.' + (f && b && (hb || (document.getElementById('sport-hockeybank') || {getAttribute: function(){}}).getAttribute('data-v')) ? '' : ' <b>Une des bankrolls est encore en chargement.</b>') + '</p>'
+        + calCard(merge(merge(f, b), hb), '€', 'Les 3 bankrolls, jour par jour', 'Bankroll IA foot + basket + hockey'));
     } else {
       var pf = cal('picks-foot'), pn = cal('picks-nba'), ph = cal('picks-nhl');
       if(!document.getElementById('sport-hockey') && window.spHockeyLoad) spHockeyLoad(function(){ renderBoth(t); });

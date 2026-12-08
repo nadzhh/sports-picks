@@ -11,7 +11,7 @@ from pathlib import Path
 import bank_charts as BC
 
 BG, CARD, TX, MU, ACC, LOSS, GRID = "#0d1513", "#16201d", "#e5e7eb", "#94a3b8", "#95e04a", "#ef4444", "#2a3632"
-LABEL = {"foot": "Bankroll IA foot", "nba": "Bankroll IA basket"}
+LABEL = {"foot": "Bankroll IA foot", "nba": "Bankroll IA basket", "nhl": "Bankroll IA hockey"}
 
 
 def _eur(v, sign=True):

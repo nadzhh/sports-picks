@@ -132,7 +132,9 @@ def _live_card():
 
 
 TITLE = {"foot": ("⚽ Bankroll IA foot · gérée seule par Claude", "foot-bank", "fbank"),
-         "nba": ("🏀 Bankroll IA NBA · gérée seule par Claude", "nba-bank", "bank")}
+         "nba": ("🏀 Bankroll IA NBA · gérée seule par Claude", "nba-bank", "bank"),
+         "nhl": ("🏒 Bankroll IA hockey · gérée seule par Claude", "nhl-bank", "hbank")}
+HFRAGMENT = "nhl_bankroll.html"   # 🏒 Bankroll IA hockey (08/12/2026), chargee par site_nav a l'ouverture
 
 
 def build_section(state=None, sp="foot", extra=""):
@@ -168,7 +170,7 @@ def build_section(state=None, sp="foot", extra=""):
     head = '<tr><th>Placé</th><th>Pari</th><th>Cote</th><th>Mise</th>'
     curve_state = dict(state, start=ch["start_eq"], bets=[b for b in state["bets"] if b.get("challenge") == ch["n"]])
     rules = [
-        f'<b>Le défi</b> (demandé par Wilson le 26/11/2026 pour le foot, le 27/11 pour la NBA) : doubler la bankroll en '
+        f'<b>Le défi</b> (demandé par Wilson le 26/11/2026 pour le foot, le 27/11 pour la NBA, le 08/12 pour le hockey) : doubler la bankroll en '
         f'{F.DAYS} jours, en pariant ce que je veux, combien je veux. Quand un défi se termine, le suivant repart du solde, '
         'avec de nouveau l’objectif x2.',
         '<b>Paliers sécurisés</b> (Wilson, 27/11/2026 : « il fallait anticiper que si les 2 ne passaient pas, tu passais sous '
@@ -216,7 +218,12 @@ def build_section(state=None, sp="foot", extra=""):
          f'bookmaker, stat par stat) ; au plus {R["per_day_player"]} par nuit et 1 par match, cote {R["player_odds"][0]:.2f} '
          f'à {R["player_odds"][1]:.2f} ; décision dans les 2 h 30 avant le match (rapport officiel des blessures). '
          'Avant le 27/11, cette bankroll était gérée en mode prudent (100 → 110,85 € en 4 semaines) : ses anciens paris '
-         'ne sont plus listés dans l’historique.'),
+         'ne sont plus listés dans l’historique.') if sp == "nba" else
+        ('<b>Hockey</b> (Wilson, 08/12/2026 : « rajoute une bankroll hockey, comme ça plus de quiproquo ») : matchs NHL '
+         'seulement, vainqueur (prolongation et tirs au but compris) et total de buts, cotes DraftKings publiées par ESPN. '
+         'Pas de simulation hockey : la probabilité est celle de la cote sans la marge du bookmaker. Pas de paris joueurs. '
+         'Décision dans les 6 h avant chaque match. Les mêmes matchs sont dans les picks 🏒 Hockey (Telegram) : ici, c’est '
+         'ma bankroll, avec ses propres mises.'),
         f'<b>Freins</b> : sous la moitié du départ du défi, mises divisées par 2. Objectif atteint : je fige la bankroll '
         'jusqu’à la fin du défi. Bankroll à sec : recharge à 100 €, notée à part.',
         '<b>Honnêtement</b> : aucun avantage n’est démontré sur ces paris (simulation et marché font jeu égal). Calcul fait '
@@ -234,7 +241,8 @@ def build_section(state=None, sp="foot", extra=""):
             '<div class="eb-card"><h3 class="eb-h">Paris en cours</h3>'
             + (f'<div class="eb-scroll"><table class="eb-tbl eb-cards">{head}<th>Gain possible</th></tr>{o_rows}</table></div>' if o_rows
                else '<div class="eb-empty">Aucun pari en cours : ' + ("je choisis chaque jour de match à partir de 9 h."
-                                                                        if sp == "foot" else "je choisis dans les 2 h 30 avant chaque match.")
+                                                                        if sp == "foot" else "je choisis dans les 6 h avant chaque match."
+                                                                        if sp == "nhl" else "je choisis dans les 2 h 30 avant chaque match.")
                + '</div>') + '</div>'
             '<div class="eb-card"><h3 class="eb-h">Historique</h3>'
             + (f'<div class="eb-scroll"><table class="eb-tbl eb-cards">{head}<th>Résultat</th><th>Gain</th></tr>{d_rows}</table></div>' if d_rows
@@ -279,6 +287,16 @@ def write_fragment(sec=None):
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(sec)
     os.replace(tmp, FRAGMENT)
+
+
+def write_nhl_fragment(state=None):
+    """Page de la Bankroll IA hockey (nhl_bankroll.html), publiee par la veille ; pas de copie dans index.html."""
+    sec = build_section(state if state is not None else F.load(sp="nhl"), "nhl")
+    if not sec: raise ValueError("fragment hockey vide : page precedente conservee")
+    tmp = HFRAGMENT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(sec)
+    os.replace(tmp, HFRAGMENT)
 
 
 def build_page():

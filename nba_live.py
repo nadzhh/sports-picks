@@ -38,7 +38,7 @@ PUBLISHED = [FRAGMENT, R.OUT_PATH, str(R.PICKS_PATH), "data/nba_sim_history.json
              FS.FRAGMENT, str(FR.OUT_PATH), str(FB.HIST_PATH), str(EV.PATH), DIGEST_PATH, "data/telegram_picks.json",
              "data/foot_competitions.json", "data/strategy_lab.json", ST.FRAGMENT, "data/boosts.json", "data/props_edge.json", "data/sentinel.json",
              "data/espn_foot_odds.json", "data/espn_nhl_odds.json", "data/foot_scorer_odds.json", "data/props_edge_track.json", "data/nba_results.json",
-             "data/foot_bankroll.json", "foot_bankroll.html", "data/espn_foot_props.json", "data/foot_player_track.json", "data/foot_live_alerts.json",
+             "data/foot_bankroll.json", "foot_bankroll.html", "data/nhl_bankroll.json", "nhl_bankroll.html", "data/espn_foot_props.json", "data/foot_player_track.json", "data/foot_live_alerts.json",
              "data/nba_live_odds.json", "hockey.html"]
 LAZY_DIRS = ["data/replays", "lazy/simana"]   # dossiers publies en entier (lazy/simana : Basket > Analyse simu, 18/11/2026)
 # Foot (Top 5 + coupes d'Europe) : base mise a jour par tranches (premiere constitution en plusieurs
@@ -228,7 +228,8 @@ class Live:
         foot = self.foot()
         ev = self.ev()
         fbank = self.foot_bankroll()
-        ev = " ; ".join(x for x in (ev, fbank, self.boosts(), self.digest(), self.lab(), self.improve_kick(), self.sentinel()) if x)
+        hbank = self.hockey_bankroll()
+        ev = " ; ".join(x for x in (ev, fbank, hbank, self.boosts(), self.digest(), self.lab(), self.improve_kick(), self.sentinel()) if x)
         self.health()
         try:   # cotes live ESPN des matchs en cours, collectees pour mesure (nba_live_odds, 03/12/2026)
             import nba_live_odds
@@ -361,6 +362,32 @@ class Live:
             return " ; ".join([f"bankroll foot : {len(placed)} pari(s) place(s), {len(settled)} regle(s)"] + msg)
         except Exception as e:
             print(f"  [!] bankroll foot : {type(e).__name__}: {e}")
+            return ""
+
+    def hockey_bankroll(self):
+        """🏒 Bankroll IA hockey (Wilson, 08/12/2026 : « rajoute une bankroll hockey, comme ca plus de quiproquo ») : meme
+        moteur de defi (foot_bankroll, sp="nhl"), matchs NHL (cotes espn_nhl_odds, relevees par espn_foot), reglement au
+        score ESPN ; page nhl_bankroll.html ; canal Bankroll IA comme les deux autres."""
+        try:
+            import foot_bankroll as FBK
+            import foot_bankroll_site as FBS
+            path = FBK.CFG["nhl"]["path"]
+            fresh_state = not Path(str(path)).exists()
+            st = FBK.load(sp="nhl")
+            sig = [c.get("status") for c in st.get("challenges") or []]
+            settled = FBK.settle(st, sp="nhl")
+            placed = FBK.decide(st, sp="nhl")
+            new_ch = sig != [c.get("status") for c in st.get("challenges") or []]
+            if not (settled or placed or fresh_state or new_ch or not Path(FBS.HFRAGMENT).exists()): return ""
+            chart = self.bank_chart(st, "nhl", settled) if settled else None
+            FBK.save(st, sp="nhl"); FBS.write_nhl_fragment(st)
+            self.telegram(FBK.telegram_placed(placed, st, "nhl") if placed else None,
+                          FBK.telegram_settled(settled, st, "nhl") if settled else None, bank=True)
+            self.telegram_photo(chart)
+            print(f"  [bankroll hockey] capital {FBK.equity(st):.2f} EUR, {len(settled)} regle(s), {len(placed)} place(s)")
+            return f"bankroll hockey : {len(placed)} pari(s) place(s), {len(settled)} regle(s)"
+        except Exception as e:
+            print(f"  [!] bankroll hockey : {type(e).__name__}: {e}")
             return ""
 
     def bankroll(self, fresh):
