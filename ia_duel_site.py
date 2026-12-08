@@ -347,8 +347,16 @@ def _pick_rows(r):
         if p.get("resultat") in ("gagne", "perdu"):
             res += f' <b class="{"eb-acc" if g >= 0 else "eb-neg"}">{_eur(g)}</b>'
         pari = p.get("pari") or " ".join(str(x) for x in (p.get("joueur"), p.get("marche"), p.get("selection"), p.get("ligne")) if x)
+        per = (p.get("periode") or "").strip()
+        if per and per.lower() not in ("match entier", "temps reglementaire", "temps réglementaire", "match"):
+            pari += f" ({per})"
+        why = ""                                 # demande v4 (08/12) : raison et risque principaux annonces par l'IA
+        if p.get("raison"):
+            why += f'<br><span class="du-tag">✔ {_e(p["raison"])}</span>'
+        if p.get("risque"):
+            why += f'<br><span class="du-tag">⚠ {_e(p["risque"])}</span>'
         rows += (f'<tr><td class="n eb-dim">{_e(p.get("heure_paris") or "–")}</td><td>{_e(SPORT.get(p.get("sport"), "")[:2])} '
-                 f'{_e(p.get("match"))}</td><td><b>{_e(pari)}</b></td>'
+                 f'{_e(p.get("match"))}</td><td><b>{_e(pari)}</b>{why}</td>'
                  f'<td class="n">{round(100 * p["p"]) if p.get("p") else "–"} %</td>'
                  f'<td class="n">{_fr(o)}' + (' <span class="du-tag">juste</span>' if est else
                                               (f' <span class="du-tag">{_e(p.get("source_cote"))}</span>' if p.get("source_cote") else ""))

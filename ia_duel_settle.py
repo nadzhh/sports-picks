@@ -119,14 +119,15 @@ def ask_referee(items) -> dict:
     for (a, pid), (_pid, r, p) in zip(alias.items(), items):
         lines.append(json.dumps({"id": a, "sport": p.get("sport"), "date_match": (p.get("date_match") or r["date"])[:10],
                                  "heure_paris": p.get("heure_paris"), "competition": p.get("competition"),
-                                 "match": p.get("match"), "marche": p.get("marche"), "joueur": p.get("joueur"),
+                                 "match": p.get("match"), "marche": p.get("marche"), "periode": p.get("periode"),
+                                 "joueur": p.get("joueur"),
                                  "selection": p.get("selection"), "ligne": p.get("ligne"), "pari": p.get("pari")},
                                 ensure_ascii=False))
     prompt = ("Tu es l'arbitre neutre d'un concours de pronostics. Pour CHAQUE pari ci-dessous, cherche sur le web le "
               "résultat officiel (score final, stats du joueur dans le box score…) et dis si le pari est gagné. "
               "L'ordre domicile/extérieur du champ « match » peut être faux : identifie le match par les équipes et la date. "
               "Règles : NBA = prolongations comprises ; NHL = prolongation et tirs au but compris sauf marché « temps réglementaire » ; "
-              "foot = 90 min + arrêts de jeu. Joueur absent ou match reporté = « rembourse ». Si le match n'est pas "
+              "foot = 90 min + arrêts de jeu ; si une « periode » est indiquée (ex. 1re mi-temps), seule cette période compte. Joueur absent ou match reporté = « rembourse ». Si le match n'est pas "
               "encore terminé, si tu ne trouves pas de source fiable ou si le pari est ambigu, réponds « inconnu » "
               "plutôt que de deviner.\n\nParis (un JSON par ligne) :\n" + "\n".join(lines) +
               "\n\nRéponds UNIQUEMENT par un objet JSON : {\"<id>\": {\"resultat\": \"gagne|perdu|rembourse|inconnu\", "

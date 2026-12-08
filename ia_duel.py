@@ -65,12 +65,12 @@ STABLE_S = 30             # reponse consideree finie si plus rien ne bouge penda
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
 
-PROMPT_VERSION = 1      # 2 = « previsions » sans paris / mises / unites (essai ChatGPT, 08/12)
+PROMPT_VERSION = 4      # 4 = v1 + idees Datafoot (08/12) ; 2 / 3 = « previsions » essayees pour ChatGPT (refusees)
 
 
 def build_prompt(now: datetime, version: int = None) -> str:
     v = version or PROMPT_VERSION
-    return (build_prompt_v3 if v == 3 else build_prompt_v2 if v == 2 else build_prompt_v1)(now)
+    return {4: build_prompt_v4, 3: build_prompt_v3, 2: build_prompt_v2}.get(v, build_prompt_v1)(now)
 
 
 def build_prompt_v3(now: datetime) -> str:
@@ -119,6 +119,50 @@ FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
 Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
 {{"date_analyse": "{now:%Y-%m-%d}", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
   {{"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "prevision": "<la prévision en clair, sans ambiguïté : ex. « Vancouver Canucks battus par moins de 2 buts ou vainqueurs », « LeBron James marque plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché relevée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>"}}
+]}}
+Puis termine ta réponse par la ligne : {MARKER}"""
+
+
+def build_prompt_v4(now: datetime) -> str:
+    """v1 + idees du prompt Datafoot (Wilson, 08/12/2026) : infos recentes datees et sourcees, « inconnu » plutot
+    qu'invente, pieges (frequence historique != probabilite, cote seule != valeur), compo incertaine -> confiance
+    plus basse, tour d'horizon d'UNE ligne par match puis analyse detaillee des 5, et pour chaque pronostic periode,
+    raison principale, risque principal. Aucune cote n'est fournie : l'IA cherche elle-meme la cote du marche."""
+    demain = now + timedelta(days=1)
+    date_txt = f"{JOURS[now.weekday()]} {now:%d/%m/%Y}"
+    return f"""Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
+
+Nous sommes le {date_txt}, il est {now:%H:%M} heure de Paris.
+
+CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit exactement cette demande. Chaque IA engage des unités fictives sur ses pronostics ; une fois les matchs joués, on note la justesse de ses probabilités (score de Brier) et l'évolution de son capital d'unités à la cote du marché. Sois pratique, précis et prudent. Fais tout ce qui suit SANS me poser de question.
+
+ÉTAPE 0 — Recherche web OBLIGATOIRE
+- PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le {demain:%d/%m/%Y} à 09:00 heure de Paris :
+  • Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa.
+  • NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris.
+- Priorité aux informations publiées dans les 72 dernières heures (jusqu'à 7 jours si besoin) : sites officiels des clubs, conférences de presse, annonces de groupe, injury report NBA officiel, gardiens titulaires NHL confirmés, médias et journalistes fiables.
+- Cherche : absences, suspensions, compositions probables, rotation (matchs européens, back-to-back), enjeu, fatigue, déplacements.
+- Chaque fait important s'appuie sur une source récente dont tu donnes le type et la date. Fait important introuvable = dis-le. Statut non confirmé = « à vérifier ». N'invente aucun chiffre, aucune cote, aucune probabilité : donnée introuvable = « inconnu ».
+- Si tu n'as pas accès au web, dis-le clairement.
+
+ÉTAPE 1 — Tour d'horizon puis analyse
+- Pour CHAQUE match du périmètre, UNE ligne : absences clés (confirmées / incertaines), contexte (rotation, fatigue, enjeu), ta tendance. Pas plus d'une ligne par match.
+- Cherche la cote du marché (Pinnacle, Oddschecker, OddsPortal, bookmakers) : elle donne ce que le marché attend. Cherche les lignes où le marché te semble se tromper. Une cote seule ne prouve pas qu'il y a de la valeur.
+- Les fréquences historiques (ex. « les deux équipes ont marqué dans 80 % de leurs matchs ») ne sont PAS des probabilités pour ce match ni une preuve de valeur.
+- Distingue les signaux confirmés par plusieurs sources de ceux qui reposent sur une seule. Si les sources se contredisent, explique laquelle mérite le plus de poids.
+- Une composition non confirmée baisse ta confiance : dis-le quand c'est le cas.
+- Foot : forme L5/L10 toutes compétitions, xG, tirs ; les marchés dérivés (tirs, tirs cadrés, buteurs, corners, mi-temps) sont acceptés autant que le 1N2.
+- NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
+- NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
+
+ÉTAPE 2 — EXACTEMENT 5 pronostics, classés du plus solide au moins solide
+« Solide » = le meilleur rapport entre ta probabilité et la cote du marché, appuyé par les preuves — pas simplement le résultat le plus probable : un favori à petite cote sans écart avec le marché n'est pas un bon pronostic. Les 3 premiers sont les mieux étayés. Pour les n° 4 et 5, dis pourquoi la confiance est plus faible ou quelle hypothèse les rend possibles. Si la valeur n'est pas établie, dis « valeur non prouvée » mais donne quand même tes 5 pronostics.
+Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact (le pari précis, sans ambiguïté), période (match entier, temps réglementaire, 1re mi-temps…), cote du marché, probabilité estimée p, nombre d'unités engagées (0,5 / 1 / 2 selon ta confiance), raison principale chiffrée, risque principal, source principale avec sa date.
+
+FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
+Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
+{{"date_analyse": "{now:%Y-%m-%d}", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
+  {{"rang": <1 à 5>, "sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "periode": "<match entier|temps reglementaire|1re mi-temps|...>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>", "unites": <0.5 ou 1 ou 2>, "raison": "<raison principale, une phrase>", "risque": "<risque principal, une phrase>", "source_info": <"url de la source principale" ou null>}}
 ]}}
 Puis termine ta réponse par la ligne : {MARKER}"""
 
@@ -180,7 +224,9 @@ def clean_pick(p: dict) -> dict:
         except (TypeError, ValueError):
             return None
     out = {k: p.get(k) for k in ("sport", "date_match", "heure_paris", "competition", "match", "marche",
-                                  "joueur", "selection", "pari", "source_cote", "confiance")}
+                                  "joueur", "selection", "pari", "source_cote", "confiance",
+                                  "periode", "raison", "risque", "source_info")}
+    out["rang"] = p.get("rang")
     if not out["pari"]:
         out["pari"] = p.get("prevision")       # demande v2 (« previsions ») : meme champ cote site
     for k in ("ligne", "p", "cote_trouvee", "cote_minimale", "mise"):
@@ -545,6 +591,7 @@ def save_run(db: dict, ia: str, now: datetime, res: dict) -> dict:
         "date": f"{now:%Y-%m-%d}",
         "at": now.isoformat(timespec="minutes"),
         "ia": ia,
+        "demande": PROMPT_VERSION,          # version de la demande (pour comparer avant / apres un changement)
         "status": res["status"],
         "recherche_web": payload.get("recherche_web"),
         "matchs_analyses": payload.get("matchs_analyses"),
