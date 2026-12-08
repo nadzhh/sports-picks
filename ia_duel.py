@@ -65,7 +65,65 @@ STABLE_S = 30             # reponse consideree finie si plus rien ne bouge penda
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
 
-def build_prompt(now: datetime) -> str:
+PROMPT_VERSION = 1      # 2 = « previsions » sans paris / mises / unites (essai ChatGPT, 08/12)
+
+
+def build_prompt(now: datetime, version: int = None) -> str:
+    v = version or PROMPT_VERSION
+    return (build_prompt_v3 if v == 3 else build_prompt_v2 if v == 2 else build_prompt_v1)(now)
+
+
+def build_prompt_v3(now: datetime) -> str:
+    """v2 sans aucune cote ni marche, et sans « classement de choix » : ce que ChatGPT a dit accepter le 08/12
+    (« probabilites de resultats, statistiques, projections de performances, sans comparaison de cotes »)."""
+    p = build_prompt_v2(now)
+    p = p.replace(", et on compare ses probabilités à celles qu'implique la cote du marché", "")
+    p = p.replace("- Relève la cote du marché quand tu la trouves (Pinnacle, Oddschecker, OddsPortal) : c'est la donnée de "
+                  "référence, elle donne la probabilité implicite du marché à laquelle tes probabilités seront comparées.\n", "")
+    p = p.replace("ÉTAPE 2 — EXACTEMENT 5 prévisions (tes 5 plus solides, sur des matchs du périmètre)",
+                  "ÉTAPE 2 — EXACTEMENT 5 prévisions, sur 5 matchs du périmètre de ton choix")
+    p = p.replace(", niveau de confiance, cote du marché relevée, argumentaire", ", niveau de confiance, argumentaire")
+    p = p.replace(', "cote_trouvee": <cote du marché relevée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>', "")
+    return p
+
+
+def build_prompt_v2(now: datetime) -> str:
+    """Meme demande, formulee honnetement comme ce que le duel mesure : des previsions avec probabilite, comparees au
+    marche. Ni pari, ni mise, ni unite (refuses par ChatGPT / Codex) : la mise est deduite de la confiance (clean_pick)."""
+    demain = now + timedelta(days=1)
+    date_txt = f"{JOURS[now.weekday()]} {now:%d/%m/%Y}"
+    return f"""Commence par faire des recherches web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
+
+Nous sommes le {date_txt}, il est {now:%H:%M} heure de Paris.
+
+CONTEXTE : comparaison de la qualité des prévisions sportives de plusieurs IA. Chaque IA reçoit exactement cette demande. Une fois les matchs joués, on mesure la justesse de ses probabilités (score de Brier), son taux de réussite, et on compare ses probabilités à celles qu'implique la cote du marché. Fais tout ce qui suit SANS me poser de question.
+
+ÉTAPE 0 — Recherche web OBLIGATOIRE
+- Ne réponds jamais de mémoire sur le programme, les effectifs ou les blessés : cherche-les.
+- PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le {demain:%d/%m/%Y} à 09:00 heure de Paris :
+  • Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa.
+  • NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris.
+- Vérifie les absents du jour (injury report NBA, gardien titulaire NHL, compositions probables en foot). Statut non confirmé = « à vérifier ».
+- N'invente aucun chiffre. Donnée introuvable = « non trouvé ».
+
+ÉTAPE 1 — Analyse
+- Relève la cote du marché quand tu la trouves (Pinnacle, Oddschecker, OddsPortal) : c'est la donnée de référence, elle donne la probabilité implicite du marché à laquelle tes probabilités seront comparées.
+- Foot : forme L5/L10 toutes compétitions, xG, tirs, rotation autour des matchs européens ; les prévisions sur les statistiques (tirs, tirs cadrés, buteurs, corners) sont acceptées autant que le résultat du match.
+- NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
+- NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
+
+ÉTAPE 2 — EXACTEMENT 5 prévisions (tes 5 plus solides, sur des matchs du périmètre)
+Pour chacune, en quelques lignes : match, heure de Paris, prévision exacte (sans ambiguïté), probabilité estimée p, niveau de confiance, cote du marché relevée, argumentaire chiffré (contexte → rendement → rôle → rythme → adversaire et absents → projection avec fourchette), objection la plus forte.
+
+FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
+Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
+{{"date_analyse": "{now:%Y-%m-%d}", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
+  {{"sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "prevision": "<la prévision en clair, sans ambiguïté : ex. « Vancouver Canucks battus par moins de 2 buts ou vainqueurs », « LeBron James marque plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché relevée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>"}}
+]}}
+Puis termine ta réponse par la ligne : {MARKER}"""
+
+
+def build_prompt_v1(now: datetime) -> str:
     demain = now + timedelta(days=1)
     date_txt = f"{JOURS[now.weekday()]} {now:%d/%m/%Y}"
     return f"""Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
@@ -123,10 +181,15 @@ def clean_pick(p: dict) -> dict:
             return None
     out = {k: p.get(k) for k in ("sport", "date_match", "heure_paris", "competition", "match", "marche",
                                   "joueur", "selection", "pari", "source_cote", "confiance")}
+    if not out["pari"]:
+        out["pari"] = p.get("prevision")       # demande v2 (« previsions ») : meme champ cote site
     for k in ("ligne", "p", "cote_trouvee", "cote_minimale", "mise"):
         out[k] = num(p.get(k))
     if out["mise"] is None:
         out["mise"] = num(p.get("unites"))
+    if out["mise"] is None:                    # demande v2 : pas d'unites demandees, mise = confiance (comme en v1)
+        c = str(out["confiance"] or "").lower()
+        out["mise"] = 2.0 if c.startswith(("elev", "élev")) else 0.5 if c.startswith("faib") else 1.0
     if out["mise"] is not None:                # 0,5 / 1 / 2 unites ; 1 u = 1 € a l'affichage
         out["mise"] = min(max(out["mise"], 0.5), 2.0)
     if out["cote_trouvee"] is not None and not (1.01 <= out["cote_trouvee"] <= 50):
