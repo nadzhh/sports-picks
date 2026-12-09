@@ -10,7 +10,7 @@
 - `python ia_duel.py settle`           regle les paris termines (ia_duel_settle.py ; d'habitude fait par le relais
                                        du chat sur GitHub, toutes les 10 min, des la fin des matchs).
 - `python ia_duel.py site`             ecrit duel.html (section « Duel des IA », ia_duel_site.py).
-- `python ia_duel.py daily`            tache planifiee Windows (16:00) : settle + run all + site + commit/push, puis
+- `python ia_duel.py daily`            tache planifiee Windows (14:30) : settle + run all + site + commit/push, puis
                                        prepare ChatGPT (demande copiee + chatgpt.com ouvert).
 - `python ia_duel.py chatgpt`          recopie la demande du jour et rouvre chatgpt.com.
 - `python ia_duel.py import chatgpt`   importe la reponse copiee de ChatGPT (presse-papiers) et publie.
@@ -638,7 +638,7 @@ def _ps(cmd: str, stdin: str = None) -> str:
 
 
 def cmd_daily():
-    """Tache planifiee (16:00) : regler les paris passes, interroger les IA automatiques, publier, puis preparer
+    """Tache planifiee (14:30) : regler les paris passes, interroger les IA automatiques, publier, puis preparer
     ChatGPT (demande dans le presse-papiers + chatgpt.com ouvert dans le Chrome habituel)."""
     import ia_duel_settle
     ia_duel_settle.settle_now()          # filet : d'habitude le relais GitHub a deja tout regle
@@ -797,7 +797,7 @@ if __name__ == "__main__":
         cmd_import(sys.argv[2])
     elif len(sys.argv) >= 3 and sys.argv[1] == "run" and (sys.argv[2] in SITES or sys.argv[2] in CLI or sys.argv[2] == "all"):
         cmd_run(sys.argv[2])
-        # relance a la main (alerte de 16:45) : on publie tout de suite, sinon le relais ne voit rien (09/12)
+        # relance a la main (alerte de 15:15) : on publie tout de suite, sinon le relais ne voit rien (09/12)
         publish(datetime.now(PARIS))
     else:
         print(__doc__)

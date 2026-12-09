@@ -163,7 +163,7 @@ def _ranking(runs):
     st = stats(runs)
     if not st:
         return ('<div class="eb-card"><h3 class="eb-h">🥊 Duel des IA</h3><div class="eb-empty">Premier duel en préparation : '
-                'les IA sont interrogées chaque jour à 16:00.</div></div>')
+                'les IA sont interrogées chaque jour à 14:30.</div></div>')
     order = sorted(st.items(), key=lambda kv: (-kv[1]["capital"], kv[1]["brier"] if kv[1]["brier"] is not None else 9))
     rows = ""
     for rank, (ia, s) in enumerate(order, 1):
@@ -182,7 +182,7 @@ def _ranking(runs):
     warn = ("" if n_tot >= 300 else
             f'<p class="eb-note">⚠ {n_tot} pronostic(s) réglé(s) au total : à ce stade, le classement relève surtout du '
             'hasard. Il faut environ 100 pronostics réglés par IA (3 à 6 semaines à 5 par jour) avant de conclure.</p>')
-    return ('<div class="eb-card"><h3 class="eb-h">🥊 Duel des IA <small>même demande chaque jour à 16:00 · '
+    return ('<div class="eb-card"><h3 class="eb-h">🥊 Duel des IA <small>même demande chaque jour à 14:30 · '
             f'{START:.0f} € de départ chacune · 1 u = 1 €</small></h3><div class="eb-scroll"><table class="eb-tbl eb-cards">'
             '<tr><th>#</th><th>IA</th><th>Capital</th><th>Gains</th><th>ROI</th><th>Cote moy.</th><th>Bilan</th><th>Réussite / annoncée</th>'
             f'<th>Brier</th><th>Jours</th></tr>{rows}</table></div>{warn}'

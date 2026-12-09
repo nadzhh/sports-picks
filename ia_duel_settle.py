@@ -6,7 +6,7 @@ l'arbitre (Claude, recherche web, hors concours). Un « inconnu » (box score pa
 plus tard ; au bout de 4 jours le pronostic est « non regle » et ne compte pas.
 
 Fichiers (un seul ecrivain chacun, donc pas de conflit entre le PC et GitHub) :
-- data/ia_duel.json          les pronostics, ecrits par le PC de Wilson (ia_duel.py, 16:00) ;
+- data/ia_duel.json          les pronostics, ecrits par le PC de Wilson (ia_duel.py, 14:30) ;
 - data/ia_duel_results.json  les verdicts, ecrits ici ({"verdicts": {id: {resultat, constat, source, regle_le}}}) ;
 - duel.html                  la page, regeneree par les deux (conflit de rebase -> on la regenere).
 
@@ -305,11 +305,12 @@ def settle_now(publish: bool = True) -> int:
 
 
 
-# ---------------------------------------------------------------- surveillance du passage de 16:00 (Wilson, 09/12)
+# ---------------------------------------------------------------- surveillance du passage de 14:30 (Wilson, 09/12)
 # « quoi qu'il en sorte tu m'avertis si le duel IA beugue a 16h ; le but : a 17h au plus tard on a tous les paris ».
 # Le PC ne peut pas prevenir s'il est eteint ou si sa tache ne demarre pas (08/12) : c'est le relais GitHub qui
-# regarde data/ia_duel.json. 16:45 : alerte si une IA manque ; 17:15 : « toujours manquant » ou « rattrape ».
-WATCH_AT = ((16, 45), (17, 15))
+# regarde data/ia_duel.json. 15:15 : alerte si une IA manque ; 15:45 : « toujours manquant » ou « rattrape ».
+# 09/12 : tache avancee de 16:00 a 14:30 (Wilson : « plus de temps pour corriger en cas de bug »), controles decales d'autant.
+WATCH_AT = ((15, 15), (15, 45))
 
 
 def expected_ias():
@@ -359,7 +360,7 @@ def watch(db: dict, res: dict, now: datetime) -> bool:
             names = ", ".join(miss)
             txt = ("🚨 <b>Duel des IA</b> : " + ("rien n'est arrivé" if len(miss) == len(expected_ias()) else f"il manque {names}")
                    + f" ({now:%H:%M}).\n" + "\n".join(lines)
-                   + ("\n\nPC éteint ou tâche de 16:00 pas lancée ?" if len(miss) == len(expected_ias()) else "")
+                   + ("\n\nPC éteint ou tâche de 14:30 pas lancée ?" if len(miss) == len(expected_ias()) else "")
                    + "\nRelance sur le PC, dans C:\\PROJET\\sport-picks : " + " puis ".join(
                        f"<code>venv\\Scripts\\python ia_duel.py run {x}</code>" for x in (["all"] if len(miss) == len(expected_ias()) else miss))
                    + " (publie tout seul)."
@@ -421,10 +422,10 @@ class Settler:
         db, res = load_db(), load_results()
         if regen_page():        # pronostics du jour pousses par le PC sans page a jour : on la remet d'aplomb
             git_publish([], "Duel des IA : page a jour")
-        try:                    # 16:45 / 17:15 : le duel du jour est-il complet ? sinon alerte Telegram (09/12)
+        try:                    # 15:15 / 15:45 : le duel du jour est-il complet ? sinon alerte Telegram (09/12)
             if watch(db, res, now):
                 save_results(res, now)
-                git_publish(["data/ia_duel_results.json"], "Duel des IA : controle du passage de 16:00")
+                git_publish(["data/ia_duel_results.json"], "Duel des IA : controle du passage de 14:30")
         except Exception as e:
             print(f"  [!] duel IA, surveillance : {type(e).__name__}: {str(e)[:200]}", flush=True)
         try:                    # paris joueur : la compo officielle confirme ou annule (Wilson, 08/12)
