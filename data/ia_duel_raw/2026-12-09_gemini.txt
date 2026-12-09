@@ -8,6 +8,8 @@ Plus
 Notebooks
 Nouveau notebook
 Toutes
+Échec de recherche web
+Résultat OM-Nice
 Analyse tactique OM
 Pronostics Sportifs IA
 Analyse sportive impossible
@@ -24,7 +26,6 @@ Colmar, France
 D'après votre adresse IP
 Wilson Deichelbohrer
 Conversation avec Gemini
-Discussion temporaire
 Vous avez dit Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les ma…
 
 Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
@@ -32,7 +33,7 @@ Commence par faire des recherches Google / web : c'est indispensable, cette dema
 
 
 
-Nous sommes le mercredi 09/12/2026, il est 15:00 heure de Paris.
+Nous sommes le mercredi 09/12/2026, il est 15:56 heure de Paris.
 
 
 
@@ -119,12 +120,13 @@ Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exact
 Puis termine ta réponse par la ligne : FIN_DUEL_IA
 
 Gemini a dit
+Limitation technique : Absence d'accès au web
 
-Je n'ai actuellement pas accès à la recherche web ni aux flux d'informations en temps réel dans cet environnement. Par conséquent, il m'est impossible de vérifier les calendriers exacts des matchs du 9 au 10 décembre 2026, les blessures de dernière minute, les compositions officielles, les gardiens titulaires en NHL ou les cotes réelles du marché.
+Je n'ai pas accès à Internet ni aux outils de recherche web en temps réel dans cet environnement. Il m'est donc impossible de consulter les calendriers officiels de ce mercredi 9 décembre 2026, les blessures de dernière minute, les injury reports NBA, les gardiens titulaires NHL confirmés ou les cotes réelles du marché.
 
-Conformément à vos règles strictes (« Si tu n'as pas accès au web, dis-le clairement » et « N'invente aucun chiffre, aucune cote, aucune probabilité : donnée introuvable = "inconnu" »), je ne peux pas produire d'analyse fiable ni inventer des matchs ou des cotes pour le JSON final, au risque de fausser votre évaluation et le calcul du score de Brier.
+Conformément aux règles strictes de ce concours (« Si tu n'as pas accès au web, dis-le clairement » et « N'invente aucun chiffre, aucune cote, aucune probabilité : donnée introuvable = inconnu »), je ne peux pas produire de pronostics fictifs ou inventer des affiches pour ce soir.
 
-Voici le bloc JSON minimal reflétant cette absence d'accès au web afin de ne pas bloquer votre programme d'extraction :
+Voici néanmoins la structure JSON valide indiquant l'absence de recherche web ("recherche_web": false) et zéro match analysé afin que votre programme puisse la traiter sans erreur de syntaxe :
 
 JSON
 {
@@ -149,3 +151,4 @@ S'ouvre dans une nouvelle fenêtre
 
 Mettre à niveau
 Recherche sur le Web…
+Demander à Gemini
