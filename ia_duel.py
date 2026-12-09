@@ -428,6 +428,21 @@ def _active(page, ia: str) -> bool:
     return bool(_find_control(page, PRIVATE[ia][1]))
 
 
+# Session expiree (09/12/2026 : Gemini deconnecte dans le Chrome du duel, pas de bouton « temporaire » -> demande
+# refusee). Sans compte, rien n'est enregistre (« Connectez-vous pour enregistrer l'activite ») : c'est prive par
+# construction, on envoie, et le journal demande a Wilson de se reconnecter (ia_duel.py login).
+LOGGED_OUT = {"gemini": r"connectez-vous pour enregistrer|sign in to save"}
+
+
+def _logged_out(page, ia: str) -> bool:
+    if ia not in LOGGED_OUT:
+        return False
+    try:
+        return bool(re.search(LOGGED_OUT[ia], page.inner_text("body", timeout=3000), re.I))
+    except Exception:
+        return False
+
+
 def ensure_private(page, ia: str) -> bool:
     if ia not in PRIVATE:
         return True                     # pas de mode prive connu pour ce site (ChatGPT : URL temporaire, a la main)
@@ -435,6 +450,10 @@ def ensure_private(page, ia: str) -> bool:
     for _ in range(10):                 # la page peut mettre quelques secondes a afficher le bouton
         if _active(page, ia):
             return True                 # deja actif (Perplexity le garde d'une session a l'autre)
+        if _logged_out(page, ia):
+            print(f"  [{ia}] DECONNECTE : envoi sans compte (aucun historique enregistre). "
+                  f"Reconnexion conseillee : venv\\Scripts\\python ia_duel.py login", flush=True)
+            return True
         b = _find_control(page, on)
         if b:
             b.click(timeout=5000)
