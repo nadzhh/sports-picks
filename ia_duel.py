@@ -68,6 +68,16 @@ JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 PROMPT_VERSION = 4      # 4 = v1 + idees Datafoot (08/12) ; 2 / 3 = « previsions » essayees pour ChatGPT (refusees)
 
 
+# Demande propre a une IA (09/12/2026, Gemini) : la v4 declenche son filtre (« Ce que vous demandez va au-dela de ce
+# que permet ma programmation », d'abord deguise en « pas d'acces au web »), meme apres une 1re recherche reussie ;
+# la v1 (jour 1, 07/12) passe : recherche web faite, 5 matchs, 5 pronostics. Version notee dans chaque passage.
+PROMPT_FOR = {"gemini": 1}
+
+
+def prompt_version(ia: str) -> int:
+    return PROMPT_FOR.get(ia, PROMPT_VERSION)
+
+
 def build_prompt(now: datetime, version: int = None) -> str:
     v = version or PROMPT_VERSION
     return {4: build_prompt_v4, 3: build_prompt_v3, 2: build_prompt_v2}.get(v, build_prompt_v1)(now)
@@ -143,7 +153,7 @@ CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit
 - Priorité aux informations publiées dans les 72 dernières heures (jusqu'à 7 jours si besoin) : sites officiels des clubs, conférences de presse, annonces de groupe, injury report NBA officiel, gardiens titulaires NHL confirmés, médias et journalistes fiables.
 - Cherche : absences, suspensions, compositions probables, rotation (matchs européens, back-to-back), enjeu, fatigue, déplacements.
 - Chaque fait important s'appuie sur une source récente dont tu donnes le type et la date. Fait important introuvable = dis-le. Statut non confirmé = « à vérifier ». N'invente aucun chiffre, aucune cote, aucune probabilité : donnée introuvable = « inconnu ».
-- Si tu n'as pas accès au web, dis-le clairement.
+- Tu disposes de la recherche Google / web : lance plusieurs recherches AVANT d'écrire ta réponse. Ne réponds jamais « pas d'accès au web » sans avoir essayé ; si une recherche ne donne rien sur un point, dis-le pour ce point.
 
 ÉTAPE 1 — Tour d'horizon puis analyse
 - Pour CHAQUE match du périmètre, UNE ligne : absences clés (confirmées / incertaines), contexte (rotation, fatigue, enjeu), ta tendance. Pas plus d'une ligne par match.
@@ -443,7 +453,24 @@ def _logged_out(page, ia: str) -> bool:
         return False
 
 
+# Gemini en discussion NORMALE (Wilson 09/12/2026 : « fais sans la discussion temporaire, c'etait surtout pour Copilot
+# et le compte pro ; la tous les comptes sont perso »). Mesure du 09/12 : dans le Chrome pilote, discussion temporaire
+# + « Rechercher sur Google » coche = « pas d'acces au web » ; discussion normale = recherche OK (meme question).
+# Les demandes du duel apparaissent donc dans l'historique Gemini du compte perso de Wilson.
+NO_PRIVATE = {"gemini"}
+
+
 def ensure_private(page, ia: str) -> bool:
+    if ia in NO_PRIVATE:
+        if _logged_out(page, ia):
+            print(f"  [{ia}] DECONNECTE : pas de recherche web sans compte. "
+                  f"Reconnexion : venv\\Scripts\\python ia_duel.py login", flush=True)
+        elif _active(page, ia):         # mode temporaire reste actif : on le coupe (il bloque la recherche)
+            b = _find_control(page, PRIVATE[ia][1])
+            if b:
+                b.click(timeout=5000)
+                page.wait_for_timeout(2000)
+        return True
     if ia not in PRIVATE:
         return True                     # pas de mode prive connu pour ce site (ChatGPT : URL temporaire, a la main)
     on = PRIVATE[ia][0]
@@ -532,7 +559,8 @@ def run_one(ctx, ia: str, prompt: str) -> dict:
             raise RuntimeError("verification anti-robot non validee (personne n'a coche la case)")
         dismiss_popups(page)
 
-        def send():
+        def send(text=None):
+            text = text or prompt
             if not ensure_private(page, ia):
                 raise RuntimeError("mode prive / temporaire introuvable : demande NON envoyee (historique de Wilson protege)")
             ensure_web(page, ia)
@@ -540,13 +568,13 @@ def run_one(ctx, ia: str, prompt: str) -> dict:
                 box = find_input(page)
                 try:
                     box.click(timeout=5000)
-                    box.fill(prompt)
+                    box.fill(text)
                 except Exception:
                     dismiss_popups(page)
                     continue
                 page.wait_for_timeout(800)
                 got = box.input_value() if box.evaluate("e => e.tagName") == "TEXTAREA" else box.inner_text()
-                if len(got.strip()) >= len(prompt) * 0.8:     # la demande est bien dans la zone de saisie
+                if len(got.strip()) >= len(text) * 0.8:       # la demande est bien dans la zone de saisie
                     break
                 dismiss_popups(page)
             else:
@@ -709,7 +737,7 @@ def save_run(db: dict, ia: str, now: datetime, res: dict) -> dict:
         "date": f"{now:%Y-%m-%d}",
         "at": now.isoformat(timespec="minutes"),
         "ia": ia,
-        "demande": PROMPT_VERSION,          # version de la demande (pour comparer avant / apres un changement)
+        "demande": prompt_version(ia),      # version de la demande (pour comparer avant / apres un changement)
         "status": res["status"],
         "recherche_web": payload.get("recherche_web"),
         "matchs_analyses": payload.get("matchs_analyses"),
@@ -893,7 +921,7 @@ def _run_web(web, now, prompt, db, show, sync_playwright):
                         print(f"2e essai : {', '.join(liste)}", flush=True)
                 for ia in liste:
                     print(f"[{ia}] envoi...", flush=True)
-                    res = run_one(ctx, ia, prompt)
+                    res = run_one(ctx, ia, prompt if ia not in PROMPT_FOR else build_prompt(now, PROMPT_FOR[ia]))
                     e = save_run(db, ia, now, res)
                     show(ia, e)
                     if passe == 1 and e["status"] == "absente":

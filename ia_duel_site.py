@@ -438,7 +438,9 @@ def build_section():
     out += ('<p class="eb-note">Cote mini = 1,08 / probabilité annoncée : ne jouer que si la cote Winamax est au moins égale. '
             'Chaque IA reçoit la même demande, présentée comme un concours de pronostics (recherche web obligatoire, '
             'foot Top 5 + C1/C3, NBA et NHL de la nuit suivante, exactement 5 pronostics avec probabilité, cote et unités) '
-            'gratuitement, sans historique visible. Perplexity, Grok et Gemini : par leur site, en mode privé. '
+            'gratuitement. Perplexity et Grok : par leur site, en mode privé ; Gemini : par son site, en discussion normale '
+            '(en discussion temporaire, sa recherche Google ne répond pas), outil « Rechercher sur Google » activé, '
+            'avec la demande du premier jour (la version détaillée déclenche son filtre : sans raison ni risque par pari). '
             'Claude : le Claude de base (Claude Code, dossier vide, recherche web seule, sans nos données ni notre '
             'algorithme). ChatGPT (refuse les pronostics destinés aux paris) et Copilot (bloque l’automatisation) ne participent pas. L’arbitre (Claude) ne sait pas quelle IA a proposé '
             'le pari et cite sa source.</p>')
