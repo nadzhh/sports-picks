@@ -361,7 +361,7 @@ def watch(db: dict, res: dict, now: datetime) -> bool:
                    + f" ({now:%H:%M}).\n" + "\n".join(lines)
                    + ("\n\nPC éteint ou tâche de 16:00 pas lancée ?" if len(miss) == len(expected_ias()) else "")
                    + "\nRelance sur le PC, dans C:\\PROJET\\sport-picks : " + " puis ".join(
-                       f"<code>venv\Scripts\python ia_duel.py run {x}</code>" for x in (["all"] if len(miss) == len(expected_ias()) else miss))
+                       f"<code>venv\\Scripts\\python ia_duel.py run {x}</code>" for x in (["all"] if len(miss) == len(expected_ias()) else miss))
                    + " (publie tout seul)."
                    + ("\n(2e contrôle : toujours manquant)" if k == 1 else ""))
         else:
