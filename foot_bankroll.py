@@ -263,6 +263,19 @@ def _conf(x):
     return None
 
 
+def _player_odds_ok(x):
+    """Fourchette de cote d'un pari joueur. Buteurs : plafond remesure chaque nuit (foot_player_lab, 09/12/2026 :
+    entre 2,5 et 5 le bookmaker prend une marge enorme, 11-19 % de buteurs reels pour 28 % annonces ; 2,50 au depart)."""
+    lo, hi = RULES["player_odds"]
+    if x.get("market") == "goal":
+        try:
+            import foot_player_lab as FPL
+            hi = min(hi, FPL.scorer_odds_max())
+        except Exception:
+            hi = min(hi, 2.50)
+    return lo <= x["price"] <= hi
+
+
 def nhl_candidates(now, hours):
     """Lignes NHL (DraftKings via ESPN, marge retiree) pour la Bankroll IA hockey (CFG["nhl"], 08/12/2026 ; d'abord
     dans la bankroll basket le 07/12, retiree le meme jour). Pas de simulation NHL : probabilite du marche seule, comme les favoris.
@@ -338,7 +351,7 @@ def decide(state, now=None, sp="foot"):
 
         rank = {"forte": 0, "moyenne": 1, "correcte": 2}
         top = min([rank[c[0]] for x in cs if (c := _conf(x)) and RULES["single_odds"][0] <= x["price"] <= RULES["single_odds"][1]]
-                  + [rank[c[0]] for x in ps if (c := _conf(x)) and RULES["player_odds"][0] <= x["price"] <= RULES["player_odds"][1]]
+                  + [rank[c[0]] for x in ps if (c := _conf(x)) and _player_odds_ok(x)]
                   + [3])
 
         def room(stake, odds, rk=3):
@@ -377,7 +390,7 @@ def decide(state, now=None, sp="foot"):
         rows = []
         for x in ps:
             c = _conf(x)
-            if c and RULES["player_odds"][0] <= x["price"] <= RULES["player_odds"][1]: rows.append((rank[c[0]], -(x.get("p_fair") or x["p"]), x, c))
+            if c and _player_odds_ok(x): rows.append((rank[c[0]], -(x.get("p_fair") or x["p"]), x, c))
         for _, _, x, (conf, frac) in sorted(rows, key=lambda r: (r[0], r[1])):
             if n_player >= RULES["per_day_player"]: break
             if x["match_id"] in used_pl: continue

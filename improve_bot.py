@@ -404,6 +404,8 @@ def nba_round(P, rep, k=4, sims=1000, workers=4, dry=False):
             import foot_scorer_calib as FSC
             R["foot_scorers"] = FSC.refit(rep["at"])
             R["foot_assists"] = FSC.refit_ast(rep["at"])
+            import foot_player_lab as FPL   # 09/12 : cote max des buteurs de la bankroll, rejouee sur le suivi
+            R["foot_player_lab"] = FPL.measure(rep["at"])
         except Exception as e:
             R["notes"].append(f"Foot : recalage des buteurs non remesure ({type(e).__name__}: {e})"[:300])
         try:   # couche « direct » (03/12) : apprise sur les vraies soirees, adoptee seulement si elle bat le calage
@@ -572,6 +574,13 @@ def summary(rep):
               if a else "Aucun réglage n'améliore les deux saisons : rien ne change (c'est voulu)."),
              f"Écart au marché (log-loss 1X2) : {gap}" if gap else "Écart au marché foot : non mesuré cette nuit."]
     lines += [f"• {n}" for n in rep.get("notes") or []]
+    fpl = (rep.get("nba") or {}).get("foot_player_lab")
+    if fpl:                                  # 09/12 : cote max des buteurs de la bankroll (foot_player_lab)
+        try:
+            import foot_player_lab as FPL
+            lines.append("⚽ " + FPL.report_line(fpl))
+        except Exception:
+            pass
     N = rep.get("nba") or {}
     if N.get("tried") or N.get("notes"):
         b = N.get("adopted")
