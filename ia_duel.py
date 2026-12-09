@@ -543,19 +543,58 @@ def codex_ready() -> bool:
     return CODEX_ENABLED and bool(shutil.which("codex")) and (Path.home() / ".codex" / "auth.json").exists()
 
 
+# 09/12/2026 : la tache de 14:30 a ete coupee au bout de 90 s (0xC000013A = fenetre console fermee). Elle tourne
+# desormais sous pythonw.exe (aucune fenetre) ; ses sous-processus (claude.cmd, powershell) sans fenetre non plus.
+NOWIN = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+
+
+# 09/12/2026 : a 14:30 l'appel a Claude est reste bloque plus de 16 min (relance a la main : 2 min 44) et rien
+# n'a ete collecte. subprocess.run(timeout=...) tuait claude.CMD (cmd.exe) mais pas claude.exe, son enfant, qui
+# gardait les tuyaux ouverts : Python attendait sans fin. -> claude.exe appele directement, delai propre aux
+# lignes de commande, arbre de processus tue (taskkill /T) en cas de depassement.
+CLI_WAIT_S = 8 * 60
+
+
+def _claude_exe() -> str:
+    import shutil
+    exe = shutil.which("claude") or "claude.cmd"
+    if exe.lower().endswith(".cmd"):
+        native = Path(exe).parent / "node_modules" / "@anthropic-ai" / "claude-code" / "bin" / "claude.exe"
+        if native.exists():
+            return str(native)
+    return exe
+
+
+def _run_proc(cmd, prompt: str, cwd: Path, timeout: int):
+    """subprocess.run avec un vrai delai : au depassement, tout l'arbre de processus est tue."""
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         encoding="utf-8", cwd=str(cwd), **NOWIN)
+    try:
+        out, err = p.communicate(prompt, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True, **NOWIN)
+        else:
+            p.kill()
+        try:
+            p.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            pass
+        raise TimeoutError(f"pas de reponse en {timeout // 60} min (processus arrete)")
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+
 def run_cli(ia: str, prompt: str) -> dict:
     import shutil
     work = _cli_dir()
     t0 = time.time()
     try:
         if ia == "claude":
-            exe = shutil.which("claude") or "claude.cmd"
-            cmd = [exe, "-p", "--output-format", "json", "--no-session-persistence",
+            cmd = [_claude_exe(), "-p", "--output-format", "json", "--no-session-persistence",
                    "--system-prompt", BASE_SYSTEM,
                    "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch", "WebFetch",
                    "--permission-mode", "dontAsk", "--setting-sources", "project"]
-            cp = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=str(work),
-                                timeout=MAX_WAIT_S)
+            cp = _run_proc(cmd, prompt, work, CLI_WAIT_S)
             d = json.loads(cp.stdout or "{}")
             if d.get("is_error") or not d.get("result"):
                 raise RuntimeError(str(d.get("result") or d.get("subtype") or cp.stderr[-300:])[:300])
@@ -569,8 +608,7 @@ def run_cli(ia: str, prompt: str) -> dict:
             # recherche web activee ; --ephemeral : pas de session gardee sur le disque
             cmd = [exe, "exec", "--skip-git-repo-check", "--sandbox", "read-only", "--ephemeral", "--color", "never",
                    "-c", 'web_search="live"', "--output-last-message", str(out), "-"]
-            cp = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", cwd=str(work),
-                                timeout=MAX_WAIT_S)
+            cp = _run_proc(cmd, prompt, work, CLI_WAIT_S)
             text = out.read_text(encoding="utf-8") if out.exists() else ""
             if not text.strip():
                 raise RuntimeError(f"codex code {cp.returncode} : {(cp.stderr or cp.stdout)[-300:]}")
@@ -633,7 +671,7 @@ PROMPT_FILE = LOCAL / "demande_du_jour.json"      # la demande envoyee aux IA ce
 
 def _ps(cmd: str, stdin: str = None) -> str:
     cp = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], input=stdin, capture_output=True,
-                        text=True, encoding="utf-8")
+                        text=True, encoding="utf-8", **NOWIN)
     return cp.stdout
 
 
@@ -741,15 +779,35 @@ def _run(which: str, sync_playwright):
         print(f"[{ia}] {e['status']} - {len(e['picks'])} pick(s) - web={e['recherche_web']}"
               + (f" - {e.get('error')}" if e.get("error") else ""), flush=True)
 
-    for ia in cli:                               # outils officiels en ligne de commande : pas de navigateur
-        print(f"[{ia}] envoi (ligne de commande)...", flush=True)
-        res = run_cli(ia, prompt)
-        if res["status"] == "absente":           # 2e chance immediate (panne reseau, limite passagere)
-            time.sleep(60)
+    # outils officiels en ligne de commande : pas de navigateur -> en parallele des sites (09/12/2026 : Claude bloque
+    # en premier = aucune IA interrogee) ; reponses enregistrees dans ce fil-ci, a la fin.
+    import threading
+    cli_res = {}
+
+    def _cli_all():
+        for ia in cli:
+            print(f"[{ia}] envoi (ligne de commande)...", flush=True)
             res = run_cli(ia, prompt)
-        show(ia, save_run(db, ia, now, res))
-    if not web:
-        return
+            if res["status"] == "absente":       # 2e chance (panne reseau, limite passagere, delai depasse)
+                print(f"[{ia}] 1er essai en echec ({res.get('error')}) : 2e essai dans 60 s", flush=True)
+                time.sleep(60)
+                res = run_cli(ia, prompt)
+            cli_res[ia] = res
+
+    th = threading.Thread(target=_cli_all, daemon=True)
+    th.start()
+    try:
+        if web:
+            _run_web(web, now, prompt, db, show, sync_playwright)
+    finally:
+        th.join(timeout=2 * CLI_WAIT_S + 120)
+        for ia in cli:
+            res = cli_res.get(ia) or {"status": "absente", "text": "", "payload": None,
+                                      "error": "ligne de commande toujours sans reponse"}
+            show(ia, save_run(db, ia, now, res))
+
+
+def _run_web(web, now, prompt, db, show, sync_playwright):
     with sync_playwright() as pw:
         ctx = pw.chromium.launch_persistent_context(
             str(PROFILE), channel="chrome", headless=False, viewport={"width": 1280, "height": 900})
