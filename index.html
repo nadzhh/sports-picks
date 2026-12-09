@@ -9889,7 +9889,7 @@ window.spChat = (function(){
       foot:   [['foothist2', 'Historique'], ['bot', '🤖 Bot de nuit']],
       basket: [['nbahist2', 'Historique'], ['nbares', 'Résultats 24 h'], ['bot', '🤖 Bot de nuit']],
       hockey: [['hockeyhist', 'Historique']],
-      both:   [['histboth', 'Tous les picks'], ['iaduel', '🥊 Duel des IA'], ['bot', '🤖 Bot de nuit']]}}
+      both:   [['histboth', 'Tous les picks'], ['iaduel', '🥊 Duel des IA'], ['lectures', '🔎 Lectures de Claude'], ['bot', '🤖 Bot de nuit']]}}
   };
   var SPORT_LB = {foot: '⚽ Foot', basket: '🏀 Basket', hockey: '🏒 Hockey', both: {bank: 'Σ Les 3', bilan: 'Σ Tous'}};
   // sous-onglet (ou variante) -> [menu, sport, sous-onglet parent]
@@ -9992,6 +9992,16 @@ window.spChat = (function(){
         renderJump(); })
       .catch(function(){ if(!el.innerHTML) el.innerHTML = '<div class="eb"><div class="eb-card eb-empty">Duel des IA en cours de publication : réessaie dans quelques minutes.</div></div>'; });
   }
+  // 🔎 Lectures de Claude (09/12/2026, chat_lectures.py) : fragment lectures.html publie par le relais du chat
+  var lcAt = 0;
+  function lcLoad(){
+    var el = ensure('lectures'); lcAt = Date.now();
+    fetch('lectures.html?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.text(); })
+      .then(function(h){ var m = /^<!--lectures:([^>]*)-->/.exec(h);
+        if(m && m[1] !== el.getAttribute('data-v')){ el.innerHTML = h; el.setAttribute('data-v', m[1]); }
+        renderJump(); })
+      .catch(function(){ if(!el.innerHTML) el.innerHTML = '<div class="eb"><div class="eb-card eb-empty">Aucune lecture publiée pour l’instant : elles arrivent avec les analyses approfondies du chat.</div></div>'; });
+  }
   // 🏒 Bankroll IA hockey (08/12/2026, foot_bankroll sp="nhl") : nhl_bankroll.html publie par la veille, charge comme hockey.html
   var hbAt = 0;
   function hbLoad(cb){
@@ -10003,7 +10013,7 @@ window.spChat = (function(){
         renderJump(); if(cb) cb(); })
       .catch(function(){ if(!el.innerHTML) el.innerHTML = '<div class="eb"><div class="eb-card eb-empty">Bankroll hockey en cours de publication : réessaie dans quelques minutes.</div></div>'; });
   }
-  function hkHide(){ ['hockey', 'iaduel', 'hockeybank'].forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; }); }
+  function hkHide(){ ['hockey', 'iaduel', 'hockeybank', 'lectures'].forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; }); }
   if(typeof window._hideAllSportSections === 'function' && !window._hideAllSportSections._hk){   // autres chemins (liens, recherche)
     var _h0 = window._hideAllSportSections;
     window._hideAllSportSections = function(){ hkHide(); return _h0.apply(this, arguments); };
@@ -10017,12 +10027,17 @@ window.spChat = (function(){
     el.style.display = 'none'; return el;
   }
   function show(t){
-    EXTRA.concat(['hockey', 'iaduel', 'hockeybank']).forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; });
+    EXTRA.concat(['hockey', 'iaduel', 'hockeybank', 'lectures']).forEach(function(x){ var e = document.getElementById('sport-' + x); if(e) e.style.display = 'none'; });
     if(t === 'iaduel'){
       if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
       document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
       var du = ensure('iaduel'); du.style.display = 'block';
       if(!du.getAttribute('data-v') || Date.now() - duAt > 120000) duLoad();
+    } else if(t === 'lectures'){
+      if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
+      document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
+      var lc = ensure('lectures'); lc.style.display = 'block';
+      if(!lc.getAttribute('data-v') || Date.now() - lcAt > 120000) lcLoad();
     } else if(t === 'hockeybank'){
       if(typeof _hideAllSportSections === 'function') _hideAllSportSections();
       document.querySelectorAll('.sp-legacy').forEach(function(el){ el.style.display = 'none'; });
