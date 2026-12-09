@@ -167,6 +167,10 @@ def report_line(res):
         v = (res.get(k) or {}).get("recent")
         if v and v["n"]:
             line += f"\n{lab} (cote ≤ {res[k]['cap']:.2f}) sur {RECENT_DAYS} j : {v['w']}/{v['n']} {100 * v['roi']:+.0f} %"
+    tt = res.get("totaux")
+    if tt and tt["n"]:
+        line += (f"\nPlus / moins de buts (sans mise depuis le 09/12) sur {RECENT_DAYS} j : {tt['w']}/{tt['n']} "
+                 f"{100 * tt['roi']:+.0f} %")
     if res.get("single_table"):
         e = res["single_edge_min"]
         se = " · ".join(f"≥ +{100 * float(k):.0f} pts : {v['recent']['w']}/{v['recent']['n']}"
@@ -199,6 +203,16 @@ def measure_other(res):
     dec, ast = _cands_other()
     res["decisif"] = {"cap": res["scorer_odds_max"], "recent": _replay(dec, res["scorer_odds_max"], since)}
     res["passeur"] = {"cap": 5.0, "recent": _replay(ast, 5.0, since)}
+    # plus / moins de buts : sortis des mises le 09/12, suivis sans mise (fantomes de la bankroll)
+    try:
+        st = json.loads(Path("data/foot_bankroll.json").read_text(encoding="utf-8"))
+        tot = [x for x in st.get("shadow") or [] if x.get("status") in ("won", "lost") and x.get("day", "") >= since
+               and str(x["legs"][0]["pj"].get("label", "")).startswith(("Plus de", "Moins de"))]
+        n = len(tot)
+        res["totaux"] = {"n": n, "w": sum(x["status"] == "won" for x in tot),
+                         "roi": round(sum((x["odds"] - 1) if x["status"] == "won" else -1 for x in tot) / n, 4) if n else None}
+    except (OSError, ValueError, KeyError, IndexError):
+        pass
     return res
 
 

@@ -278,6 +278,16 @@ def _conf(x):
     return None
 
 
+def _is_total(x):
+    """Plus / moins de buts. 09/12/2026 : sur 337 matchs relies a la ligne de cloture DraftKings (ESPN), la simulation
+    ne bat pas le marche sur le nombre de buts (Brier 0,2534 contre 0,2459 ; simu >= marche + 3 pts : 73/160, -13 % ;
+    les deux moities negatives a tous les seuils). Ces paris simples restent SUIVIS sans mise (fantomes) ; ils
+    reviendront si le suivi montre un avantage. Le 1N2 garde sa regle (simu >= marche + 3 pts : +5 % a la cloture)."""
+    k = ((x.get("res") or {}).get("key") or [None])[0]
+    lab = str(x.get("label") or "")
+    return k == "totals" or lab.startswith(("Plus de", "Moins de"))
+
+
 def _player_odds_ok(x):
     """Fourchette de cote d'un pari joueur. Buteurs : plafond remesure chaque nuit (foot_player_lab, 09/12/2026 :
     entre 2,5 et 5 le bookmaker prend une marge enorme, 11-19 % de buteurs reels pour 28 % annonces ; 2,50 au depart)."""
@@ -394,6 +404,7 @@ def decide(state, now=None, sp="foot"):
         for _, _, x, (conf, frac) in sorted(singles, key=lambda r: (r[0], r[1])):
             if n_single >= RULES["per_day_single"]: break
             if x["match_id"] in used: continue
+            if sp == "foot" and _is_total(x): continue    # suivi sans mise (fantome) : voir _is_total
             stake = _round(room(frac * brake * base * odds_factor(x["price"]), x["price"], rank[conf]))
             if stake < RULES["min_stake"]: continue
             placed.append(_bet(state, placed, [_leg(x, "simple", sp)], stake, x["price"], x["p"], x["ev"], "single", conf, day, now, sp))
