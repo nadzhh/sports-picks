@@ -331,6 +331,40 @@ def _shots_card(g):
             'est une piste, pas une garantie. Tir cadré = arrêt du gardien ou but.</p></div>')
 
 
+def _shots_betclic_card(g):
+    """Lignes de tirs telles que Betclic les propose, avec la cote Betclic ESTIMEE (shots_lab, appris sur des captures
+    de Wilson le 09/12/2026) et la cote a partir de laquelle la ligne vaut le coup (1,03 / notre probabilite).
+    Seulement les cotes jouables (pas de lignes trop basses). La cote estimee part de NOTRE moyenne : elle ne peut pas
+    signaler de valeur ; la valeur, c'est la vraie cote Betclic au-dessus de « des »."""
+    try:
+        import shots_lab as SL
+        lad = SL.ladder(g)
+    except Exception:
+        return ""
+    h, a = _e(g["home"]["name"]), _e(g["away"]["name"])
+    names = {"tot_sh": "Tirs du match", "home_sh": f"Tirs {h}", "away_sh": f"Tirs {a}",
+             "tot_so": "Tirs cadrés du match", "home_so": f"Tirs cadrés {h}", "away_so": f"Tirs cadrés {a}"}
+    fr = lambda x: f"{x:.2f}".replace(".", ",")
+    lo, hi = SL.SHOW_ODDS
+    body = ""
+    for mk in ("tot_sh", "home_sh", "away_sh", "tot_so", "home_so", "away_so"):
+        cells = []
+        for line, sides in lad.get(mk) or []:
+            for side, sign in (("plus", "+"), ("moins", "−")):
+                p, o = sides[side]
+                if not lo <= o <= hi: continue
+                # ≈ cote que Betclic devrait afficher ; « dès » = cote a partir de laquelle la ligne vaut le coup pour nous
+                cells.append(f'{sign}{str(line).replace(".", ",")} <b>{_pct(p)}</b> <span class="eb-dim">≈ {fr(o)} · dès '
+                             f'{fr(1.03 / max(p, 0.01))}</span>')
+        if cells:
+            body += f'<div class="eb-row"><span><b>{names[mk]}</b></span><span>{" · ".join(cells)}</span></div>'
+    if not body: return ""
+    return ('<div class="eb-card"><h3 class="eb-h">Tirs · lignes Betclic <small>notre probabilité · cote Betclic attendue · rentable dès</small></h3>'
+            f'<div class="eb-list2">{body}</div><p class="eb-note">Paliers et cotes reconstitués à partir de captures Betclic '
+            '(marge ~15 % sur ces marchés) : retrouve ta ligne dans la liste. Si la vraie cote Betclic est AU-DESSUS de '
+            '« dès », Betclic voit le match autrement que nous : c’est une piste. Rien n’est encore prouvé sur les tirs.</p></div>')
+
+
 def _shots_hist_card(g):
     """Historique des tirs L5 / L10 / L20 de chaque equipe, aux lignes du soir, brut et ajuste a l'adversaire."""
     H, L = g.get("shots_hist") or {}, (g.get("shots") or {}).get("lines") or {}
@@ -812,7 +846,7 @@ def build_foot_sim_section(sim=None):
         details = "".join(
             f'<section class="eb-detail{" on" if i == 0 else ""}" data-id="{gid}">{_header(g, now)}{_livecard(g)}{V.foot(g)}{_kpis(g)}'
             # verdict en tete, cartes detaillees repliees (site_verdict, 05/11/2026)
-            + V.fold(f'{_tactics(g)}{_args(g)}{_shots_card(g)}{_shots_hist_card(g)}{_video(g, gid)}'
+            + V.fold(f'{_tactics(g)}{_args(g)}{_shots_card(g)}{_shots_betclic_card(g)}{_shots_hist_card(g)}{_video(g, gid)}'
                      f'{_crisis(g)}{_scorers(g)}{_players_card(g)}{_scores(g)}{_markets(g)}'
                      + (f'<div class="eb-card"><p class="eb-note">{BACKTEST_NOTE}</p></div>' if BACKTEST_NOTE else ""),
                      "tactique, tirs, buteurs, joueurs, scores exacts, marchés") + '</section>'

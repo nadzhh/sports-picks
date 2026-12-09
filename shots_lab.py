@@ -119,6 +119,53 @@ def label(r):
     return f"{LAB[r['market']].format(h=h, a=a)} : {r['side']} de {str(r['line']).replace('.', ',')}"
 
 
+# ---- « Betclic virtuel » (09/12/2026, Wilson : les captures servent a « trouver plus facilement les lignes de tirs
+# par rapport au match et les cotes », pas a sortir un pick) ----
+# Mesure sur 160 cotes Betclic (6 matchs) : Betclic vise la MEME moyenne que notre simulation corrigee (pente 1,00 ;
+# +0,33 tir, +0,09 tir cadre), suppose des tirs plus disperses que la realite (forme 10, contre 19 / 75 reels) et prend
+# ~15 % de marge, un peu plus sur les petites probabilites. Paliers : tirs du match +-3 autour du centre, tirs d'une
+# equipe -2 / +3, tirs cadres de 1 en 1 (Betclic). Ici : un palier par tir autour de floor(moyenne) + 0,5 (voir STEPS). Cotes jouables (1,50-2,20) retrouvees a 0,16 pres en moyenne.
+# A moyenne egale, aucune tranche de cote n'est gagnante (-10 a -20 %) : un avantage ne peut venir que d'un desaccord
+# sur la moyenne.
+B_OFF = {"sh": 0.33, "so": 0.09}
+B_K = {"sh": 10.0, "so": 10.0}
+B_A = {"sh": 0.2, "so": 0.1}
+STEPS = {"tot_sh": (-2, -1, 0, 1, 2), "home_sh": (-2, -1, 0, 1, 2), "away_sh": (-2, -1, 0, 1, 2),
+         "tot_so": (-2, -1, 0, 1), "home_so": (-2, -1, 0, 1), "away_so": (-2, -1, 0, 1)}
+# Placement mesure sur les captures : tirs cadres, 37 paliers sur 38 ; tirs, notre moyenne s'ecarte d'environ un tir de
+# celle de Betclic pour des paliers espaces de 3 -> un palier par tir sur +-2 : TOUS les paliers jouables (1,60-2,30)
+# des captures sont dans la liste (5/5 match, 9/9 equipe). Les paliers extremes (1,20 / 2,90) n'y sont pas : voulu.
+SHOW_ODDS = (1.25, 2.60)      # cote ATTENDUE : la vraie cote Betclic peut etre jouable (1,85 sur -27,5 Arsenal-Real) alors que la notre est basse
+
+
+def betclic_odds(p, typ):
+    """Cote Betclic estimee d'une issue de probabilite p (marge ~15 %, plus forte sur les petites probabilites)."""
+    p = min(max(p, 0.02), 0.98)
+    return round(max(1.01, 1 / (p * (1.15 + B_A[typ] * (0.5 - p)))), 2)
+
+
+def ladder(sim_game):
+    """{marche: [(ligne, {"plus": (p_reelle, cote_betclic_estimee), "moins": (...)}), ...]} aux paliers Betclic."""
+    d = dist(sim_game)
+    out = {}
+    for mk, (mu, k) in d.items():
+        typ = mk[-2:]
+        mu_b = mu + B_OFF[typ]
+        kb = B_K[typ] * (2 if mk.startswith("tot") else 1)
+        centre = math.floor(mu_b) + 0.5
+        rows = []
+        for st in STEPS[mk]:
+            line = centre + st
+            if line < 0.5:
+                continue
+            pr = p_over(mu, k, line)          # probabilite REELLE (dispersion mesuree sur les vrais tirs)
+            pb = p_over(mu_b, kb, line)       # probabilite que Betclic a en tete
+            rows.append((line, {"plus": (round(pr, 3), betclic_odds(pb, typ)),
+                                "moins": (round(1 - pr, 3), betclic_odds(1 - pb, typ))}))
+        out[mk] = rows
+    return out
+
+
 def _actual(q):
     """Tirs et tirs cadres reels (ESPN) du match cote, ou None s'il n'est pas termine."""
     import urllib.request
