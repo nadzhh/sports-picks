@@ -797,6 +797,8 @@ if __name__ == "__main__":
         cmd_import(sys.argv[2])
     elif len(sys.argv) >= 3 and sys.argv[1] == "run" and (sys.argv[2] in SITES or sys.argv[2] in CLI or sys.argv[2] == "all"):
         cmd_run(sys.argv[2])
+        # relance a la main (alerte de 16:45) : on publie tout de suite, sinon le relais ne voit rien (09/12)
+        publish(datetime.now(PARIS))
     else:
         print(__doc__)
         sys.exit(1)

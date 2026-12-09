@@ -304,6 +304,81 @@ def settle_now(publish: bool = True) -> int:
     return n
 
 
+
+# ---------------------------------------------------------------- surveillance du passage de 16:00 (Wilson, 09/12)
+# « quoi qu'il en sorte tu m'avertis si le duel IA beugue a 16h ; le but : a 17h au plus tard on a tous les paris ».
+# Le PC ne peut pas prevenir s'il est eteint ou si sa tache ne demarre pas (08/12) : c'est le relais GitHub qui
+# regarde data/ia_duel.json. 16:45 : alerte si une IA manque ; 17:15 : « toujours manquant » ou « rattrape ».
+WATCH_AT = ((16, 45), (17, 15))
+
+
+def expected_ias():
+    try:
+        import ia_duel as D
+        web = [k for k in D.SITES if k not in D.MANUAL | D.PAUSED]
+        return web + ["claude"] + (["chatgpt"] if D.codex_ready() and "chatgpt" not in web else [])
+    except Exception:
+        return ["perplexity", "grok", "gemini", "claude"]
+
+
+def watch_report(db: dict, now: datetime):
+    """(manquantes, lignes) pour le duel du jour : une IA manque si elle n'a pas de passage « ok » avec des pronostics."""
+    day = f"{now:%Y-%m-%d}"
+    runs = {r["ia"]: r for r in db.get("runs", []) if r.get("date") == day}
+    miss, lines = [], []
+    for ia in expected_ias():
+        r = runs.get(ia)
+        if r and r.get("status") == "ok" and r.get("picks"):
+            continue
+        miss.append(ia)
+        if not r:
+            lines.append(f"• {ia} : aucun passage")
+        else:
+            why = {"absente": "page bloquée ou modifiée", "sans_json": "réponse sans liste de pronostics"}.get(r.get("status"), r.get("status"))
+            lines.append(f"• {ia} : {why}" + (f" ({str(r.get('error'))[:120]})" if r.get("error") else "")
+                         + ("" if r.get("picks") or r.get("status") != "ok" else " (0 pronostic)"))
+    return miss, lines
+
+
+def watch(db: dict, res: dict, now: datetime) -> bool:
+    """Envoie au plus une alerte par creneau et par jour (res["alertes"]). Vrai si quelque chose a ete envoye."""
+    al = res.setdefault("alertes", {})
+    day = f"{now:%Y-%m-%d}"
+    sent = False
+    for k, (h, m) in enumerate(WATCH_AT):
+        key = f"watch|{day}|{k}"
+        if key in al or (now.hour, now.minute) < (h, m) or now.hour >= 20:
+            continue
+        miss, lines = watch_report(db, now)
+        if k == 0 and not miss:
+            al[key] = "ok"                                        # tout est la : rien a dire
+            continue
+        if k == 1 and not miss and f"watch|{day}|0" in al and al[f"watch|{day}|0"] != "ok":
+            txt = "✅ <b>Duel des IA</b> : rattrapé, les pronostics de toutes les IA sont arrivés."
+        elif miss:
+            names = ", ".join(miss)
+            txt = ("🚨 <b>Duel des IA</b> : " + ("rien n'est arrivé" if len(miss) == len(expected_ias()) else f"il manque {names}")
+                   + f" ({now:%H:%M}).\n" + "\n".join(lines)
+                   + ("\n\nPC éteint ou tâche de 16:00 pas lancée ?" if len(miss) == len(expected_ias()) else "")
+                   + "\nRelance sur le PC, dans C:\\PROJET\\sport-picks : " + " puis ".join(
+                       f"<code>venv\Scripts\python ia_duel.py run {x}</code>" for x in (["all"] if len(miss) == len(expected_ias()) else miss))
+                   + " (publie tout seul)."
+                   + ("\n(2e contrôle : toujours manquant)" if k == 1 else ""))
+        else:
+            al[key] = "ok"
+            continue
+        try:
+            import notify
+            ok = notify.tg_send(txt, topic="alertes")
+        except Exception as e:
+            print(f"  [!] duel IA, alerte surveillance : {type(e).__name__}: {e}", flush=True)
+            ok = False
+        if ok:
+            al[key] = now.isoformat(timespec="minutes") if miss else "ok"
+            sent = True
+    return sent
+
+
 class Settler:
     """Pour le relais du chat : l'arbitre (plusieurs minutes) tourne dans un fil a part pour ne pas bloquer le chat ;
     le rangement et la publication (git) se font dans la boucle principale, comme le reste du relais."""
@@ -346,6 +421,12 @@ class Settler:
         db, res = load_db(), load_results()
         if regen_page():        # pronostics du jour pousses par le PC sans page a jour : on la remet d'aplomb
             git_publish([], "Duel des IA : page a jour")
+        try:                    # 16:45 / 17:15 : le duel du jour est-il complet ? sinon alerte Telegram (09/12)
+            if watch(db, res, now):
+                save_results(res, now)
+                git_publish(["data/ia_duel_results.json"], "Duel des IA : controle du passage de 16:00")
+        except Exception as e:
+            print(f"  [!] duel IA, surveillance : {type(e).__name__}: {str(e)[:200]}", flush=True)
         try:                    # paris joueur : la compo officielle confirme ou annule (Wilson, 08/12)
             import ia_duel_compo
             ch = ia_duel_compo.check(db, res, now, pick_id, pick_start)
