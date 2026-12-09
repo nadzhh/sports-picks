@@ -465,6 +465,59 @@ def ensure_private(page, ia: str) -> bool:
     return False
 
 
+# Recherche web a activer a la main avant l'envoi (Wilson 09/12/2026, Gemini : « il faut lui activer la recherche
+# web avant de lui balancer le prompt »). Gemini connecte : menu « Importation et outils » > case « Rechercher sur
+# Google » (aria-checked). Sans elle, Gemini a repondu le 09/12 sans recherche (recherche_web=false).
+WEB_TOOL = {"gemini": (r"importation et outils|upload and tools|^\s*outils\s*$|^\s*tools\s*$",
+                       r"rechercher sur google|search with google|google search")}
+
+
+def ensure_web(page, ia: str) -> bool:
+    """Coche l'outil de recherche web du site s'il en a un ; vrai si actif. Un echec n'empeche pas l'envoi
+    (l'IA est alors notee sans recherche, mieux qu'absente), mais le journal le dit."""
+    if ia not in WEB_TOOL:
+        return True
+    item_rx = re.compile(WEB_TOOL[ia][1], re.I)
+    for _ in range(2):
+        try:
+            menu = _find_control(page, WEB_TOOL[ia][0])
+            if not menu:
+                page.wait_for_timeout(1500)
+                continue
+            menu.click(timeout=5000)
+            page.wait_for_timeout(1500)
+            items = [i for i in page.locator("[role=menuitemcheckbox],[role=menuitem],[role=switch],button").all()
+                     if i.is_visible() and item_rx.search((i.get_attribute("aria-label") or "") + " "
+                                                          + (i.inner_text(timeout=300) or ""))]
+            if not items:
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(800)
+                continue
+            it = items[0]
+            if it.get_attribute("aria-checked") != "true":
+                it.click(timeout=5000)
+                page.wait_for_timeout(1200)
+            # relecture : le menu peut s'etre referme au clic -> on le rouvre pour verifier l'etat
+            ok = it.get_attribute("aria-checked") == "true" if it.is_visible() else None
+            if ok is None:
+                menu.click(timeout=5000)
+                page.wait_for_timeout(1200)
+                again = [i for i in page.locator("[role=menuitemcheckbox],[role=menuitem]").all()
+                         if i.is_visible() and item_rx.search((i.get_attribute("aria-label") or "") + " "
+                                                              + (i.inner_text(timeout=300) or ""))]
+                ok = bool(again) and again[0].get_attribute("aria-checked") == "true"
+            if page.locator("[role=menu]").count() and page.locator("[role=menu]").first.is_visible():
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(600)
+            print(f"  [{ia}] recherche web {'activee' if ok else 'NON confirmee'}", flush=True)
+            if ok:
+                return True
+        except Exception as e:
+            print(f"  [{ia}] recherche web : {type(e).__name__}", flush=True)
+    print(f"  [{ia}] recherche web introuvable : envoi sans (compte deconnecte ?)", flush=True)
+    return False
+
+
 def run_one(ctx, ia: str, prompt: str) -> dict:
     page = ctx.new_page()
     try:
@@ -482,6 +535,7 @@ def run_one(ctx, ia: str, prompt: str) -> dict:
         def send():
             if not ensure_private(page, ia):
                 raise RuntimeError("mode prive / temporaire introuvable : demande NON envoyee (historique de Wilson protege)")
+            ensure_web(page, ia)
             for essai in range(3):
                 box = find_input(page)
                 try:
