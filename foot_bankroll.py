@@ -282,7 +282,7 @@ def _player_odds_ok(x):
     """Fourchette de cote d'un pari joueur. Buteurs : plafond remesure chaque nuit (foot_player_lab, 09/12/2026 :
     entre 2,5 et 5 le bookmaker prend une marge enorme, 11-19 % de buteurs reels pour 28 % annonces ; 2,50 au depart)."""
     lo, hi = RULES["player_odds"]
-    if x.get("market") == "goal":
+    if x.get("market") in ("goal", "dec"):    # decisif (buteur ou passeur) : meme plafond que les buteurs (09/12)
         try:
             import foot_player_lab as FPL
             hi = min(hi, FPL.scorer_odds_max())
@@ -406,12 +406,17 @@ def decide(state, now=None, sp="foot"):
         for x in ps:
             c = _conf(x)
             if c and _player_odds_ok(x): rows.append((rank[c[0]], -(x.get("p_fair") or x["p"]), x, c))
-        for _, _, x, (conf, frac) in sorted(rows, key=lambda r: (r[0], r[1])):
+        # 09/12/2026 (Wilson : « a toi de jauger ») : buteurs et joueurs decisifs (stars, cote <= plafond) d'abord ;
+        # les passeurs seulement s'il reste une place, mise / 2 (suivi des titulaires : passeurs perdants a tout plafond,
+        # -29 % a -73 %, cote annoncant ~25 % pour 16 % reels ; decisif sur stars 11/16, buteur <= 2,50 8/13)
+        prio = lambda x: 1 if x.get("market") == "ast" else 0
+        for _, _, x, (conf, frac) in sorted(rows, key=lambda r: (prio(r[2]), r[0], r[1])):
             if n_player >= RULES["per_day_player"]: break
             if x["match_id"] in used_pl: continue
             tag = PTAG.get(x.get("market"), "prop")
             if tag != "prop":
-                stake = _round(room(min(frac, RULES["player_max"]) * brake * base, x["price"], rank[conf]))
+                half = 0.5 if x.get("market") == "ast" else 1.0
+                stake = _round(room(min(frac, RULES["player_max"]) * half * brake * base, x["price"], rank[conf]))
             else:
                 stake = _round(room(frac * brake * base * odds_factor(x["price"]), x["price"], rank[conf]))
             if stake < RULES["min_stake"]: continue

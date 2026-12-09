@@ -92,6 +92,10 @@ def measure(at=None):
         measure_single(res)
     except Exception as e:
         res["single_erreur"] = f"{type(e).__name__}: {e}"[:200]
+    try:
+        measure_other(res)
+    except Exception as e:
+        res["autres_erreur"] = f"{type(e).__name__}: {e}"[:200]
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
 
@@ -159,6 +163,10 @@ def report_line(res):
                      for c, v in res["table"].items())
     line = (f"Buteurs de la bankroll : cote max {res['scorer_odds_max']:.2f}{chg} — sur {RECENT_DAYS} j, {t['w']}/{t['n']} "
             f"gagnés. Rejeu par plafond : {alt}")
+    for k, lab in (("decisif", "Joueur décisif"), ("passeur", "Passeurs (priorité basse, mise / 2)")):
+        v = (res.get(k) or {}).get("recent")
+        if v and v["n"]:
+            line += f"\n{lab} (cote ≤ {res[k]['cap']:.2f}) sur {RECENT_DAYS} j : {v['w']}/{v['n']} {100 * v['roi']:+.0f} %"
     if res.get("single_table"):
         e = res["single_edge_min"]
         se = " · ".join(f"≥ +{100 * float(k):.0f} pts : {v['recent']['w']}/{v['recent']['n']}"
@@ -168,6 +176,30 @@ def report_line(res):
                  + ("" if e == res["single_avant"] else f" (changé, avant {100 * res['single_avant']:.0f} pts)")
                  + f". Rejeu 1N2 sur {RECENT_DAYS} j : {se}")
     return line
+
+
+# ---- joueur decisif et passeurs (09/12) : suivis chaque nuit sur le meme rejeu (2 par jour, plus probables d'abord) ----
+def _cands_other():
+    T = json.loads(TRACK.read_text(encoding="utf-8"))
+    dec, ast = [], []
+    for r in T.get("rows") or []:
+        og, oa = r.get("o_goal"), r.get("o_ast")
+        if oa:
+            ast.append({"day": r["ko"][:10], "eid": r["eid"], "price": oa, "p_fair": min(1 / oa * 0.9, 0.95), "y": r["ast"]})
+        if og and oa:
+            price = round(1 / (1 - (1 - 1 / og) * (1 - 1 / oa)), 2)      # cote calculee, comme la bankroll
+            pf = 1 - (1 - min(1 / og * 0.9, 0.95)) * (1 - min(1 / oa * 0.9, 0.95))
+            dec.append({"day": r["ko"][:10], "eid": r["eid"], "price": price, "p_fair": pf, "y": int(r["goal"] or r["ast"])})
+    return dec, ast
+
+
+def measure_other(res):
+    now = datetime.now(timezone.utc)
+    since = (now - timedelta(days=RECENT_DAYS)).strftime("%Y-%m-%d")
+    dec, ast = _cands_other()
+    res["decisif"] = {"cap": res["scorer_odds_max"], "recent": _replay(dec, res["scorer_odds_max"], since)}
+    res["passeur"] = {"cap": 5.0, "recent": _replay(ast, 5.0, since)}
+    return res
 
 
 if __name__ == "__main__":
