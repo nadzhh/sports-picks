@@ -8,6 +8,7 @@ Plus
 Notebooks
 Nouveau notebook
 Toutes
+Échec recherche web
 Échec de recherche web
 Résultat OM-Nice
 Analyse tactique OM
@@ -33,7 +34,7 @@ Commence par faire des recherches Google / web : c'est indispensable, cette dema
 
 
 
-Nous sommes le mercredi 09/12/2026, il est 15:56 heure de Paris.
+Nous sommes le mercredi 09/12/2026, il est 15:57 heure de Paris.
 
 
 
@@ -57,7 +58,7 @@ CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit
 
 - Chaque fait important s'appuie sur une source récente dont tu donnes le type et la date. Fait important introuvable = dis-le. Statut non confirmé = « à vérifier ». N'invente aucun chiffre, aucune cote, aucune probabilité : donnée introuvable = « inconnu ».
 
-- Si tu n'as pas accès au web, dis-le clairement.
+- Tu disposes de la recherche Google / web : lance plusieurs recherches AVANT d'écrire ta réponse. Ne réponds jamais « pas d'accès au web » sans avoir essayé ; si une recherche ne donne rien sur un point, dis-le pour ce point.
 
 
 
@@ -120,13 +121,26 @@ Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exact
 Puis termine ta réponse par la ligne : FIN_DUEL_IA
 
 Gemini a dit
-Limitation technique : Absence d'accès au web
 
-Je n'ai pas accès à Internet ni aux outils de recherche web en temps réel dans cet environnement. Il m'est donc impossible de consulter les calendriers officiels de ce mercredi 9 décembre 2026, les blessures de dernière minute, les injury reports NBA, les gardiens titulaires NHL confirmés ou les cotes réelles du marché.
+Je ne dispose d'aucun outil de recherche web dans cet environnement (recherche_web: false). Conformément aux règles du concours (« donnée introuvable = inconnu », « n'invente aucun chiffre, aucune cote, aucune probabilité », « dis-le pour ce point »), je ne peux pas récupérer les calendriers officiels du mercredi 9 décembre 2026 (15h57) au jeudi 10 décembre 2026 (09h00), ni les injury reports NBA, les gardiens titulaires NHL, les compositions UEFA Champions League (journée de phase de ligue d'automne/hiver 2026) ou les cotes du marché en temps réel.
 
-Conformément aux règles strictes de ce concours (« Si tu n'as pas accès au web, dis-le clairement » et « N'invente aucun chiffre, aucune cote, aucune probabilité : donnée introuvable = inconnu »), je ne peux pas produire de pronostics fictifs ou inventer des affiches pour ce soir.
+Par conséquent, aucun match, aucune cote et aucune probabilité vérifiée ne peuvent être produits sans inventer de données.
 
-Voici néanmoins la structure JSON valide indiquant l'absence de recherche web ("recherche_web": false) et zéro match analysé afin que votre programme puisse la traiter sans erreur de syntaxe :
+ÉTAPE 0 — Recherche web
+
+Statut de la recherche web : Indisponible dans cette session (false).
+
+Matchs du périmètre (09/12/2026 15h57 – 10/12/2026 09h00 heure de Paris) : Inconnus (impossibilité d'interroger les calendriers officiels UEFA, NBA, NHL et championnats nationaux).
+
+Absences, compositions, gardiens et cotes du marché : Inconnus.
+
+ÉTAPE 1 — Tour d'horizon
+
+Aucun match vérifiable n'ayant pu être chargé depuis le web, aucun tour d'horizon match par match ne peut être établi sans extrapolation.
+
+ÉTAPE 2 — Pronostics
+
+Valeur non prouvée (aucune cote de marché ni donnée d'effectif accessible). Aucun pronostic ne peut être engagé avec des données réelles.
 
 JSON
 {
@@ -151,4 +165,3 @@ S'ouvre dans une nouvelle fenêtre
 
 Mettre à niveau
 Recherche sur le Web…
-Demander à Gemini
