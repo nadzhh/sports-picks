@@ -136,6 +136,14 @@ def scan(dry=False):
     if not keys:   # sans cle, ne pas marquer le balayage comme fait (scanned_at) : il serait cru a jour
         print("  [!] value bets : aucune cle The Odds API dans l'environnement")
         return []
+    # 09/12/2026 : solde REEL de chaque cle (appel gratuit), sinon un solde retenu « epuise » en novembre bloquait le
+    # balayage pour toujours (aucun appel -> jamais de mise a jour -> recharge mensuelle jamais vue : arret depuis le 07/12)
+    for n, k in keys:
+        try:
+            _, st["quota"][n] = _get("/sports", {}, k)
+        except Exception as e:
+            print(f"  [!] solde de la cle {n} illisible : {type(e).__name__}")
+    print("  soldes Odds API : " + ", ".join(f"{n} {st['quota'].get(n)}" for n, _ in keys))
     new, n_ev = [], 0
     for skey, (sport, title, markets, slug) in SPORTS.items():
         try:
