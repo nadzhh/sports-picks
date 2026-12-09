@@ -704,6 +704,28 @@ class Live:
         return max((wake - now).total_seconds(), 60)
 
 
+def other_work(now):
+    """Raisons de rester en veille sans match NBA dans les 36 h (09/12/2026 : pause de la NBA Cup ; la veille s'est
+    arretee a 03:04 UTC pendant Spurs @ Grizzlies -> pari De'Aaron Fox jamais regle, soiree de C1 et NHL sans veille) :
+    un pari ouvert dans une bankroll, un match de foot ou de NHL qui commence dans les 36 h ou a commence il y a
+    moins de 4 h (cotes ESPN relevees par la veille elle-meme)."""
+    why = []
+    for f in ("data/nba_bankroll.json", "data/foot_bankroll.json", "data/nhl_bankroll.json"):
+        try:
+            if any(b.get("status") == "open" for b in json.loads(Path(f).read_text(encoding="utf-8")).get("bets", [])):
+                why.append(f"pari ouvert ({Path(f).stem})")
+        except (OSError, ValueError):
+            pass
+    for f, lab in (("data/espn_foot_odds.json", "foot"), ("data/espn_nhl_odds.json", "NHL")):
+        try:
+            fair = json.loads(Path(f).read_text(encoding="utf-8")).get("fair") or {}
+            if any(-timedelta(hours=4) <= _t(v["commence"]) - now <= HORIZON for v in fair.values() if v.get("commence")):
+                why.append(f"match {lab} dans les 36 h ou en cours")
+        except (OSError, ValueError, KeyError):
+            pass
+    return why
+
+
 def code_changed(start):
     """Vrai si le code publie sur master (.py, .js, ce workflow) differe de celui charge au demarrage : la veille
     se relance alors d'elle-meme (avant le 04/11/2026, il fallait annuler le run a la main)."""
@@ -742,9 +764,12 @@ def main():
         except Exception:
             pass
         left = a.max_minutes * 60 - (time.time() - t0)
-        if not a.loop or not games:
-            print("Veille terminee" + (" : aucun match dans les 36 h" if a.loop else ""))
+        other = [] if games or not a.loop else other_work(now)
+        if not a.loop or not (games or other):
+            print("Veille terminee" + (" : aucun match dans les 36 h, aucun pari ouvert" if a.loop else ""))
             break
+        if other and not games:
+            print("Pas de match NBA dans les 36 h, veille maintenue : " + ", ".join(other), flush=True)
         if a.loop and not a.no_push and code_changed(start):
             Path(CONTINUE_FLAG).write_text(now.isoformat(), encoding="utf-8")
             print("Nouveau code sur master : relance de la veille"); break
