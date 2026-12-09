@@ -7,7 +7,9 @@ Fragment duel.html charge par site_nav.py a la premiere ouverture (comme hockey.
 Pas de style= en ligne (optimize_html les fige en classes) : CSS statique en tete du fragment, classes du-*, et les
 graphiques d'analyse reprennent bank_charts.py (memes visuels que les Bankroll IA).
 
-Argent : chaque IA engage 0,5 / 1 / 2 unites par pronostic ; 1 u = 1 € (Wilson 07/12). Capital de depart 100 € par IA.
+Argent : jusqu'au 09/12, chaque IA engage 0,5 / 1 / 2 unites par pronostic (1 u = 1 €, Wilson 07/12) ; depuis le
+10/12 (Wilson 09/12), elle engage 15 % de son capital par jour, reparti par elle sur ses 5 pronostics (1 a 8 % chacun),
+converti en € par ia_duel.save_run (p["mise"] en €, p["mise_pct"] en %). Capital de depart 100 € par IA, courbe continue.
 Gain d'un pari gagne = mise x (cote - 1), a la cote du marche ANNONCEE par l'IA (non verifiee) ; sans cote annoncee,
 cote juste 1/p (gain attendu nul : l'IA n'y gagne rien), signale. Classement au capital ; Brier et calibration a cote.
 """
@@ -94,6 +96,15 @@ def load():
 # ─── argent ──────────────────────────────────────────────────────────────────
 def stake(p):
     return p.get("mise") or 1.0
+
+
+def _mise_txt(p):
+    """« 5,60 € · 5 % » depuis le 10/12 (part du capital), « 1 € » avant ; part annoncee par l'IA si ajustee."""
+    if p.get("mise_pct") is None:
+        return f'{_fr(stake(p), 1).replace(",0", "")} €'
+    adj = p.get("mise_pct_ia")
+    return (f'{_fr(stake(p))} € <span class="du-tag">{_fr(p["mise_pct"], 1).replace(",0", "")} %'
+            + (f' (annoncé {_fr(adj, 1).replace(",0", "")} %)' if adj is not None else "") + '</span>')
 
 
 def odds_used(p):
@@ -183,10 +194,12 @@ def _ranking(runs):
             f'<p class="eb-note">⚠ {n_tot} pronostic(s) réglé(s) au total : à ce stade, le classement relève surtout du '
             'hasard. Il faut environ 100 pronostics réglés par IA (3 à 6 semaines à 5 par jour) avant de conclure.</p>')
     return ('<div class="eb-card"><h3 class="eb-h">🥊 Duel des IA <small>même demande chaque jour à 14:30 · '
-            f'{START:.0f} € de départ chacune · 1 u = 1 €</small></h3><div class="eb-scroll"><table class="eb-tbl eb-cards">'
+            f'{START:.0f} € de départ chacune · 15 % du capital engagé par jour</small></h3><div class="eb-scroll"><table class="eb-tbl eb-cards">'
             '<tr><th>#</th><th>IA</th><th>Capital</th><th>Gains</th><th>ROI</th><th>Cote moy.</th><th>Bilan</th><th>Réussite / annoncée</th>'
             f'<th>Brier</th><th>Jours</th></tr>{rows}</table></div>{warn}'
-            '<p class="eb-note">Chaque IA engage 0,5, 1 ou 2 unités par pronostic selon sa confiance (1 u = 1 €). Gain à la '
+            '<p class="eb-note">Depuis le 10/12, chaque IA engage <b>15 % de son capital par jour</b>, qu’elle répartit elle-même '
+            'sur ses 5 pronostics (1 à 8 % chacun) : une IA qui gagne mise plus, une IA qui perd mise moins (jusqu’au 09/12 : '
+            '0,5, 1 ou 2 € par pronostic). Gain à la '
             '<b>cote du marché annoncée par l’IA</b> (non vérifiée)' + (f' ; {est} pronostic(s) sans cote annoncée, comptés à '
                                                                        'la cote juste (gain nul en moyenne)' if est else '')
             + '. <b>Cote moy.</b> : cote moyenne de tous ses pronostics, et celle de ses pronostics gagnés. '
@@ -292,7 +305,11 @@ def _breakdown(runs):
 
     sport = lambda p: SPORT.get(p.get("sport"), "Autre")
     conf = lambda p: CONF.get((p.get("confiance") or "").lower(), "?")
-    units = lambda p: f"{_fr(stake(p), 1)} €".replace(",0 €", " €")
+    def units(p):
+        x = p.get("mise_pct")
+        if x is None:                                   # jusqu'au 09/12 : 0,5 / 1 / 2 €
+            return f"{_fr(stake(p), 1)} €".replace(",0 €", " €")
+        return "1 – 2 %" if x <= 2 else "2,1 – 4 %" if x <= 4 else "4,1 – 6 %" if x <= 6 else "6,1 – 8 %"
     joueur = lambda p: "Pari joueur" if p.get("joueur") else "Pari équipe / match"
 
     def tranche(p):
@@ -303,7 +320,7 @@ def _breakdown(runs):
             + table("Par sport", sport, list(SPORT.values()) + ["Autre"])
             + table("Par type de pari", joueur, ["Pari équipe / match", "Pari joueur"])
             + table("Par confiance annoncée", conf, ["élevée", "moyenne", "faible", "?"])
-            + table("Par mise", units, ["0,5 €", "1 €", "1,5 €", "2 €"])
+            + table("Par mise", units, ["1 – 2 %", "2,1 – 4 %", "4,1 – 6 %", "6,1 – 8 %", "0,5 €", "1 €", "1,5 €", "2 €"])
             + table("Par tranche de cote", tranche, ["≤ 1,60", "1,61 – 2,00", "2,01 – 3,00", "> 3,00"])
             + '</div>')
 
@@ -365,7 +382,7 @@ def _pick_rows(r):
                  f'<td class="n">{round(100 * p["p"]) if p.get("p") else "–"} %</td>'
                  f'<td class="n">{_fr(o)}' + (' <span class="du-tag">juste</span>' if est else
                                               (f' <span class="du-tag">{_e(p.get("source_cote"))}</span>' if p.get("source_cote") else ""))
-                 + f'</td><td class="n">{_fr(stake(p), 1).replace(",0", "")} €</td>'
+                 + f'</td><td class="n">{_mise_txt(p)}</td>'
                  f'<td class="n">{_fr(p["cote_minimale"]) if p.get("cote_minimale") else "–"}</td>'
                  f'<td>{res}</td><td class="eb-cause">{proof}</td></tr>')
     return rows

@@ -78,9 +78,83 @@ def prompt_version(ia: str) -> int:
     return PROMPT_FOR.get(ia, PROMPT_VERSION)
 
 
+# Mises en % du capital (Wilson 09/12/2026, a partir du 10/12) : « 15 % doivent etre paries, a l'IA de gerer les
+# pourcentages » pour une vue plus globale que des mises fixes de 0,5 / 1 / 2 €. Bornes choisies par Wilson : 1 a 8 %
+# par pronostic ; la courbe continue (capital actuel de chaque IA). La demande reste la MEME pour toutes les IA (en %) :
+# la conversion en € se fait ici, au capital de chaque IA au moment du passage (save_run).
+PCT_FROM = "2026-12-10"
+PCT_TOTAL, PCT_MIN, PCT_MAX = 15.0, 1.0, 8.0
+PCT_RULES = """RÉPARTITION DES MISES — OBLIGATOIRE
+- Tu engages EXACTEMENT 15 % de ton capital au total sur tes 5 pronostics, ni plus ni moins.
+- C'est toi qui répartis selon ta confiance : chaque pronostic entre 1 % et 8 % du capital (par exemple 5 + 4 + 3 + 2 + 1, ou 3 + 3 + 3 + 3 + 3, ou 8 + 3 + 2 + 1 + 1 avec un pronostic « plaisir » à 1 %).
+- Vérifie que la somme de tes cinq « mise_pct » fait bien 15.
+
+"""
+
+
+def pct_mode(day: str) -> bool:
+    return day >= PCT_FROM
+
+
+def _pct_prompt(text: str) -> str:
+    """Demandes v1 / v4 : unites 0,5 / 1 / 2 -> % du capital, 15 % au total (meme texte pour toutes les IA)."""
+    for a, b in (
+        ("Chaque IA engage des unités fictives sur ses pronostics ; une fois les matchs joués, on note la justesse de ses "
+         "probabilités (score de Brier) et l'évolution de son capital d'unités à la cote du marché.",
+         "Chaque IA gère un capital fictif : chaque jour, elle en engage exactement 15 % sur ses 5 pronostics ; une fois "
+         "les matchs joués, on note la justesse de ses probabilités (score de Brier) et l'évolution de son capital à la "
+         "cote du marché."),
+        ("nombre d'unités engagées (0,5 / 1 / 2 selon ta confiance)", "part du capital engagée (en %, voir RÉPARTITION DES MISES)"),
+        ('"unites": <0.5 ou 1 ou 2>', '"mise_pct": <part du capital en %, entre 1 et 8 ; les cinq font 15 au total>'),
+        ("FORMAT DE SORTIE (obligatoire", PCT_RULES + "FORMAT DE SORTIE (obligatoire"),
+    ):
+        if a not in text:
+            raise ValueError(f"demande sans le passage a remplacer : {a[:50]}")
+        text = text.replace(a, b)
+    return text
+
+
+def alloc_pct(raw: list) -> list:
+    """Parts annoncees par l'IA -> parts qui font PCT_TOTAL, chacune entre PCT_MIN et PCT_MAX, proportions gardees
+    (une part bornee est figee, le reste est re-reparti). Part absente = moyenne des autres (aucune : parts egales)."""
+    n = len(raw)
+    if not n:
+        return []
+    if n * PCT_MAX <= PCT_TOTAL:
+        return [PCT_MAX] * n
+    given = [x for x in raw if x and x > 0]
+    fill = sum(given) / len(given) if given else 1.0
+    v = [x if x and x > 0 else fill for x in raw]
+    fixed = {}
+    for _ in range(n + 1):
+        free = [i for i in range(n) if i not in fixed]
+        rem = PCT_TOTAL - sum(fixed.values())
+        tot = sum(v[i] for i in free)
+        new = {i: v[i] * rem / tot for i in free}
+        out = {i: (PCT_MAX if x > PCT_MAX else PCT_MIN) for i, x in new.items() if x > PCT_MAX or x < PCT_MIN}
+        if not out:
+            fixed.update(new)
+            break
+        fixed.update(out)
+    return [round(fixed[i], 2) for i in range(n)]
+
+
+def capital_now(ia: str) -> float:
+    """Capital de l'IA d'apres les pronostics deja regles (100 € au depart), comme le classement du site."""
+    try:
+        import ia_duel_settle
+        import ia_duel_site
+        st = ia_duel_site.stats(ia_duel_settle.merged()["runs"]).get(ia)
+        return round(st["capital"], 2) if st else ia_duel_site.START
+    except Exception as e:
+        print(f"  [!] capital de {ia} introuvable ({type(e).__name__}: {e}) : 100 € pris par defaut", flush=True)
+        return 100.0
+
+
 def build_prompt(now: datetime, version: int = None) -> str:
     v = version or PROMPT_VERSION
-    return {4: build_prompt_v4, 3: build_prompt_v3, 2: build_prompt_v2}.get(v, build_prompt_v1)(now)
+    text = {4: build_prompt_v4, 3: build_prompt_v3, 2: build_prompt_v2}.get(v, build_prompt_v1)(now)
+    return _pct_prompt(text) if v in (1, 4) and pct_mode(f"{now:%Y-%m-%d}") else text
 
 
 def build_prompt_v3(now: datetime) -> str:
@@ -246,7 +320,7 @@ def clean_pick(p: dict) -> dict:
     out["rang"] = p.get("rang")
     if not out["pari"]:
         out["pari"] = p.get("prevision")       # demande v2 (« previsions ») : meme champ cote site
-    for k in ("ligne", "p", "cote_trouvee", "cote_minimale", "mise"):
+    for k in ("ligne", "p", "cote_trouvee", "cote_minimale", "mise", "mise_pct"):
         out[k] = num(p.get(k))
     if out["mise"] is None:
         out["mise"] = num(p.get("unites"))
@@ -744,6 +818,17 @@ def save_run(db: dict, ia: str, now: datetime, res: dict) -> dict:
         "picks": [clean_pick(p) for p in payload.get("picks", []) if isinstance(p, dict)],
         "raw": raw.relative_to(ROOT).as_posix(),
     }
+    if pct_mode(entry["date"]) and entry["picks"]:     # mises en % du capital (depuis le 10/12) -> euros
+        cap = capital_now(ia)
+        raw = [p.get("mise_pct") for p in entry["picks"]]
+        pcts = alloc_pct(raw)
+        for p, x, y in zip(entry["picks"], raw, pcts):
+            if x != y:
+                p["mise_pct_ia"] = x                   # part annoncee par l'IA, avant ajustement a 15 % / bornes
+            p["mise_pct"] = y
+            p["mise"] = round(cap * y / 100, 2)
+        entry["mises"] = {"mode": "pct", "total": PCT_TOTAL, "capital": cap,
+                          "ajuste": any(abs((x or 0) - y) > 0.05 for x, y in zip(raw, pcts))}
     if res.get("error"):
         entry["error"] = res["error"]
     if res.get("modele"):
