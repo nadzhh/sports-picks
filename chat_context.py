@@ -359,10 +359,16 @@ def money(now):
     return out
 
 
+def lectures(now):
+    """Bilan des lectures suivies du chat (chat_lectures, 09/12/2026) : Claude voit ses propres erreurs."""
+    import chat_lectures
+    return chat_lectures.brief_lines()
+
+
 def briefing(now=None, focus=""):
     now = now or datetime.now(timezone.utc)
     parts = []
-    for f in (reliability, nba, foot, money):
+    for f in (reliability, nba, foot, money, lectures):
         try:
             parts.append("\n".join(f(now, focus=focus) if f is foot else f(now)))
         except Exception as e:

@@ -297,6 +297,12 @@ def split_sims(txt):
     return "\n".join(keep).strip(), sims[:2] + boosts_[:4]
 
 
+def _no_lect(txt):
+    """Texte sans les lignes « LECTURE: » (message d'attente d'une simulation : la lecture finale vient apres)."""
+    return "\n".join(l for l in txt.splitlines()
+                     if not l.strip().strip("`*_ ").lstrip("🔎📌 ").upper().startswith("LECTURE")).strip()
+
+
 def handle(fire, uid, msg, recent):
     t0 = time.time()
     PERF.clear()
@@ -344,7 +350,7 @@ def handle(fire, uid, msg, recent):
             sims = [r for r in reqs if not r.get("_boost")]
             if sims:   # une simulation prend 1-2 min : on previent ; un boost se chiffre en quelques secondes
                 fire.add(uid, {"role": "assistant", "at": datetime.now(timezone.utc), "reply_to": msg["_id"],
-                               "text": (txt + "\n\n" if txt else "") + "⏳ Je lance la simulation demandée ("
+                               "text": (_no_lect(txt) + "\n\n" if txt else "") + "⏳ Je lance la simulation demandée ("
                                        + " ; ".join(f"{r.get('sport')} {r.get('n', 10000)} matchs" + (f", sans {', '.join(r.get('absents') or [])}" if r.get("absents") else "")
                                                     for r in sims) + "), réponse dans une à deux minutes."})
 
@@ -370,6 +376,16 @@ def handle(fire, uid, msg, recent):
         ok = save_ideas(ideas, msg)
         txt += "\n\n" + "\n".join(f"💡 Idée notée{'' if ok else ' (enregistrement à vérifier)'} : {i}" for i in ideas) \
                + "\nJe la garde de côté : on la verra ensemble lors de ta prochaine session de travail sur SportsPicks."
+    try:   # lectures suivies (Wilson, 09/12/2026) : 1-2 temoins par analyse, regles ensuite sur les stats reelles
+        import chat_lectures
+        txt, lect = chat_lectures.split(txt)
+        conf, n_lect = chat_lectures.record(lect, msg.get("ctx"), msg.get("_id", ""))
+        if conf:
+            txt += "\n\n" + "\n".join(conf)
+        if n_lect:
+            chat_lectures.publish(f"Lectures de Claude : {n_lect} lecture(s) notee(s) depuis le chat")
+    except Exception as e:
+        print(f"  [!] lectures : {type(e).__name__}: {str(e)[:200]}", flush=True)
     txt, new_memos = split_memos(txt)
     for m in new_memos:   # memoire durable : relue a chaque question (« Nouvelle » ne l'efface pas)
         fire.add(uid, {"role": "memo", "text": m, "at": datetime.now(timezone.utc), "reply_to": msg["_id"]})
@@ -404,7 +420,8 @@ def git_pull(start):
     subprocess.run(["git", "pull", "--rebase", "-q", "origin", "master"], capture_output=True, timeout=120)
     r = subprocess.run(["git", "diff", "--quiet", start, "HEAD", "--", "chat_bot.py", "chat", "chat_context.py", "sim_tool.py", "live_tool.py", "boosts.py", "boost_model.py", ".github/workflows/chat.yml",
                         "nba_sim_bilan.py", "foot_sim_bilan.py", "notify.py", "nba_bankroll.py",
-                        "ia_duel_settle.py", "ia_duel_site.py", "bank_charts.py", "ia_duel_compo.py", "foot_player_props.py"], capture_output=True, timeout=60)
+                        "ia_duel_settle.py", "ia_duel_site.py", "bank_charts.py", "ia_duel_compo.py", "foot_player_props.py",
+                        "chat_lectures.py"], capture_output=True, timeout=60)
     return bool(start) and r.returncode == 1
 
 
@@ -504,6 +521,13 @@ def main():
             duel = ia_duel_settle.Settler()
         except Exception as e:
             print(f"  [!] duel IA indisponible : {type(e).__name__}: {e}", flush=True)
+    lectures = None
+    if os.environ.get("CHAT_WRITE"):
+        try:   # lectures du chat (09/12/2026) : reglees ici des la fin des matchs (stats ESPN)
+            import chat_lectures
+            lectures = chat_lectures.Ticker()
+        except Exception as e:
+            print(f"  [!] lectures indisponibles : {type(e).__name__}: {e}", flush=True)
     fire.token()
     start = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     print(f"[chat] relais pret ({len(uids)} compte(s) autorise(s))", flush=True)
@@ -538,6 +562,11 @@ def main():
                 duel.tick()
             except Exception as e:
                 print(f"  [!] duel IA : {type(e).__name__}: {str(e)[:200]}", flush=True)
+        if lectures is not None:
+            try:
+                lectures.tick()
+            except Exception as e:
+                print(f"  [!] lectures : {type(e).__name__}: {str(e)[:200]}", flush=True)
         if a.once or not a.loop: break
         if time.time() - t0 > a.max_minutes * 60:
             CONTINUE_FLAG.write_text("1")
