@@ -233,7 +233,12 @@ def odds_factor(d):
 # bookmaker, je m'en branle de la marge, je veux des paris gagnants ») : on joue ce qui PASSE. Probabilite du marche
 # d'abord (la plus juste mesuree) ; ma simulation ne sert plus que de veto (elle voit un danger -> pas de pari) ; la
 # marge n'entre plus dans le choix. Combines faits de gros favoris (>= 65 %, cote 1,10-1,60), 2 a 4 matchs.
-ACCORD = (-0.10, 1.0)         # paris simples : simulation pas plus de 10 pts sous le marche (veto)
+ACCORD = (-0.10, 1.0)         # paris JOUEUR : simulation pas plus de 10 pts sous le marche (veto)
+# Paris SIMPLES (audit du 09/12/2026, Wilson : « soigner la plaie ») : la simulation doit voir au moins 3 pts DE PLUS
+# que le marche. Historique de la simu (249 matchs, 1N2 cote 1,25-3) : simu >= marche + 3 pts -> 33 paris, 58 % gagnes,
+# ROI +18,5 % (positif avant ET depuis le 20/11) ; simu sous le marche (autorise jusque-la) -> 113 paris, ROI -11 %.
+# Bankroll : 7/8 quand la simu etait au-dessus, 2/7 sinon.
+ACCORD_SINGLE = (0.03, 1.0)
 # Jambes de combines (favoris >= 65 %) : PAS de veto. Mesure (69 favoris de l'historique, clôture Pinnacle) : la simulation
 # ne repere pas ceux qui tombent (11 sur 11 gagnes quand elle etait 10 pts et plus SOUS le marche).
 LEG_ACCORD = (-1.0, 1.0)
@@ -250,7 +255,17 @@ PTAG = {"goal": "buteur", "ast": "passeur", "dec": "décisif"}   # marche joueur
 def _conf(x):
     """(niveau, part du capital) ou None : accord simulation / marche, puis probabilite du marche."""
     ps, pm = x.get("p_sim"), x.get("p_fair") or x["p"]
-    if ps is not None and not ACCORD[0] <= ps - pm <= ACCORD[1]: return None
+    single_foot = x.get("sport", "foot") == "foot" and not (x.get("market") in ("goal", "ast", "dec") or x.get("kind") == "player")
+    if single_foot:       # seuil remesure chaque nuit (foot_player_lab.single_edge_min, 3 pts au depart)
+        try:
+            import foot_player_lab as FPL
+            acc = (FPL.single_edge_min(), ACCORD_SINGLE[1])
+        except Exception:
+            acc = ACCORD_SINGLE
+    else:
+        acc = ACCORD      # NBA / NHL : regle inchangee (la preuve ne porte que sur le foot)
+    if single_foot and ps is None: return None         # pas de simulation : pas d'avantage mesurable
+    if ps is not None and not acc[0] <= ps - pm <= acc[1]: return None
     if x.get("market") in ("goal", "ast", "dec"):   # dec : joueur decisif (08/12/2026), meme plafond de 5 %
         # buteur / passeur : jamais ecartes, mise adaptee (Wilson 07/12 : « je ne veux pas que tu ecartes les buteurs /
         # passeurs, il faut juste adapter la mise, max 5 % ») ; les plus probables d'abord (rows trie par p_fair)

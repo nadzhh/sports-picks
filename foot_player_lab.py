@@ -88,7 +88,66 @@ def measure(at=None):
             best = c
     res = {"at": at or now.isoformat(timespec="minutes"), "scorer_odds_max": best, "avant": cur,
            "lignes": len(C), "table": table}
+    try:
+        measure_single(res)
+    except Exception as e:
+        res["single_erreur"] = f"{type(e).__name__}: {e}"[:200]
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    return res
+
+
+# ---- paris simples (audit du 09/12) : avantage minimal de la simulation sur le marche, remesure chaque nuit ----
+HIST = Path("data/foot_sim_history.json")
+EDGES = (0.0, 0.03, 0.05, 0.08)
+DEFAULT_EDGE = 0.03
+SINGLE_ODDS = (1.25, 3.0)
+EDGE_MIN_BETS = 30
+
+
+def single_edge_min():
+    """Avantage minimal (simulation - marche) d'un pari simple foot de la bankroll (adopte, sinon 3 pts)."""
+    try:
+        v = json.loads(OUT.read_text(encoding="utf-8")).get("single_edge_min")
+        return DEFAULT_EDGE if v is None else float(v)
+    except (OSError, ValueError):
+        return DEFAULT_EDGE
+
+
+def _singles(since=None):
+    """(ecart simu - marche, cote, gagne) des issues 1N2 de l'historique de la simulation (cote DraftKings)."""
+    H = json.loads(HIST.read_text(encoding="utf-8")).get("games") or {}
+    out = []
+    for g in H.values():
+        o, pc, f = g.get("odds") or {}, g.get("p_cal") or {}, g.get("final")
+        if not f or not pc or not all(o.get(k) for k in "1X2") or (since and g.get("day", "") < since):
+            continue
+        s = sum(1 / o[k] for k in "1X2")
+        res = "1" if f[0] > f[1] else "X" if f[0] == f[1] else "2"
+        for k in "1X2":
+            if SINGLE_ODDS[0] <= o[k] <= SINGLE_ODDS[1] and pc.get(k) is not None:
+                out.append((pc[k] - (1 / o[k]) / s, o[k], k == res))
+    return out
+
+
+def measure_single(res):
+    now = datetime.now(timezone.utc)
+    since = (now - timedelta(days=RECENT_DAYS)).strftime("%Y-%m-%d")
+    R, Rr = _singles(), _singles(since)
+    tab = {}
+    for e in EDGES:
+        for lab, rows in (("tout", R), ("recent", Rr)):
+            sel = [r for r in rows if r[0] >= e]
+            n = len(sel)
+            tab.setdefault(str(e), {})[lab] = {"n": n, "w": sum(r[2] for r in sel),
+                                              "roi": round(sum((r[1] - 1) if r[2] else -1 for r in sel) / n, 4) if n else None}
+    cur = single_edge_min()
+    best = cur
+    rc = tab.get(str(cur), {}).get("recent") or {}
+    for e in EDGES:
+        r = tab[str(e)]["recent"]
+        if r["n"] >= EDGE_MIN_BETS and r["roi"] is not None and r["roi"] > 0 and                 (rc.get("roi") is None or r["roi"] >= rc["roi"] + MARGIN_GAP) and                 (best == cur or r["roi"] > tab[str(best)]["recent"]["roi"]):
+            best = e
+    res.update(single_edge_min=best, single_avant=cur, single_table=tab)
     return res
 
 
@@ -98,8 +157,17 @@ def report_line(res):
     alt = " · ".join(f"≤ {float(c):.2f} : {v['recent']['w']}/{v['recent']['n']}"
                      + (f" {100 * v['recent']['roi']:+.0f} %" if v['recent']['roi'] is not None else "")
                      for c, v in res["table"].items())
-    return (f"Buteurs de la bankroll : cote max {res['scorer_odds_max']:.2f}{chg} — sur {RECENT_DAYS} j, {t['w']}/{t['n']} "
+    line = (f"Buteurs de la bankroll : cote max {res['scorer_odds_max']:.2f}{chg} — sur {RECENT_DAYS} j, {t['w']}/{t['n']} "
             f"gagnés. Rejeu par plafond : {alt}")
+    if res.get("single_table"):
+        e = res["single_edge_min"]
+        se = " · ".join(f"≥ +{100 * float(k):.0f} pts : {v['recent']['w']}/{v['recent']['n']}"
+                        + (f" {100 * v['recent']['roi']:+.0f} %" if v['recent']['roi'] is not None else "")
+                        for k, v in res["single_table"].items())
+        line += (f"\nParis simples : la simulation doit dépasser le marché de {100 * e:.0f} pts"
+                 + ("" if e == res["single_avant"] else f" (changé, avant {100 * res['single_avant']:.0f} pts)")
+                 + f". Rejeu 1N2 sur {RECENT_DAYS} j : {se}")
+    return line
 
 
 if __name__ == "__main__":
