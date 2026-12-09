@@ -772,6 +772,14 @@ def _run(which: str, sync_playwright):
 
 
 if __name__ == "__main__":
+    if "--log" in sys.argv:
+        # tache planifiee : python.exe lance DIRECTEMENT (09/12/2026 : un .cmd comme action de la tache est bloque
+        # par la politique de securite du poste, code 1 sans rien executer -> aucun duel le 08/12). Journal tenu ici.
+        sys.argv.remove("--log")
+        LOCAL.mkdir(parents=True, exist_ok=True)
+        _log = open(LOCAL / "daily.log", "a", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stderr = _log
+        print(f"===== {datetime.now(PARIS):%d/%m/%Y %H:%M:%S} : {' '.join(sys.argv[1:])}", flush=True)
     if len(sys.argv) >= 2 and sys.argv[1] == "login":
         cmd_login()
     elif len(sys.argv) >= 2 and sys.argv[1] == "daily":
