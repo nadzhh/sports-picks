@@ -1,0 +1,194 @@
+Nouvelle session
+Automatisations
+Artéfacts
+Plugins
+Plus
+Projets
+Nouvel Espace
+Veille technologique
+🔖
+Bookmarks
+Sessions
+
+Aucune session récente
+
+deichelboh24436
+Mettre à niveau
+Réponse
+Liens
+Images
+Partager
+Télécharger l’application de bureau
+14:50
+
+Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
+
+Nous sommes le mercredi 09/12/2026, il est 14:46 heure de Paris.
+
+CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit exactement cette demande. Chaque IA engage des unités fictives sur ses pronostics ; une fois les matchs joués, on note la justesse de ses probabilités (score de Brier) et l'évolution de son capital d'unités à la cote du marché. Sois pratique, précis et prudent. Fais tout ce qui suit SANS me poser de question.
+
+ÉTAPE 0 — Recherche web OBLIGATOIRE
+
+PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le 10/12/2026 à 09:00 heure de Paris :
+• Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa.
+• NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris.
+
+Priorité aux informations publiées dans les 72 dernières heures (jusqu'à 7 jours si besoin) : sites officiels des clubs, conférences de presse, annonces de groupe, injury report NBA officiel, gardiens titulaires NHL confirmés, médias et journalistes fiables.
+
+Cherche : absences, suspensions, compositions probables, rotation (matchs européens, back-to-back), enjeu, fatigue, déplacements.
+
+Chaque fait important s'appuie sur une source récente dont tu donnes le type et la date. Fait important introuvable = dis-le. Statut non confirmé = « à vérifier ». N'invente aucun chiffre, aucune cote, aucune probabilité : donnée introuvable = « inconnu ».
+
+Si tu n'as pas accès au web, dis-le clairement.
+
+ÉTAPE 1 — Tour d'horizon puis analyse
+
+Pour CHAQUE match du périmètre, UNE ligne : absences clés (confirmées / incertaines), contexte (rotation, fatigue, enjeu), ta tendance. Pas plus d'une ligne par match.
+
+Cherche la cote du marché (Pinnacle, Oddschecker, OddsPortal, bookmakers) : elle donne ce que le marché attend. Cherche les lignes où le marché te semble se tromper. Une cote seule ne prouve pas qu'il y a de la valeur.
+
+Les fréquences historiques (ex. « les deux équipes ont marqué dans 80 % de leurs matchs ») ne sont PAS des probabilités pour ce match ni une preuve de valeur.
+
+Distingue les signaux confirmés par plusieurs sources de ceux qui reposent sur une seule. Si les sources se contredisent, explique laquelle mérite le plus de poids.
+
+Une composition non confirmée baisse ta confiance : dis-le quand c'est le cas.
+
+Foot : forme L5/L10 toutes compétitions, xG, tirs ; les marchés dérivés (tirs, tirs cadrés, buteurs, corners, mi-temps) sont acceptés autant que le 1N2.
+
+NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
+
+NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
+
+PARIS AUTORISÉS (le même menu pour toutes les IA)
+
+Foot : 1N2, double chance, remboursé si nul, handicap, qualification ; plus/moins de buts (match ou équipe), les deux équipes marquent, marge de victoire, équipe qui marque en premier ; mi-temps (résultat, buts, mi-temps/fin de match) ; joueur : buteur à tout moment, passeur décisif, buteur ou passeur, tirs et tirs cadrés, carton ; équipe : corners, cartons, tirs, tirs cadrés.
+
+NBA (prolongations comprises) : vainqueur, handicap, total du match ou d'une équipe, mi-temps, quart-temps ; joueur : points, rebonds, passes, 3 points réussis, interceptions, contres, combinés (points + rebonds + passes…), double-double.
+
+NHL : vainqueur (prolongation et tirs au but compris), 1N2 du temps réglementaire, puck line, période, total de buts (match ou équipe) ; joueur : buteur, points, passes, tirs cadrés, arrêts du gardien.
+
+INTERDITS : paris combinés et créateurs de paris, score exact, premier buteur, paris en direct, fautes, hors-jeu.
+
+Pari sur un joueur : il dépend de la composition, qui n'est pas encore connue à l'heure de cette demande. Indique le statut connu du joueur (titulaire probable, incertain…) et écris « sous réserve de titularisation ». Le pari ne comptera que si la composition officielle le confirme.
+
+ÉTAPE 2 — EXACTEMENT 5 pronostics, classés du plus solide au moins solide
+« Solide » = le meilleur rapport entre ta probabilité et la cote du marché, appuyé par les preuves — pas simplement le résultat le plus probable : un favori à petite cote sans écart avec le marché n'est pas un bon pronostic. Les 3 premiers sont les mieux étayés. Pour les n° 4 et 5, dis pourquoi la confiance est plus faible ou quelle hypothèse les rend possibles. Si la valeur n'est pas établie, dis « valeur non prouvée » mais donne quand même tes 5 pronostics.
+Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact (le pari précis, sans ambiguïté), période (match entier, temps réglementaire, 1re mi-temps…), cote du marché, probabilité estimée p, nombre d'unités engagées (0,5 / 1 / 2 selon ta confiance), raison principale chiffrée, risque principal, source principale avec sa date.
+
+FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
+Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
+{"date_analyse": "2026-12-09", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
+{"rang": <1 à 5>, "sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "periode": "<match entier|temps reglementaire|1re mi-temps|...>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>", "unites": <0.5 ou 1 ou 2>, "raison": "<raison principale, une phrase>", "risque": "<risque principal, une phrase>", "source_info": <"url de la source principale" ou null>, "statut_joueur": <pour un pari joueur : "titulaire probable", "incertain"… ; sinon null>}
+]}
+Puis termine ta réponse par la ligne : FIN_DUEL_IA
+
+En savoir plus
+Terminé
+10s
+
+Recherche web effectuée. Le périmètre couvre principalement 9 matchs de Ligue des champions, Rayo Vallecano–Athletic Club en LaLiga, et 3 matchs NHL dans la nuit de mercredi à jeudi ; les matchs NBA listés par la ligue commencent le 10 décembre à 13:00 heure de Paris ou plus tard, donc hors fenêtre.
+fbref
++3
+
+Tour d’horizon
+
+Real Betis – Como, 18:45 : absences et compositions non confirmées dans les sources consultées ; contexte de phase de ligue, enjeu de qualification à vérifier. Tendance : match équilibré, valeur non prouvée.
+
+Slovan Bratislava – Shakhtar Donetsk, 18:45 : informations d’effectif récentes introuvables dans les résultats consultés ; enjeu de qualification à vérifier. Tendance : prudence, valeur non prouvée.
+
+Liverpool – FC Porto, 21:00 : Liverpool sans Gravenberch ni Ekitike, Gakpo incertain mais de retour à l’entraînement ; Porto reste outsider net au marché. Tendance : Liverpool favori solide, mais cote déjà basse.
+liverpoolfc
++2
+
+Arsenal – Real Madrid, 21:00 : Saka et Zubimendi absents côté Arsenal ; Rodrygo et Asencio absents côté Madrid, Mbappé incertain selon les sources. Tendance : match serré, prudence sur le 1N2.
+sports.yahoo
++2
+
+Borussia Dortmund – Inter Milan, 21:00 : marché très équilibré (environ 2,55 / 3,80 / 2,60) ; compositions et absences précises non confirmées dans les sources consultées. Tendance : éviter le 1N2, valeur non prouvée.
+pokerstars
++1
+
+PSV – Atlético Madrid, 21:00 : informations d’effectif récentes introuvables dans les résultats consultés. Tendance : prudence, valeur non prouvée.
+
+Lens – Bodø/Glimt, 21:00 : informations d’effectif récentes introuvables dans les résultats consultés. Tendance : prudence, valeur non prouvée.
+
+VfB Stuttgart – Lille, 21:00 : informations d’effectif récentes introuvables dans les résultats consultés. Tendance : prudence, valeur non prouvée.
+
+LASK – Fenerbahçe, 21:00 : informations d’effectif récentes introuvables dans les résultats consultés. Tendance : prudence, valeur non prouvée.
+
+Rayo Vallecano – Athletic Club, 21:00 : Batalla et Luiz Felipe absents côté Rayo ; Eguiluz et Guruzeta absents, Sannadi incertain et Vivian douteux côté Athletic. Tendance : match fermé et peu prolifique plausible.
+forepitch
++1
+
+Detroit – New Jersey, 01:00 (10/12) : Daniil Tarasov confirmé pour Detroit, Connor Hellebuyck projeté pour New Jersey ; New Jersey est largement favori. Tendance : favoritisme justifié, mais cote du vainqueur peu attractive.
+pokerstars
++2
+
+Toronto – Dallas, 01:30 (10/12) : Anthony Stolarz projeté pour Toronto, Jake Oettinger pour Dallas ; Duchene et Faksa absents à Dallas. Tendance : Dallas favori, mais +1,5 Toronto offre une marge de sécurité.
+pokerstars
++2
+
+San José – Los Angeles, 03:30 (10/12) : Askarov projeté pour San José, Kuemper pour Los Angeles ; les Kings sont favoris à domicile. Tendance : handicap +1,5 San José plus rationnel que le vainqueur sec.
+pokerstars
++2
+
+Pronostics retenus
+
+Les cotes proviennent de PokerStars et FOX Sports, consultées le 9 décembre. Les probabilités sont des estimations prudentes fondées sur les informations disponibles, non sur un modèle complet ; les compositions officielles du foot n’étaient pas encore publiées au moment de l’analyse.
+pokerstars
++3
+
+Liverpool gagne contre Porto : Liverpool est net favori, avec une équipe encore compétitive malgré les absences de Gravenberch et Ekitike ; Porto est coté autour de 5,60 à 6,00. Risque : rotation de Liverpool et réaction de Porto.
+liverpoolfc
++2
+
+Toronto Maple Leafs +1,5 but à Dallas : Dallas est favori, mais le handicap +1,5 protège contre une victoire d’un but ; les absences de Duchene et Faksa réduisent la profondeur offensive de Dallas. Risque : défaite de Toronto par deux buts ou plus.
+pokerstars
++2
+
+San José Sharks +1,5 but à Los Angeles : Los Angeles est favori à domicile, mais San José reçoit une marge d’un but et demi ; le gardien titulaire projeté Askarov peut limiter l’écart. Risque : domination des Kings et défaite nette de San José.
+pokerstars
++2
+
+Real Madrid ou nul à Arsenal : Arsenal est privé de Saka et Zubimendi, tandis que Madrid conserve une attaque de haut niveau même si Mbappé est incertain ; la cote du double chance n’a pas été trouvée, donc la valeur n’est pas prouvée. Risque : composition de Madrid moins compétitive que prévu.
+sports.yahoo
++2
+
+Rayo Vallecano – Athletic Club : moins de 2,5 buts : les absences offensives et défensives des deux côtés, notamment Guruzeta et Sannadi pour Athletic, rendent un match fermé plausible ; la cote du marché n’a pas été trouvée, donc la valeur n’est pas prouvée. Risque : match ouvert ou but précoce modifiant le scénario.
+forepitch
++1
+
+json
+{"date_analyse": "2026-12-09", "recherche_web": true, "matchs_analyses": 13, "picks": [
+  {"rang": 1, "sport": "foot", "date_match": "2026-12-09", "heure_paris": "21:00", "competition": "Ligue des champions", "match": "Liverpool - FC Porto", "marche": "vainqueur", "periode": "temps reglementaire", "joueur": null, "selection": "Domicile", "pari": "Liverpool gagne", "ligne": null, "p": 0.7, "cote_trouvee": 1.47, "source_cote": "PokerStars", "confiance": "moyenne", "unites": 1, "raison": "Liverpool est favori net avec Porto coté autour de 5,60-6,00, malgré les absences de Gravenberch et Ekitike.", "risque": "Rotation de Liverpool ou performance défensive de Porto.", "source_info": "https://www.liverpoolfc.com/news/liverpool-v-fc-porto-team-news-champions-league", "statut_joueur": null},
+  {"rang": 2, "sport": "nhl", "date_match": "2026-12-10", "heure_paris": "01:30", "competition": "NHL", "match": "Toronto Maple Leafs - Dallas Stars", "marche": "puck line", "periode": "temps reglementaire", "joueur": null, "selection": "Plus", "pari": "Toronto Maple Leafs +1,5 but", "ligne": 1.5, "p": 0.66, "cote_trouvee": 1.57, "source_cote": "PokerStars", "confiance": "moyenne", "unites": 1, "raison": "Dallas est favori mais Toronto +1,5 couvre une défaite d'un but ; Duchene et Faksa sont absents côté Dallas.", "risque": "Victoire de Dallas par au moins deux buts.", "source_info": "https://www.pokerstars.com/sports/ice-hockey/7524/nhl/12550521/", "statut_joueur": null},
+  {"rang": 3, "sport": "nhl", "date_match": "2026-12-10", "heure_paris": "03:30", "competition": "NHL", "match": "San Jose Sharks - Los Angeles Kings", "marche": "puck line", "periode": "temps reglementaire", "joueur": null, "selection": "Plus", "pari": "San Jose Sharks +1,5 but", "ligne": 1.5, "p": 0.64, "cote_trouvee": 1.6, "source_cote": "PokerStars", "confiance": "moyenne", "unites": 1, "raison": "Los Angeles est favori à domicile, mais la marge +1,5 offre une protection contre une victoire d'un but des Kings.", "risque": "Défaite de San José par deux buts ou plus.", "source_info": "https://www.pokerstars.com/sports/ice-hockey/7524/nhl/12550521/", "statut_joueur": null},
+  {"rang": 4, "sport": "foot", "date_match": "2026-12-09", "heure_paris": "21:00", "competition": "Ligue des champions", "match": "Arsenal - Real Madrid", "marche": "double chance", "periode": "temps reglementaire", "joueur": null, "selection": "Extérieur", "pari": "Real Madrid ou nul", "ligne": null, "p": 0.6, "cote_trouvee": null, "source_cote": null, "confiance": "faible", "unites": 0.5, "raison": "Arsenal est privé de Saka et Zubimendi, tandis que Madrid reste dangereux malgré l'incertitude autour de Mbappé.", "risque": "Absence ou limitation de Mbappé et composition de Madrid moins compétitive que prévu.", "source_info": "https://ca.sports.yahoo.com/news/arsenal-vs-real-madrid-match-050000503.html", "statut_joueur": null},
+  {"rang": 5, "sport": "foot", "date_match": "2026-12-09", "heure_paris": "21:00", "competition": "LaLiga", "match": "Rayo Vallecano - Athletic Club", "marche": "total buts", "periode": "match entier", "joueur": null, "selection": "Moins", "pari": "Moins de 2,5 buts", "ligne": 2.5, "p": 0.6, "cote_trouvee": null, "source_cote": null, "confiance": "faible", "unites": 0.5, "raison": "Les absences offensives et défensives des deux équipes, notamment Guruzeta et Sannadi pour Athletic, rendent un match fermé plausible.", "risque": "Match ouvert ou but précoce modifiant le scénario.", "source_info": "https://forepitch.com/football/match/rayo-vallecano-athletic-club-2026-12-09/", "statut_joueur": null}
+]}
+
+FIN_DUEL_IA
+
+46 sources
+Suivi en direct des matchs du 9 décembre 2026 : Ligue des Champions, NHL et affiches du jour avec compositions et stats
+Computer
+Tableau comparatif des affiches du 9 décembre 2026 : Arsenal vs Real Madrid, Dortmund vs Inter et cotes des bookmakers
+Computer
+Quels sont les détails du match Arsenal - Real Madrid
+Analyse les cotes pour Borussia Dortmund - Inter Milan
+Regarde les compositions probables de Liverpool - Porto
+Sources
+46
+Utilisez Computer pour des pronostics sportifs plus éclairés
+Passez à une offre supérieure pour utiliser davantage Computer
+Mettre à niveau
+Vous êtes en navigation privée.
+Quitter la navigation privée
+
+
+
+
+Écrire une question de suivi
+Recherche
+Computer
+Modèle

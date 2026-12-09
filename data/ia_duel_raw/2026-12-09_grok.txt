@@ -1,0 +1,116 @@
+Passer au contenu principal
+Nouveau chat
+Ctrl
+J
+Bibliothèque
+Bots
+Créer un bot
+Projets
+Nouveau projet
+Discussions
+Explication de la correction de rebond NBA
+Pronostics Matchs du 7-8 Décembre 2026
+Analyse Paris Sportifs 07/12/2026
+Analyse de simulations NFL Commanders vs Giants
+Analyse props NBA Pelicans vs Clippers
+Afficher plus
+Upgrade to Premium
+N A D Z H
+Pronostics Matchs 9-10 Déc 2026
+Vous
+
+Commence par faire des recherches Google / web : c'est indispensable, cette demande porte sur les matchs d'aujourd'hui.
+
+Nous sommes le mercredi 09/12/2026, il est 14:46 heure de Paris.
+
+CONTEXTE : concours de pronostics sportifs entre plusieurs IA. Chaque IA reçoit exactement cette demande. Chaque IA engage des unités fictives sur ses pronostics ; une fois les matchs joués, on note la justesse de ses probabilités (score de Brier) et l'évolution de son capital d'unités à la cote du marché. Sois pratique, précis et prudent. Fais tout ce qui suit SANS me poser de question.
+
+ÉTAPE 0 — Recherche web OBLIGATOIRE
+
+PÉRIMÈTRE : tous les matchs qui commencent entre MAINTENANT et le 10/12/2026 à 09:00 heure de Paris :
+  • Foot : Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions, Ligue Europa.
+  • NBA et NHL : les matchs de la NUIT SUIVANTE (soir américain = nuit en France), heures converties en heure de Paris.
+Priorité aux informations publiées dans les 72 dernières heures (jusqu'à 7 jours si besoin) : sites officiels des clubs, conférences de presse, annonces de groupe, injury report NBA officiel, gardiens titulaires NHL confirmés, médias et journalistes fiables.
+Cherche : absences, suspensions, compositions probables, rotation (matchs européens, back-to-back), enjeu, fatigue, déplacements.
+Chaque fait important s'appuie sur une source récente dont tu donnes le type et la date. Fait important introuvable = dis-le. Statut non confirmé = « à vérifier ». N'invente aucun chiffre, aucune cote, aucune probabilité : donnée introuvable = « inconnu ».
+Si tu n'as pas accès au web, dis-le clairement.
+
+ÉTAPE 1 — Tour d'horizon puis analyse
+
+Pour CHAQUE match du périmètre, UNE ligne : absences clés (confirmées / incertaines), contexte (rotation, fatigue, enjeu), ta tendance. Pas plus d'une ligne par match.
+Cherche la cote du marché (Pinnacle, Oddschecker, OddsPortal, bookmakers) : elle donne ce que le marché attend. Cherche les lignes où le marché te semble se tromper. Une cote seule ne prouve pas qu'il y a de la valeur.
+Les fréquences historiques (ex. « les deux équipes ont marqué dans 80 % de leurs matchs ») ne sont PAS des probabilités pour ce match ni une preuve de valeur.
+Distingue les signaux confirmés par plusieurs sources de ceux qui reposent sur une seule. Si les sources se contredisent, explique laquelle mérite le plus de poids.
+Une composition non confirmée baisse ta confiance : dis-le quand c'est le cas.
+Foot : forme L5/L10 toutes compétitions, xG, tirs ; les marchés dérivés (tirs, tirs cadrés, buteurs, corners, mi-temps) sont acceptés autant que le 1N2.
+NBA : minutes projetées et leur raison, rendement par 36 minutes, rôle, pace des deux équipes, défense adverse sur le poste.
+NHL : gardien titulaire et son save % récent, back-to-back, power play contre penalty kill, tirs par match.
+
+PARIS AUTORISÉS (le même menu pour toutes les IA)
+
+Foot : 1N2, double chance, remboursé si nul, handicap, qualification ; plus/moins de buts (match ou équipe), les deux équipes marquent, marge de victoire, équipe qui marque en premier ; mi-temps (résultat, buts, mi-temps/fin de match) ; joueur : buteur à tout moment, passeur décisif, buteur ou passeur, tirs et tirs cadrés, carton ; équipe : corners, cartons, tirs, tirs cadrés.
+NBA (prolongations comprises) : vainqueur, handicap, total du match ou d'une équipe, mi-temps, quart-temps ; joueur : points, rebonds, passes, 3 points réussis, interceptions, contres, combinés (points + rebonds + passes…), double-double.
+NHL : vainqueur (prolongation et tirs au but compris), 1N2 du temps réglementaire, puck line, période, total de buts (match ou équipe) ; joueur : buteur, points, passes, tirs cadrés, arrêts du gardien.
+INTERDITS : paris combinés et créateurs de paris, score exact, premier buteur, paris en direct, fautes, hors-jeu.
+Pari sur un joueur : il dépend de la composition, qui n'est pas encore connue à l'heure de cette demande. Indique le statut connu du joueur (titulaire probable, incertain…) et écris « sous réserve de titularisation ». Le pari ne comptera que si la composition officielle le confirme.
+
+ÉTAPE 2 — EXACTEMENT 5 pronostics, classés du plus solide au moins solide
+« Solide » = le meilleur rapport entre ta probabilité et la cote du marché, appuyé par les preuves — pas simplement le résultat le plus probable : un favori à petite cote sans écart avec le marché n'est pas un bon pronostic. Les 3 premiers sont les mieux étayés. Pour les n° 4 et 5, dis pourquoi la confiance est plus faible ou quelle hypothèse les rend possibles. Si la valeur n'est pas établie, dis « valeur non prouvée » mais donne quand même tes 5 pronostics.
+Pour chacun, en quelques lignes : match, heure de Paris, pronostic exact (le pari précis, sans ambiguïté), période (match entier, temps réglementaire, 1re mi-temps…), cote du marché, probabilité estimée p, nombre d'unités engagées (0,5 / 1 / 2 selon ta confiance), raison principale chiffrée, risque principal, source principale avec sa date.
+
+FORMAT DE SORTIE (obligatoire, c'est lu par un programme)
+Après ton analyse, donne UN SEUL bloc de code JSON valide, de cette forme exacte (remplace les <...>) :
+{"date_analyse": "2026-12-09", "recherche_web": <true ou false>, "matchs_analyses": <nombre>, "picks": [
+  {"rang": <1 à 5>, "sport": "<foot|nba|nhl>", "date_match": "<AAAA-MM-JJ heure de Paris>", "heure_paris": "<HH:MM>", "competition": "<...>", "match": "<Domicile - Extérieur>", "marche": "<ex. points joueur, tirs cadrés, total buts, vainqueur>", "periode": "<match entier|temps reglementaire|1re mi-temps|...>", "joueur": <"Nom" ou null>, "selection": "<ex. Plus, Moins, Domicile>", "pari": "<le pronostic en clair, sans ambiguïté : ex. « Vancouver Canucks +1,5 buts », « LeBron James plus de 24,5 points », « Fiorentina gagne »>", "ligne": <nombre ou null>, "p": <probabilité entre 0 et 1>, "cote_trouvee": <cote du marché trouvée (décimale, ex. 1.85), nombre ou null>, "source_cote": <"site" ou null>, "confiance": "<elevee|moyenne|faible>", "unites": <0.5 ou 1 ou 2>, "raison": "<raison principale, une phrase>", "risque": "<risque principal, une phrase>", "source_info": <"url de la source principale" ou null>, "statut_joueur": <pour un pari joueur : "titulaire probable", "incertain"… ; sinon null>}
+]}
+Puis termine ta réponse par la ligne : FIN_DUEL_IA
+
+Afficher plus
+Grok
+Réflexion : 21s
+
+Recherche web effectuée (sources récentes 7-9 déc. 2026 : sites officiels clubs, previews talkSPORT/Racing Post/ThisIsAnfield/Sports Mole/Edgehalla etc., schedules UEFA/NHL). Périmètre : matchs UCL + 1 LaLiga + NHL nuit US (pas de NBA le 9, prochains le 10). Pas de Ligue 1/PL/Serie A/Bundesliga top ce soir. Cotes marché approximatives (Pinnacle/Oddschecker-type, décimales) ; valeurs non toujours prouvées car infos limitées sur xG/compositions exactes.
+
+Tour d’horizon (1 ligne/match clé)
+Real Betis – Como (UCL, 18:45) : Absences clés limitées (non détaillées récemment) ; rotation possible UCL ; tendance Betis léger favori domicile.
+Slovan Bratislava – Shakhtar (UCL, 18:45) : Shakhtar plus solide sur le papier ; contexte phase de ligue ; tendance Shakhtar.
+Rayo Vallecano – Athletic Club (LaLiga, ~20:00) : Athletic en forme relative ; enjeu milieu de tableau ; tendance Athletic ou nul.
+Arsenal – Real Madrid (UCL, 21:00) : Arsenal sans Saka (cuisse) + Zubimendi (ischio) ; Real sans Rodrygo (genou), Mbappé douteux puis disponible (cuisse, sources 8-9 déc.), Konaté ok ; Arsenal série de nuls, Real parfait UCL ; tendance ouverte, Arsenal léger favori domicile.
+Dortmund – Inter (UCL, 21:00) : Dortmund absences défensives (Anton ill, Svensson hanche, Reggiani fracture, etc.) + Beier ill ; Inter sans Çalhanoğlu/Bastoni/Carlos Augusto ; contexte phase ligue ; tendance Inter ou nul.
+LASK – Fenerbahçe (UCL, 21:00) : Fener plus expérimenté ; tendance Fener.
+Lens – Bodø/Glimt (UCL, 21:00) : Lens domicile ; Bodø offensif ; tendance ouverte/Lens.
+Liverpool – Porto (UCL, 21:00) : Liverpool sans Gravenberch (talon), Gakpo douteux (mollet, entraîné 8 déc.), Barcola/Mac Allister dispo (suspendus PL) ; Porto sans Gimenez/Sousa ; Liverpool favori net Anfield, rotation possible.
+PSV – Atlético (UCL, 21:00) : PSV absences attaque (Mijnans/Pléa/Mauro Jr) ; Atlético sans Sørloth/Lookman ; Atlético historique favorable vs PSV ; tendance Atlético.
+Stuttgart – Lille (UCL, 21:00) : Absences limitées signalées ; tendance ouverte.
+DET @ NJD (NHL, 01:00 CET 10/12) : Tarasov (DET) confirmé, Hellebuyck (NJD) probable ; NJD série 8W, DET faible ; tendance NJD nette.
+TOR @ DAL / SJS @ LAK (NHL, 01:30/03:30 CET 10/12) : Stars/Kings favoris domicile ; gardiens à confirmer.
+
+Sources principales : previews 8-9 déc. (talkSPORT, ThisIsAnfield, Sports Mole, Edgehalla, club sites). Compositions non officielles = confiance réduite. Pas de fréquences historiques converties en p.
+
+5 pronostics (du plus solide au moins)
+New Jersey Devils vainqueur (match entier, OT/SO inclus) – DET@NJD 01:00 CET 10/12. Cote ~1.45-1.50. p≈0.68. 2 u. Raison : NJD 23-8, série 8W, Hellebuyck en forme vs DET 10-16-3 + Tarasov backup ; écart marché justifié par records/forme. Risque : fatigue ou rebound DET. Source : Edgehalla/schedules 9 déc.
+Liverpool vainqueur (match entier) – LIV-POR 21:00. Cote ~1.45-1.55. p≈0.65. 1.5 u. Raison : Anfield + favori net malgré absences (Gravenberch out, Gakpo douteux) ; Porto limité offensivement. Risque : rotation Iraola ou Porto solidité. Source : ThisIsAnfield/LFC 8-9 déc.
+Arsenal ou nul (double chance 1X) – ARS-RMA 21:00. Cote ~1.40-1.50. p≈0.62. 1 u. Raison : domicile + Real absences/doutes (Rodrygo out, Mbappé gestion) + Arsenal série invaincue relative. Risque : Real parfait UCL + qualité. Source : talkSPORT/Racing Post 8-9 déc.
+Atlético Madrid vainqueur ou nul (X2) – PSV-ATM 21:00. Cote ~1.55-1.65. p≈0.58. 1 u. Confiance moyenne (moins de data récente détaillée). Raison : historique PSV-ATM + absences PSV attaque. Risque : forme Atlético domestique récente + domicile PSV. Source : Sports Mole/previews 7-9 déc.
+NJD -1.5 puck line – DET@NJD. Cote ~2.15-2.25. p≈0.48. 0.5 u. Confiance plus faible (hypothèse couverture large). Raison : écart de niveau + forme NJD. Risque : match serré ou OT. Source : odds consensus 9 déc. Valeur non prouvée strictement (marché déjà ajusté).
+JSON
+{"date_analyse": "2026-12-09", "recherche_web": true, "matchs_analyses": 15, "picks": [
+  {"rang": 1, "sport": "nhl", "date_match": "2026-12-10 01:00", "heure_paris": "01:00", "competition": "NHL", "match": "Detroit Red Wings - New Jersey Devils", "marche": "vainqueur", "periode": "match entier", "joueur": null, "selection": "Extérieur", "pari": "New Jersey Devils gagne (OT/SO inclus)", "ligne": null, "p": 0.68, "cote_trouvee": 1.48, "source_cote": "consensus bookmakers", "confiance": "elevee", "unites": 2, "raison": "NJD 23-8 et série 8W face à DET 10-16-3 avec Tarasov confirmé ; écart de forme et de records justifie la cote.", "risque": "Rebound possible de DET ou match serré en OT.", "source_info": "https://www.edgehalla.com/nhl/games/red-wings-at-devils-2026-12-09-2026020496", "statut_joueur": null},
+  {"rang": 2, "sport": "foot", "date_match": "2026-12-09 21:00", "heure_paris": "21:00", "competition": "UEFA Champions League", "match": "Liverpool - FC Porto", "marche": "vainqueur", "periode": "match entier", "joueur": null, "selection": "Domicile", "pari": "Liverpool gagne", "ligne": null, "p": 0.65, "cote_trouvee": 1.50, "source_cote": "consensus bookmakers", "confiance": "elevee", "unites": 1, "raison": "Anfield + favori net malgré absences (Gravenberch out) ; Porto limité offensivement selon previews récentes.", "risque": "Rotation possible Iraola ou solidité Porto en phase de ligue.", "source_info": "https://www.thisisanfield.com/2026/12/liverpool-fc-team-news-vs-porto-injuries-suspensions-available-squad/", "statut_joueur": null},
+  {"rang": 3, "sport": "foot", "date_match": "2026-12-09 21:00", "heure_paris": "21:00", "competition": "UEFA Champions League", "match": "Arsenal - Real Madrid", "marche": "double chance", "periode": "match entier", "joueur": null, "selection": "1X", "pari": "Arsenal ou nul", "ligne": null, "p": 0.62, "cote_trouvee": 1.45, "source_cote": "consensus bookmakers", "confiance": "moyenne", "unites": 1, "raison": "Domicile Arsenal + absences Real (Rodrygo out, Mbappé gestion) et série de nuls Arsenal limitent le risque de défaite pure.", "risque": "Real parfait en UCL et qualité individuelle peuvent forcer la victoire.", "source_info": "https://talksport.com/football/4752662/arsenal-real-madrid-live-commentary-teams-champions-league/", "statut_joueur": null},
+  {"rang": 4, "sport": "foot", "date_match": "2026-12-09 21:00", "heure_paris": "21:00", "competition": "UEFA Champions League", "match": "PSV Eindhoven - Atlético Madrid", "marche": "double chance", "periode": "match entier", "joueur": null, "selection": "X2", "pari": "Atlético Madrid ou nul", "ligne": null, "p": 0.58, "cote_trouvee": 1.60, "source_cote": "consensus bookmakers", "confiance": "moyenne", "unites": 1, "raison": "Historique favorable Atlético vs PSV + absences attaque PSV (Mijnans/Pléa) limitent le potentiel domicile.", "risque": "Forme Atlético domestique récente fragile et motivation PSV en phase de ligue.", "source_info": "https://www.sportsmole.co.uk/football/atletico-madrid/champions-league/preview/psv-vs-atletico-prediction-team-news-lineups_610691.html", "statut_joueur": null},
+  {"rang": 5, "sport": "nhl", "date_match": "2026-12-10 01:00", "heure_paris": "01:00", "competition": "NHL", "match": "Detroit Red Wings - New Jersey Devils", "marche": "puck line", "periode": "match entier", "joueur": null, "selection": "Moins", "pari": "New Jersey Devils -1.5 buts", "ligne": -1.5, "p": 0.48, "cote_trouvee": 2.20, "source_cote": "consensus bookmakers", "confiance": "faible", "unites": 0.5, "raison": "Écart de niveau et forme NJD (série 8W) rendent une couverture large plausible, mais marché déjà ajusté.", "risque": "Match serré, OT ou performance Tarasov limitent la marge.", "source_info": "https://www.edgehalla.com/nhl/games/red-wings-at-devils-2026-12-09-2026020496", "statut_joueur": null}
+]}
+
+FIN_DUEL_IA
+
+93 sources
+Analyser les cotes live post-composition
+Explorer les marchés de corners
+Résumer les matchs chaque matin
+
+
+
+
+Rapide
+Grok a terminé de répondre
