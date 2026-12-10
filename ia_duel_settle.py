@@ -238,9 +238,22 @@ def _resolve_rebase() -> bool:
     return False
 
 
+LAST_ERROR = ""      # derniere erreur de publication / d'arbitrage, remontee par le relais dans data/relay_status.json
+
+
+def _identity():
+    """10/12/2026 : sur GitHub, le depot n'a pas d'auteur git -> chaque commit du duel etait refuse (« Author identity
+    unknown ») : aucun verdict, aucune compo, aucune alerte publiee depuis le 08/12. Sur le PC, l'auteur de Wilson reste."""
+    if os.environ.get("GITHUB_ACTIONS") and not _git("config", "user.email").stdout.strip():
+        _git("config", "user.name", "sport-picks-bot")
+        _git("config", "user.email", "actions@github.com")
+
+
 def git_publish(paths, msg: str) -> bool:
     """Commit des fichiers du duel, rebase sur master (les robots poussent souvent), push, puis miroir gh-pages
     (le site est servi par gh-pages, comme picks-cron.yml / la veille NBA)."""
+    global LAST_ERROR
+    _identity()
     regen_page()
     paths = [p for p in [*paths, "duel.html"] if (ROOT / p).exists()]
     _git("add", "--", *paths)
@@ -248,6 +261,7 @@ def git_publish(paths, msg: str) -> bool:
         c = _git("commit", "-q", "-m", msg, "--", *paths)
         if c.returncode:
             print("[duel] commit refuse :", c.stderr[-300:], flush=True)
+            LAST_ERROR = "commit refuse : " + (c.stderr or c.stdout)[-200:].strip()
             return False
     for _ in range(4):
         if _git("pull", "-q", "--rebase", "--autostash", "origin", "master").returncode and not _resolve_rebase():
@@ -258,15 +272,18 @@ def git_publish(paths, msg: str) -> bool:
             _git("commit", "-q", "-m", "Duel des IA : page a jour", "--", "duel.html")
         if _git("rev-list", "--count", "origin/master..HEAD").stdout.strip() in ("", "0"):
             print("[duel] rien de nouveau a publier", flush=True)
+            LAST_ERROR = ""
             return True
         if not _git("push", "-q", "origin", "HEAD:master").returncode:
             _git("fetch", "-q", "origin", "master")
             g = _git("push", "-q", "origin", "FETCH_HEAD:refs/heads/gh-pages", "--force")
             print("[duel] en ligne" if not g.returncode else f"[duel] master pousse, gh-pages en echec : {g.stderr[-200:]}",
                   flush=True)
+            LAST_ERROR = ""
             return True
         time.sleep(15)
     print("[duel] push en echec (le commit local partira au prochain passage)", flush=True)
+    LAST_ERROR = "push vers master en echec (4 essais)"
     return False
 
 
@@ -404,7 +421,9 @@ class Settler:
             self.th = self.out = None
             now = datetime.now(PARIS)
             if err:
-                print(f"  [!] duel IA, arbitre : {type(err).__name__}: {str(err)[:200]}", flush=True)
+                global LAST_ERROR
+                LAST_ERROR = f"arbitre : {type(err).__name__}: {str(err)[:200]}"
+                print(f"  [!] duel IA, {LAST_ERROR}", flush=True)
                 return
             db, res = load_db(), load_results()        # etat frais (le relais a pu tirer master entre-temps)
             before = dict(res["verdicts"])

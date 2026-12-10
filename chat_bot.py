@@ -560,8 +560,14 @@ def main():
         if duel is not None:                  # a part, comme les inscriptions : une panne ici ne coupe pas le chat
             try:
                 duel.tick()
+                err = ia_duel_settle.LAST_ERROR
             except Exception as e:
-                print(f"  [!] duel IA : {type(e).__name__}: {str(e)[:200]}", flush=True)
+                err = f"{type(e).__name__}: {str(e)[:200]}"
+                print(f"  [!] duel IA : {err}", flush=True)
+            try:   # 10/12/2026 : panne de publication invisible 2 jours -> etat du duel dans data/relay_status.json
+                access_report(not err, err, part="duel", step="reglement du duel des IA" if err else "")
+            except Exception:
+                pass
         if lectures is not None:
             try:
                 lectures.tick()
