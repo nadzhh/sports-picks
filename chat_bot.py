@@ -254,7 +254,7 @@ def save_ideas(ideas, msg):
     git("add", str(IDEAS_PATH))
     if git("commit", "-q", "-m", f"Boite a idees : {len(ideas)} idee(s) notee(s) depuis le chat").returncode: return False
     for _ in range(4):
-        if git("pull", "-q", "--rebase", "origin", "master").returncode == 0 and git("push", "-q", "origin", "HEAD:master").returncode == 0:
+        if git("pull", "-q", "--rebase", "--autostash", "origin", "master").returncode == 0 and git("push", "-q", "origin", "HEAD:master").returncode == 0:
             print(f"  [chat] {len(ideas)} idee(s) publiee(s)", flush=True); return True
         time.sleep(10)
     print("  [!] boite a idees : publication impossible (gardee localement)", flush=True)
@@ -417,7 +417,7 @@ def cycle(fire, uids, recent):
 def git_pull(start):
     """Donnees a jour ; vrai si le code du relais a change depuis le demarrage (il se relance alors)."""
     # --rebase (et non --ff-only) : une idee pas encore publiee (commit local) ne doit pas bloquer la mise a jour
-    subprocess.run(["git", "pull", "--rebase", "-q", "origin", "master"], capture_output=True, timeout=120)
+    subprocess.run(["git", "pull", "--rebase", "--autostash", "-q", "origin", "master"], capture_output=True, timeout=120)
     r = subprocess.run(["git", "diff", "--quiet", start, "HEAD", "--", "chat_bot.py", "chat", "chat_context.py", "sim_tool.py", "live_tool.py", "boosts.py", "boost_model.py", ".github/workflows/chat.yml",
                         "nba_sim_bilan.py", "foot_sim_bilan.py", "notify.py", "nba_bankroll.py",
                         "ia_duel_settle.py", "ia_duel_site.py", "bank_charts.py", "ia_duel_compo.py", "foot_player_props.py",
@@ -456,7 +456,7 @@ def access_report(ok, err="", part="acces", step=None):
     git("add", str(ACCESS_REPORT))
     if git("commit", "-q", "-m", "Relais : etat du controle des inscriptions").returncode: return
     for _ in range(3):
-        if git("pull", "-q", "--rebase", "origin", "master").returncode == 0 and git("push", "-q", "origin", "HEAD:master").returncode == 0: return
+        if git("pull", "-q", "--rebase", "--autostash", "origin", "master").returncode == 0 and git("push", "-q", "origin", "HEAD:master").returncode == 0: return
         time.sleep(10)
 
 
