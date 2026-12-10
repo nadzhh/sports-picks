@@ -1,133 +1,101 @@
 {
- "at": "2026-12-09T08:54+00:00",
- "last_night": "2026-12-08",
+ "at": "2026-12-10T07:06+00:00",
+ "last_night": "2026-12-09",
  "veille": [
   {
-   "src": "Bankroll IA",
-   "night": "2026-12-08",
-   "p": 0.6135,
-   "price": 1.45,
-   "win": true,
-   "kind": "player",
-   "stake": 16.0,
-   "label": "BOS @ ATL -0 Jayson Tatum plus de 0.5 interceptions"
-  },
-  {
-   "src": "Bankroll IA",
-   "night": "2026-12-08",
-   "p": 0.6561,
-   "price": 1.43,
-   "win": true,
-   "kind": "player",
-   "stake": 16.0,
-   "label": "SA @ MEM -0 De'Aaron Fox plus de 0.5 paniers à 3 pts"
-  },
-  {
    "src": "Canal Picks",
-   "night": "2026-12-08",
-   "p": 0.5336,
-   "price": 1.8,
-   "win": false,
-   "kind": "coup",
-   "stake": 0.1,
-   "label": "Corey Kispert moins de 10.5 PA (BOS @ ATL)",
-   "cause": "near",
-   "txt": "11 pour une ligne à 10.5"
-  },
-  {
-   "src": "Canal Picks",
-   "night": "2026-12-08",
-   "p": 0.5374,
-   "price": 1.79,
-   "win": true,
-   "kind": "coup",
-   "stake": 0.1,
-   "label": "Jaylen Wells moins de 15.5 PRA (SA @ MEM)"
-  },
-  {
-   "src": "Canal Picks",
-   "night": "2026-12-08",
-   "p": 0.4383,
-   "price": 2.2,
+   "night": "2026-12-09",
+   "p": 0.4219,
+   "price": 2.35,
    "win": false,
    "kind": "fill",
    "stake": 0.1,
-   "label": "Moins de 2.5 buts (AEK Athens - Galatasaray)",
-   "cause": "rouge",
-   "txt": "score 3-3, xG 2.8-1.4, 2 carton(s) rouge(s)"
+   "label": "Victoire Arsenal (Arsenal - Real Madrid)",
+   "cause": "lecture",
+   "txt": "score 2-4, xG 1.2-2.0"
   },
   {
    "src": "Canal Picks",
-   "night": "2026-12-08",
-   "p": 0.478,
-   "price": 2.0,
+   "night": "2026-12-09",
+   "p": 0.3995,
+   "price": 2.42,
+   "win": false,
+   "kind": "fill",
+   "stake": 0.1,
+   "label": "Victoire Inter Milan (Borussia Dortmund - Inter Milan)",
+   "cause": "xg",
+   "txt": "score 2-1, xG 1.9-2.4"
+  },
+  {
+   "src": "Canal Picks",
+   "night": "2026-12-09",
+   "p": 0.4218,
+   "price": 2.28,
+   "win": false,
+   "kind": "fill",
+   "stake": 0.1,
+   "label": "Victoire Fenerbahce (LASK - Fenerbahce)",
+   "cause": "lecture",
+   "txt": "score 2-2, xG 2.5-2.5"
+  },
+  {
+   "src": "Canal Picks",
+   "night": "2026-12-09",
+   "p": 0.3807,
+   "price": 2.5,
    "win": true,
    "kind": "fill",
    "stake": 0.1,
-   "label": "Victoire Barcelona (Barcelona - Manchester City)"
+   "label": "Victoire RC Lens (RC Lens - Bodø/Glimt)"
   },
   {
    "src": "Canal Picks",
-   "night": "2026-12-08",
-   "p": 0.6309,
-   "price": 1.521,
+   "night": "2026-12-09",
+   "p": 0.6369,
+   "price": 1.505,
    "win": true,
    "kind": "hockey",
    "stake": 0.1,
-   "label": "Victoire Ottawa Senators (Ottawa Senators - Anaheim Ducks)"
+   "label": "Victoire New Jersey Devils (New Jersey Devils - Detroit Red Wings)"
   },
   {
    "src": "Canal Picks",
-   "night": "2026-12-08",
-   "p": 0.5935,
-   "price": 1.617,
-   "win": false,
+   "night": "2026-12-09",
+   "p": 0.6223,
+   "price": 1.541,
+   "win": true,
    "kind": "hockey",
    "stake": 0.1,
-   "label": "Victoire Minnesota Wild (Minnesota Wild - Edmonton Oilers)",
-   "cause": "other",
-   "txt": ""
-  },
-  {
-   "src": "Canal Picks",
-   "night": "2026-12-08",
-   "p": 0.5721,
-   "price": 1.676,
-   "win": false,
-   "kind": "hockey",
-   "stake": 0.1,
-   "label": "Victoire Nashville Predators (Calgary Flames - Nashville Predators)",
-   "cause": "other",
-   "txt": ""
+   "label": "Victoire Dallas Stars (Dallas Stars - Toronto Maple Leafs)"
   }
  ],
  "causes": {
-  "other": 29,
-  "rate": 22,
+  "other": 28,
+  "rate": 21,
   "near": 22,
   "minutes": 5,
   "market": 1,
-  "xg": 4,
-  "lecture": 14,
+  "xg": 5,
+  "lecture": 17,
   "rouge": 4
  },
  "calib": {
   "Bankroll IA": {
-   "n": 70,
-   "win": 0.643,
-   "announced": 0.552,
-   "noise": 0.119,
-   "roi": 0.242
+   "n": 68,
+   "win": 0.647,
+   "announced": 0.557,
+   "noise": 0.12,
+   "roi": 0.238
   },
   "Canal Picks": {
-   "n": 181,
-   "win": 0.58,
-   "announced": 0.55,
+   "n": 183,
+   "win": 0.568,
+   "announced": 0.547,
    "noise": 0.074,
-   "roi": 0.024
+   "roi": 0.004
   }
  },
  "lessons": [
-  "101 paris perdus en 30 jours : 30 de malchance (bonne lecture, mauvais sort), 71 d'erreur de lecture."
+  "103 paris perdus en 30 jours : 31 de malchance (bonne lecture, mauvais sort), 72 d'erreur de lecture."
  ]
 }
