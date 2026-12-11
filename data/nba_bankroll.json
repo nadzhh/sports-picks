@@ -8500,7 +8500,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 0,
+"result": "loss"
 }
 ],
 "stake": 17.4,
@@ -8515,8 +8517,10 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
-"news": []
+"status": "lost",
+"news": [],
+"pnl": -17.4,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -8557,7 +8561,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 1,
+"result": "win"
 }
 ],
 "stake": 12.0,
@@ -8572,11 +8578,217 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
+"status": "won",
+"news": [],
+"pnl": 5.4,
+"settled_at": "2026-12-11T02:38+00:00"
+},
+{
+"legs": [
+{
+"key": "nb|401937115|Victoire Los Angeles Lakers",
+"ev_key": "nb|401937115|Victoire Los Angeles Lakers",
+"pj": {
+"kind": "value",
+"src": null,
+"sport": "nba",
+"match_id": "401937115",
+"match": "Los Angeles Lakers - Utah Jazz",
+"label": "Victoire Los Angeles Lakers",
+"price": 1.39,
+"ko": "2026-12-11T03:10:00Z",
+"res": {
+"espn": "basketball/nba",
+"home": "Los Angeles Lakers",
+"away": "Utah Jazz",
+"commence": "2026-12-11T03:10:00Z",
+"key": [
+"h2h",
+"Los Angeles Lakers",
+null
+]
+},
+"book": "Winamax",
+"fair_src": "Pinnacle"
+},
+"name": "Los Angeles Lakers - Utah Jazz",
+"team": "NBA",
+"opp": "Winamax",
+"stat": "Victoire Los Angeles Lakers",
+"side": "",
+"line": 0,
+"dec": 1.39,
+"am": null,
+"price_fr": 1.18,
+"p_sim": 0.672,
+"p_mkt": 0.6807,
+"date": "2026-12-11T03:10:00Z",
+"gid": "",
+"pid": "",
+"sport": "nba",
+"tag": "simple"
+}
+],
+"stake": 16.2,
+"odds": 1.39,
+"p": 0.6807,
+"ev": -0.0538,
+"kind": "single",
+"mode": "défi",
+"conf": "moyenne",
+"id": "2026-12-10-n155",
+"day": "2026-12-10",
+"night": "2026-12-10",
+"challenge": 2,
+"placed_at": "2026-12-11T02:38+00:00",
+"status": "open",
+"news": []
+},
+{
+"legs": [
+{
+"key": "nb|401937116|Victoire Minnesota Timberwolves",
+"ev_key": "nb|401937116|Victoire Minnesota Timberwolves",
+"pj": {
+"kind": "value",
+"src": null,
+"sport": "nba",
+"match_id": "401937116",
+"match": "Sacramento Kings - Minnesota Timberwolves",
+"label": "Victoire Minnesota Timberwolves",
+"price": 1.22,
+"ko": "2026-12-11T03:10:00Z",
+"res": {
+"espn": "basketball/nba",
+"home": "Sacramento Kings",
+"away": "Minnesota Timberwolves",
+"commence": "2026-12-11T03:10:00Z",
+"key": [
+"h2h",
+"Minnesota Timberwolves",
+null
+]
+},
+"book": "Winamax",
+"fair_src": "Pinnacle"
+},
+"name": "Sacramento Kings - Minnesota Timberwolves",
+"team": "NBA",
+"opp": "Winamax",
+"stat": "Victoire Minnesota Timberwolves",
+"side": "",
+"line": 0,
+"dec": 1.22,
+"am": null,
+"price_fr": 1.04,
+"p_sim": 0.758,
+"p_mkt": 0.7716,
+"date": "2026-12-11T03:10:00Z",
+"gid": "",
+"pid": "",
+"sport": "nba",
+"tag": "combiné"
+},
+{
+"key": "nb|401937117|Victoire Houston Rockets",
+"ev_key": "nb|401937117|Victoire Houston Rockets",
+"pj": {
+"kind": "value",
+"src": null,
+"sport": "nba",
+"match_id": "401937117",
+"match": "Los Angeles Clippers - Houston Rockets",
+"label": "Victoire Houston Rockets",
+"price": 1.21,
+"ko": "2026-12-11T03:40:00Z",
+"res": {
+"espn": "basketball/nba",
+"home": "Los Angeles Clippers",
+"away": "Houston Rockets",
+"commence": "2026-12-11T03:40:00Z",
+"key": [
+"h2h",
+"Houston Rockets",
+null
+]
+},
+"book": "Winamax",
+"fair_src": "Pinnacle"
+},
+"name": "Los Angeles Clippers - Houston Rockets",
+"team": "NBA",
+"opp": "Winamax",
+"stat": "Victoire Houston Rockets",
+"side": "",
+"line": 0,
+"dec": 1.21,
+"am": null,
+"price_fr": 1.03,
+"p_sim": 0.772,
+"p_mkt": 0.7698,
+"date": "2026-12-11T03:40:00Z",
+"gid": "",
+"pid": "",
+"sport": "nba",
+"tag": "combiné"
+},
+{
+"key": "nb|401937114|Brandin Podziemski plus de 0.5 interceptions",
+"ev_key": "nb|401937114|Brandin Podziemski plus de 0.5 interceptions",
+"pj": {
+"kind": "player",
+"src": null,
+"sport": "nba",
+"match_id": "401937114",
+"match": "DEN @ GS",
+"label": "Brandin Podziemski plus de 0.5 interceptions",
+"price": 1.41,
+"ko": "2026-12-11T03:00Z",
+"res": {
+"gid": "401937114",
+"pid": "4709138",
+"stat": "STL",
+"line": 0.5,
+"side": "o"
+},
+"book": "DraftKings",
+"fair_src": null
+},
+"name": "DEN @ GS",
+"team": "NBA",
+"opp": "DraftKings",
+"stat": "Brandin Podziemski plus de 0.5 interceptions",
+"side": "",
+"line": 0,
+"dec": 1.41,
+"am": null,
+"price_fr": 1.2,
+"p_sim": 0.6357,
+"p_mkt": 0.6638,
+"date": "2026-12-11T03:00Z",
+"gid": "",
+"pid": "",
+"sport": "nba",
+"tag": "combiné"
+}
+],
+"stake": 1.2,
+"odds": 2.081,
+"p": 0.3943,
+"ev": -0.1793,
+"kind": "combine",
+"mode": "défi",
+"conf": "combiné",
+"id": "2026-12-10-n156",
+"day": "2026-12-10",
+"night": "2026-12-10",
+"challenge": 2,
+"placed_at": "2026-12-11T02:38+00:00",
 "status": "open",
 "news": []
 }
 ],
-"updated": "2026-12-10T21:31:19+00:00",
+"updated": "2026-12-11T02:38:10+00:00",
 "mode": {
 "mode": "prudent",
 "clv": -0.0363,
@@ -14596,7 +14808,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 3,
+"result": "win"
 }
 ],
 "stake": 0.0,
@@ -14611,9 +14825,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "won",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": 0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -14654,7 +14870,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 6,
+"result": "win"
 }
 ],
 "stake": 0.0,
@@ -14669,9 +14887,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "won",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": 0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -14712,7 +14932,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 2,
+"result": "loss"
 }
 ],
 "stake": 0.0,
@@ -14727,9 +14949,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "lost",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": -0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -14770,7 +14994,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 1,
+"result": "loss"
 }
 ],
 "stake": 0.0,
@@ -14785,9 +15011,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "lost",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": -0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -14828,7 +15056,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 9,
+"result": "win"
 }
 ],
 "stake": 0.0,
@@ -14843,9 +15073,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "won",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": 0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -14886,7 +15118,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 2,
+"result": "win"
 }
 ],
 "stake": 0.0,
@@ -14901,9 +15135,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "won",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": 0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -14944,7 +15180,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 3,
+"result": "win"
 }
 ],
 "stake": 0.0,
@@ -14959,9 +15197,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "won",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": 0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -15002,7 +15242,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 2,
+"result": "loss"
 }
 ],
 "stake": 0.0,
@@ -15017,9 +15259,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "lost",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": -0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -15060,7 +15304,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 2,
+"result": "loss"
 }
 ],
 "stake": 0.0,
@@ -15075,9 +15321,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "lost",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": -0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -15118,7 +15366,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 5,
+"result": "win"
 }
 ],
 "stake": 0.0,
@@ -15133,9 +15383,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "won",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": 0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -15176,7 +15428,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 1,
+"result": "win"
 }
 ],
 "stake": 0.0,
@@ -15191,9 +15445,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "won",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": 0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 },
 {
 "legs": [
@@ -15234,7 +15490,9 @@ null
 "gid": "",
 "pid": "",
 "sport": "nba",
-"tag": "prop"
+"tag": "prop",
+"actual": 2,
+"result": "win"
 }
 ],
 "stake": 0.0,
@@ -15249,9 +15507,11 @@ null
 "night": "2026-12-10",
 "challenge": 2,
 "placed_at": "2026-12-10T21:31+00:00",
-"status": "open",
+"status": "won",
 "news": [],
-"shadow": true
+"shadow": true,
+"pnl": 0.0,
+"settled_at": "2026-12-11T02:38+00:00"
 }
 ],
 "chart_sent": [
