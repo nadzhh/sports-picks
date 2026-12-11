@@ -49,6 +49,10 @@ CSS = """<style>
 .du-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
 .du-tag{font-size:11px;color:var(--mu,#9aa89e)}
 .du-cons td:first-child{white-space:nowrap}
+/* 11/12/2026 : raison / risque (demande v4) etiraient le tableau, Resultat et Preuve sortaient de l'ecran */
+.du-picks td.du-m{white-space:normal;min-width:130px}
+.du-picks td.du-w{white-space:normal;min-width:240px}
+.du-picks td.eb-cause{white-space:normal;min-width:150px;max-width:260px;font-size:12px}
 details.du-det{margin-top:10px}
 details.du-det>summary{cursor:pointer;font-weight:600;padding:6px 0}
 </style>"""
@@ -377,13 +381,13 @@ def _pick_rows(r):
             why += f'<br><span class="du-tag">✔ {_e(p["raison"])}</span>'
         if p.get("risque"):
             why += f'<br><span class="du-tag">⚠ {_e(p["risque"])}</span>'
-        rows += (f'<tr><td class="n eb-dim">{_e(p.get("heure_paris") or "–")}</td><td>{_e(SPORT.get(p.get("sport"), "")[:2])} '
-                 f'{_e(p.get("match"))}</td><td><b>{_e(pari)}</b>{why}</td>'
+        rows += (f'<tr><td class="n eb-dim">{_e(p.get("heure_paris") or "–")}</td><td class="du-m">{_e(SPORT.get(p.get("sport"), "")[:2])} '
+                 f'{_e(p.get("match"))}</td><td class="du-w"><b>{_e(pari)}</b>{why}</td>'
                  f'<td class="n">{round(100 * p["p"]) if p.get("p") else "–"} %</td>'
                  f'<td class="n">{_fr(o)}' + (' <span class="du-tag">juste</span>' if est else
                                               (f' <span class="du-tag">{_e(p.get("source_cote"))}</span>' if p.get("source_cote") else ""))
+                 + (f'<br><span class="du-tag">mini {_fr(p["cote_minimale"])}</span>' if p.get("cote_minimale") else "")
                  + f'</td><td class="n">{_mise_txt(p)}</td>'
-                 f'<td class="n">{_fr(p["cote_minimale"]) if p.get("cote_minimale") else "–"}</td>'
                  f'<td>{res}</td><td class="eb-cause">{proof}</td></tr>')
     return rows
 
@@ -409,8 +413,8 @@ def _day_card(day, runs, title):
                 f'{_eur(sum(pnl(p) for p in done))}' if done else "en attente")
         body += (f'<h4 class="eb-h">{name} <small>{len(r["picks"])} pronostic(s) · {head} · '
                  f'{r.get("matchs_analyses") or "?"} matchs analysés{raw}</small></h4>'
-                 '<div class="eb-scroll"><table class="eb-tbl eb-cards"><tr><th>Heure</th><th>Match</th><th>Pari</th>'
-                 '<th>Proba</th><th>Cote</th><th>Mise</th><th>Cote mini</th><th>Résultat</th><th>Preuve</th></tr>'
+                 '<div class="eb-scroll"><table class="eb-tbl eb-cards du-picks"><tr><th>Heure</th><th>Match</th><th>Pari</th>'
+                 '<th>Proba</th><th>Cote</th><th>Mise</th><th>Résultat</th><th>Preuve</th></tr>'
                  f'{_pick_rows(r)}</table></div>')
     return f'<div class="eb-card"><h3 class="eb-h">{title} {JOURS[dt.weekday()]} {dt:%d/%m}</h3>{body}</div>'
 
