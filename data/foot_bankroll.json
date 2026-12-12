@@ -3027,7 +3027,11 @@ null
 ]
 },
 "book": "Betclic",
-"fair_src": "Pinnacle"
+"fair_src": "Pinnacle",
+"score": [
+2,
+1
+]
 },
 "name": "VfB Stuttgart - Union Berlin",
 "team": "Bundesliga",
@@ -3044,7 +3048,8 @@ null
 "gid": "",
 "pid": "",
 "sport": "foot",
-"tag": "combiné"
+"tag": "combiné",
+"result": "win"
 },
 {
 "key": "fb|d8cb57580af2597eaa8fff65dce6c22f|Victoire Borussia Dortmund",
@@ -3070,7 +3075,11 @@ null
 ]
 },
 "book": "Winamax",
-"fair_src": "Pinnacle"
+"fair_src": "Pinnacle",
+"score": [
+4,
+2
+]
 },
 "name": "Borussia Dortmund - Augsburg",
 "team": "Bundesliga",
@@ -3087,7 +3096,8 @@ null
 "gid": "",
 "pid": "",
 "sport": "foot",
-"tag": "combiné"
+"tag": "combiné",
+"result": "win"
 }
 ],
 "stake": 4.3,
@@ -3102,6 +3112,66 @@ null
 "night": "2026-12-12",
 "challenge": 3,
 "placed_at": "2026-12-11T22:37+00:00",
+"status": "won",
+"news": [],
+"pnl": 4.49,
+"settled_at": "2026-12-12T16:35+00:00"
+},
+{
+"legs": [
+{
+"key": "fb|espn|401878742|Antoine Semenyo joueur décisif",
+"ev_key": "fb|espn|401878742|Antoine Semenyo joueur décisif",
+"pj": {
+"kind": "player",
+"src": null,
+"sport": "foot",
+"match_id": "espn|401878742",
+"match": "Manchester City - Chelsea",
+"label": "Antoine Semenyo joueur décisif",
+"price": 2.3,
+"ko": "2026-12-12T17:30Z",
+"res": {
+"espn": "soccer/eng.1",
+"espn_id": "401878742",
+"player": "Antoine Semenyo",
+"aid": "273292",
+"team": "Manchester City",
+"market": "dec"
+},
+"book": "estimée",
+"fair_src": "cote calculée (buteur x passeur DraftKings), pas de cote publiée"
+},
+"name": "Manchester City - Chelsea",
+"team": "Premier League",
+"opp": "estimée",
+"stat": "Antoine Semenyo joueur décisif",
+"side": "",
+"line": 0,
+"dec": 2.3,
+"am": null,
+"price_fr": 1.95,
+"p_sim": 0.4653,
+"p_mkt": 0.3973,
+"date": "2026-12-12T17:30Z",
+"gid": "",
+"pid": "",
+"sport": "foot",
+"tag": "décisif"
+}
+],
+"stake": 2.6,
+"odds": 2.3,
+"p": 0.4313,
+"ev": -0.0081,
+"kind": "player",
+"mode": "défi",
+"conf": "moyenne",
+"id": "2026-12-12-f47",
+"day": "2026-12-12",
+"night": "2026-12-12",
+"challenge": 3,
+"placed_at": "2026-12-12T16:35+00:00",
 "status": "open",
 "news": []
 }
@@ -3139,7 +3209,7 @@ null
 }
 ],
 "topups": [],
-"updated": "2026-12-12T16:14:27+00:00",
+"updated": "2026-12-12T16:35:20+00:00",
 "shadow": [
 {
 "legs": [
@@ -7623,6 +7693,124 @@ null
 "night": "2026-12-12",
 "challenge": 3,
 "placed_at": "2026-12-12T15:53+00:00",
+"status": "open",
+"news": [],
+"shadow": true
+},
+{
+"legs": [
+{
+"key": "fb|espn|401878742|Elliot Anderson 1+ passe décisive",
+"ev_key": "fb|espn|401878742|Elliot Anderson 1+ passe décisive",
+"pj": {
+"kind": "player",
+"src": null,
+"sport": "foot",
+"match_id": "espn|401878742",
+"match": "Manchester City - Chelsea",
+"label": "Elliot Anderson 1+ passe décisive",
+"price": 4.9,
+"ko": "2026-12-12T17:30Z",
+"res": {
+"espn": "soccer/eng.1",
+"espn_id": "401878742",
+"player": "Elliot Anderson",
+"aid": "238472",
+"team": "Manchester City",
+"market": "ast"
+},
+"book": "DraftKings",
+"fair_src": "DraftKings (une seule cote, marge supposée 10 %)"
+},
+"name": "Manchester City - Chelsea",
+"team": "Premier League",
+"opp": "DraftKings",
+"stat": "Elliot Anderson 1+ passe décisive",
+"side": "",
+"line": 0,
+"dec": 4.9,
+"am": null,
+"price_fr": 4.17,
+"p_sim": 0.1236,
+"p_mkt": 0.1837,
+"date": "2026-12-12T17:30Z",
+"gid": "",
+"pid": "",
+"sport": "foot",
+"tag": "passeur"
+}
+],
+"stake": 0.0,
+"odds": 4.9,
+"p": 0.1536,
+"ev": -0.2472,
+"kind": "player",
+"mode": "défi",
+"conf": "correcte",
+"id": "s2026-12-12-f48",
+"day": "2026-12-12",
+"night": "2026-12-12",
+"challenge": 3,
+"placed_at": "2026-12-12T16:35+00:00",
+"status": "open",
+"news": [],
+"shadow": true
+},
+{
+"legs": [
+{
+"key": "fb|espn|401878742|Antoine Semenyo 1+ passe décisive",
+"ev_key": "fb|espn|401878742|Antoine Semenyo 1+ passe décisive",
+"pj": {
+"kind": "player",
+"src": null,
+"sport": "foot",
+"match_id": "espn|401878742",
+"match": "Manchester City - Chelsea",
+"label": "Antoine Semenyo 1+ passe décisive",
+"price": 4.5,
+"ko": "2026-12-12T17:30Z",
+"res": {
+"espn": "soccer/eng.1",
+"espn_id": "401878742",
+"player": "Antoine Semenyo",
+"aid": "273292",
+"team": "Manchester City",
+"market": "ast"
+},
+"book": "DraftKings",
+"fair_src": "DraftKings (une seule cote, marge supposée 10 %)"
+},
+"name": "Manchester City - Chelsea",
+"team": "Premier League",
+"opp": "DraftKings",
+"stat": "Antoine Semenyo 1+ passe décisive",
+"side": "",
+"line": 0,
+"dec": 4.5,
+"am": null,
+"price_fr": 3.82,
+"p_sim": 0.3418,
+"p_mkt": 0.2,
+"date": "2026-12-12T17:30Z",
+"gid": "",
+"pid": "",
+"sport": "foot",
+"tag": "passeur"
+}
+],
+"stake": 0.0,
+"odds": 4.5,
+"p": 0.2709,
+"ev": 0.219,
+"kind": "player",
+"mode": "défi",
+"conf": "correcte",
+"id": "s2026-12-12-f48",
+"day": "2026-12-12",
+"night": "2026-12-12",
+"challenge": 3,
+"placed_at": "2026-12-12T16:35+00:00",
 "status": "open",
 "news": [],
 "shadow": true
